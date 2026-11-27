@@ -3,7 +3,8 @@
  * de signature dans .env.local (STRIPE_WEBHOOK_SECRET) SANS l'afficher.
  *
  * Usage : node --env-file=.env.local scripts/stripe-webhook-setup.mjs https://mon-domaine/api/stripe/webhook
- * Refuse une clé de production sauf avec --live.
+ * Refuse une clé de production sauf avec --live. --out=<fichier> choisit le fichier où écrire le secret
+ * (par défaut le fichier .env.local).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
@@ -37,11 +38,12 @@ const endpoint = await stripe.webhookEndpoints.create({
   ],
 });
 
-const path = ".env.local";
+const outArg = process.argv.find((a) => a.startsWith("--out="));
+const path = outArg ? outArg.slice("--out=".length) : ".env.local";
 const lines = readFileSync(path, "utf8").split(/\r?\n/);
 const index = lines.findIndex((l) => l.startsWith("STRIPE_WEBHOOK_SECRET="));
 const line = `STRIPE_WEBHOOK_SECRET=${endpoint.secret}`;
 if (index >= 0) lines[index] = line;
 else lines.push(line);
 writeFileSync(path, lines.join("\n"));
-console.log(`Endpoint ${endpoint.id} créé (${endpoint.livemode ? "réel" : "test"}) ; secret enregistré dans .env.local.`);
+console.log(`Endpoint ${endpoint.id} créé (${endpoint.livemode ? "réel" : "test"}) ; secret enregistré dans ${path}.`);

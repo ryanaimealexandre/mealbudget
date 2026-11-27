@@ -32,20 +32,30 @@ export async function POST(request: Request) {
   const price = stripePriceId(body.data.offer);
   if (!price) return jsonError(503, "Offre non configurée.", "payments_disabled");
 
-  // Réutilise le client Stripe existant si l'utilisateur a déjà souscrit.
+  // Réutilise le client Stripe existant s'il existe dans le mode actuel (test ou réel) :
+  // après un passage du mode test au mode réel, l'ancien identifiant n'existe plus.
   const { data: existing } = await session.supabase
     .from("subscriptions")
     .select("stripe_customer_id")
     .eq("user_id", session.user.id)
     .maybeSingle();
+  let customerId: string | undefined;
+  if (existing?.stripe_customer_id) {
+    try {
+      const customer = await stripe.customers.retrieve(existing.stripe_customer_id);
+      if (!customer.deleted) customerId = customer.id;
+    } catch {
+      customerId = undefined;
+    }
+  }
 
   const waiverAt = new Date().toISOString();
   const checkout = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price, quantity: 1 }],
     client_reference_id: session.user.id,
-    customer: existing?.stripe_customer_id ?? undefined,
-    customer_email: existing?.stripe_customer_id ? undefined : (session.user.email ?? undefined),
+    customer: customerId,
+    customer_email: customerId ? undefined : (session.user.email ?? undefined),
     subscription_data: {
       metadata: { user_id: session.user.id, offer: body.data.offer, withdrawal_waiver_at: waiverAt },
     },
