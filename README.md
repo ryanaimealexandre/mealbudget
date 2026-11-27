@@ -21,6 +21,8 @@ allergies ; MealBudget génère un menu de 7 jours, les recettes et la liste de 
 | Comptes Supabase (inscription, connexion, synchronisation menus / liste / préférences, limite serveur, déconnexion) | ✅ testé sur le projet de dev « mealbudget » |
 | Mot de passe oublié / réinitialisation | ⚠️ code écrit, pas encore testé de bout en bout |
 | Paiements Stripe (Checkout, Premium, portail, résiliation, webhook) | ✅ testé en mode test (carte 4242) ; webhook vérifié en production |
+| Production en **mode réel** | ✅ clé restreinte `rk_live_`, prix réels, webhook réel `we_1UgUKM…` ; session `cs_live` vérifiée (aucun paiement réel effectué) |
+| E-mails d'authentification | ✅ SMTP Brevo (expéditeur Gmail : risque de spam, un domaine à soi est conseillé) |
 
 Sans aucune variable d'environnement, l'application fonctionne en **mode local** : tout est enregistré dans le navigateur,
 les pages de connexion l'indiquent clairement et les boutons de paiement affichent « Paiement bientôt disponible ».
@@ -178,6 +180,10 @@ réels (notés en commentaire dans `.env.local`), puis crée l'endpoint de webho
 >
 > Variables secrètes à saisir dans Vercel (Settings › Environment Variables) : `STRIPE_SECRET_KEY`,
 > `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_WEBHOOK_SECRET`. Sans elles, les paiements restent désactivés en ligne.
+>
+> Mode réel : les clés réelles vivent dans `.env.live` (ignoré par git et Vercel), importé dans Vercel en Production
+> uniquement. Le développement local et les prévisualisations restent en mode test. Webhook réel recréable avec
+> `npm run stripe:webhook:live`.
 
 1. Pousse le projet sur GitHub puis importe-le dans Vercel (framework détecté automatiquement).
 2. Ajoute les variables d'environnement de `.env.example` (au minimum `NEXT_PUBLIC_SITE_URL`).
