@@ -20,7 +20,7 @@ allergies ; MealBudget génère un menu de 7 jours, les recettes et la liste de 
 | Limites de l'offre gratuite | ✅ côté navigateur (visiteurs) et côté serveur (comptes) |
 | Comptes Supabase (inscription, connexion, synchronisation menus / liste / préférences, limite serveur, déconnexion) | ✅ testé sur le projet de dev « mealbudget » |
 | Mot de passe oublié / réinitialisation | ⚠️ code écrit, pas encore testé de bout en bout |
-| Paiements Stripe (Checkout, Premium, portail, résiliation) | ✅ testé en mode test (carte 4242) ; webhook écrit mais non testé en local |
+| Paiements Stripe (Checkout, Premium, portail, résiliation, webhook) | ✅ testé en mode test (carte 4242) ; webhook vérifié en production |
 
 Sans aucune variable d'environnement, l'application fonctionne en **mode local** : tout est enregistré dans le navigateur,
 les pages de connexion l'indiquent clairement et les boutons de paiement affichent « Paiement bientôt disponible ».
