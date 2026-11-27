@@ -6,7 +6,11 @@ import { stripePriceId } from "@/lib/stripe/config";
 import { getStripe } from "@/lib/stripe/server";
 import { getAdminSupabase, getCurrentUser } from "@/lib/supabase/server";
 
-const schema = z.object({ offer: z.enum(["monthly", "yearly"]) });
+const schema = z.object({
+  offer: z.enum(["monthly", "yearly"]),
+  // Accord exprès pour l'exécution immédiate et renonciation au droit de rétractation (art. L221-28 C. conso).
+  waiver: z.literal(true, { error: "Tu dois accepter l'accès immédiat et la renonciation au droit de rétractation." }),
+});
 
 /**
  * POST /api/stripe/checkout : crée une session Stripe Checkout (abonnement).
@@ -35,14 +39,24 @@ export async function POST(request: Request) {
     .eq("user_id", session.user.id)
     .maybeSingle();
 
+  const waiverAt = new Date().toISOString();
   const checkout = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price, quantity: 1 }],
     client_reference_id: session.user.id,
     customer: existing?.stripe_customer_id ?? undefined,
     customer_email: existing?.stripe_customer_id ? undefined : (session.user.email ?? undefined),
-    subscription_data: { metadata: { user_id: session.user.id, offer: body.data.offer } },
-    metadata: { user_id: session.user.id },
+    subscription_data: {
+      metadata: { user_id: session.user.id, offer: body.data.offer, withdrawal_waiver_at: waiverAt },
+    },
+    metadata: { user_id: session.user.id, withdrawal_waiver_at: waiverAt },
+    // Rappel de l'accord sur la page de paiement (support durable : reçu et récapitulatif Stripe).
+    custom_text: {
+      submit: {
+        message:
+          "Tu as demandé l'accès immédiat à Premium et renoncé à ton droit de rétractation de 14 jours. Résiliation possible à tout moment depuis ton profil.",
+      },
+    },
     allow_promotion_codes: true,
     success_url: `${absoluteUrl("/profil")}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: absoluteUrl("/tarifs?checkout=cancel"),

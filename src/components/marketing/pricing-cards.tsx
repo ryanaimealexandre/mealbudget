@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/lib/account/account-provider";
 import { OFFERS, type PaidOffer } from "@/lib/billing/plans";
@@ -21,9 +22,14 @@ export function PricingCards({ paymentsEnabled }: { paymentsEnabled: boolean }) 
   const router = useRouter();
   const { user, tier, configured } = useAccount();
   const [loading, setLoading] = useState<PaidOffer | null>(null);
+  const [waiver, setWaiver] = useState(false);
 
   const subscribe = async (offer: PaidOffer) => {
     if (!paymentsEnabled) return;
+    if (!waiver) {
+      toast.error("Coche d'abord la case d'accès immédiat sous les offres.");
+      return;
+    }
     if (!user) {
       router.push(`/connexion?next=${encodeURIComponent("/tarifs")}`);
       return;
@@ -33,7 +39,7 @@ export function PricingCards({ paymentsEnabled }: { paymentsEnabled: boolean }) 
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ offer }),
+        body: JSON.stringify({ offer, waiver: true }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error ?? "Paiement indisponible.");
@@ -99,7 +105,7 @@ export function PricingCards({ paymentsEnabled }: { paymentsEnabled: boolean }) 
                   size="lg"
                   variant={highlight ? "secondary" : "default"}
                   className="w-full"
-                  disabled={!paymentsEnabled || loading !== null}
+                  disabled={!paymentsEnabled || !waiver || loading !== null}
                   onClick={() => void subscribe(key)}
                 >
                   {loading === key && <Loader2 className="animate-spin" />}
@@ -110,6 +116,19 @@ export function PricingCards({ paymentsEnabled }: { paymentsEnabled: boolean }) 
           </div>
         ))}
       </div>
+      {paymentsEnabled && tier !== "premium" && (
+        <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-2xl bg-card p-4 text-sm ring-1 ring-border">
+          <Checkbox id="waiver" checked={waiver} onCheckedChange={(v) => setWaiver(v === true)} className="mt-0.5" />
+          <label htmlFor="waiver" className="leading-snug text-muted-foreground">
+            Pour un abonnement Premium, je demande l&apos;accès immédiat au service et je reconnais perdre mon droit de
+            rétractation de 14 jours. J&apos;accepte les{" "}
+            <Link href="/cgu" className="underline">
+              conditions générales
+            </Link>
+            . Résiliation possible à tout moment, effective en fin de période.
+          </label>
+        </div>
+      )}
       {!paymentsEnabled && (
         <p className="text-center text-xs text-muted-foreground">
           Les paiements ne sont pas encore activés sur ce site : aucun prélèvement n&apos;est possible pour le moment.

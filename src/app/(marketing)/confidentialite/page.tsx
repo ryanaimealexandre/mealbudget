@@ -1,61 +1,101 @@
 import type { Metadata } from "next";
-import { LegalPage, ToFill } from "@/components/legal/legal-page";
+import { ContactEmail, LegalPage, LegalValue } from "@/components/legal/legal-page";
+import { HOSTING, LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Politique de confidentialité", alternates: { canonical: "/confidentialite" } };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Politique de confidentialité" updated="26 novembre 2026">
+    <LegalPage title="Politique de confidentialité">
       <section>
         <h2>Responsable du traitement</h2>
         <p>
-          <ToFill>identité et coordonnées du responsable du traitement</ToFill>.
+          <LegalValue value={LEGAL.editorName} label="nom de l'éditeur" />, {LEGAL.legalForm.toLowerCase()},{" "}
+          <LegalValue value={LEGAL.address} label="adresse" />. Contact pour toute question sur tes données : <ContactEmail />.
         </p>
       </section>
+
       <section>
-        <h2>Données traitées</h2>
+        <h2>Données traitées et finalités</h2>
         <ul>
           <li>
-            <strong>Sans compte :</strong> tes menus, listes de courses, préférences et prix personnalisés sont enregistrés uniquement
-            dans le stockage local de ton navigateur. Seules les contraintes nécessaires au calcul d&apos;un menu (budget, équipement,
-            régime…) sont envoyées au serveur au moment du calcul, sans être conservées.
+            <strong>Sans compte.</strong> Tes menus, listes de courses, préférences et prix personnalisés sont enregistrés uniquement
+            dans le stockage local de ton navigateur. Pour calculer un menu, tes critères (budget, équipement, régime, allergies…)
+            sont envoyés au serveur le temps du calcul, sans être conservés.
           </li>
           <li>
-            <strong>Avec un compte :</strong> ton adresse e-mail, ton profil alimentaire (dont tes allergies si tu les renseignes), tes
-            menus et listes de courses sont enregistrés dans notre base de données afin de te les rendre accessibles sur tes appareils.
+            <strong>Avec un compte.</strong> Adresse e-mail et mot de passe (chiffré par notre prestataire d&apos;authentification),
+            profil alimentaire, menus, listes de courses, prix personnalisés et compteurs d&apos;utilisation de l&apos;offre gratuite.
+            Finalité : te fournir le service et retrouver tes données sur tous tes appareils.
           </li>
           <li>
-            <strong>Abonnement :</strong> les paiements sont traités par Stripe. Nous conservons l&apos;identifiant client Stripe et
-            l&apos;état de l&apos;abonnement, jamais tes données bancaires.
+            <strong>Allergies et régime alimentaire.</strong> Ces informations sont facultatives : tu choisis de les renseigner, et
+            elles servent uniquement à exclure des recettes. Tu peux les retirer à tout moment depuis ton profil.
+          </li>
+          <li>
+            <strong>Abonnement.</strong> Le paiement est traité par Stripe. Nous conservons l&apos;identifiant client Stripe, l&apos;offre
+            souscrite, l&apos;état et l&apos;échéance de l&apos;abonnement. Nous ne voyons ni ne stockons jamais tes données bancaires.
           </li>
         </ul>
       </section>
+
       <section>
-        <h2>Finalités et bases légales</h2>
+        <h2>Bases légales</h2>
+        <ul>
+          <li>Exécution du contrat : création du compte, fourniture du service, gestion de l&apos;abonnement.</li>
+          <li>Consentement : informations d&apos;allergies et de régime, que tu renseignes volontairement.</li>
+          <li>Obligation légale : conservation des données de facturation.</li>
+          <li>Intérêt légitime : sécurité du service et prévention des abus (limitation du nombre de requêtes).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Destinataires et sous-traitants</h2>
+        <ul>
+          <li>{HOSTING.data} : comptes et données de l&apos;application.</li>
+          <li>{HOSTING.site} : hébergement du site.</li>
+          <li>{HOSTING.payments} : paiements, en tant que responsable de traitement pour ses propres obligations.</li>
+        </ul>
         <p>
-          Fourniture du service et gestion de l&apos;abonnement (exécution du contrat), sécurité du service (intérêt légitime). Les
-          informations d&apos;allergies servent uniquement à filtrer les recettes ; tu peux les retirer à tout moment de ton profil.
+          Certains prestataires sont établis hors de l&apos;Union européenne ; les transferts éventuels sont encadrés par les
+          garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne ou décision d&apos;adéquation).
+          Tes données ne sont jamais vendues ni utilisées à des fins publicitaires.
         </p>
       </section>
+
       <section>
-        <h2>Cookies</h2>
+        <h2>Durées de conservation</h2>
+        <ul>
+          <li>Données du compte : tant que le compte est actif ; supprimées sur demande de suppression du compte.</li>
+          <li>Pièces comptables et de facturation : 10 ans, conformément au Code de commerce.</li>
+          <li>Données enregistrées dans ton navigateur : jusqu&apos;à ce que tu les effaces (Profil › Données sur cet appareil).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Cookies et stockage local</h2>
         <p>
-          Le site n&apos;utilise ni cookies publicitaires ni traceurs de mesure d&apos;audience. Seuls des cookies techniques de session
-          sont déposés lorsque tu te connectes à ton compte.
+          Le site n&apos;utilise ni cookies publicitaires ni outil de mesure d&apos;audience. Il utilise uniquement des éléments
+          strictement nécessaires : le cookie de session lorsque tu es connecté, et le stockage local de ton navigateur pour tes
+          menus. Ces éléments ne nécessitent pas de consentement.
         </p>
       </section>
-      <section>
-        <h2>Durée de conservation</h2>
-        <p>
-          Les données du compte sont conservées tant que le compte est actif. <ToFill>durée de conservation après suppression ou
-          inactivité</ToFill>.
-        </p>
-      </section>
+
       <section>
         <h2>Tes droits</h2>
         <p>
-          Tu disposes d&apos;un droit d&apos;accès, de rectification, d&apos;effacement, de portabilité et d&apos;opposition. Pour les
-          exercer : <ToFill>adresse e-mail de contact</ToFill>. Tu peux aussi introduire une réclamation auprès de la CNIL.
+          Tu disposes d&apos;un droit d&apos;accès, de rectification, d&apos;effacement, de limitation, de portabilité et
+          d&apos;opposition, ainsi que du droit de retirer ton consentement à tout moment. Pour les exercer : <ContactEmail />. Une
+          réponse t&apos;est apportée dans un délai d&apos;un mois. Tu peux aussi introduire une réclamation auprès de la CNIL
+          (cnil.fr).
+        </p>
+      </section>
+
+      <section>
+        <h2>Sécurité</h2>
+        <p>
+          Les échanges sont chiffrés (HTTPS). Chaque utilisateur n&apos;a accès qu&apos;à ses propres données, grâce à des règles
+          d&apos;accès appliquées directement dans la base de données.
         </p>
       </section>
     </LegalPage>

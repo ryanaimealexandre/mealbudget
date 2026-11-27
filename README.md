@@ -187,7 +187,11 @@ réels (notés en commentaire dans `.env.local`), puis crée l'endpoint de webho
 
 ## Avant une mise en production
 
-- Compléter les pages **mentions légales, confidentialité et CGU** (champs surlignés « À compléter »).
+- Compléter les informations légales dans **`src/lib/legal.ts`** (nom de l'éditeur, SIREN, adresse ou domiciliation,
+  e-mail de contact, mention TVA, médiateur de la consommation) : les mentions légales, la politique de confidentialité
+  et les CGU/CGV se mettent à jour automatiquement. Tant qu'un champ est vide, il s'affiche « À compléter » sur le site.
+- Les paiements exigent une case cochée « accès immédiat et renonciation au droit de rétractation » (vérifiée côté
+  serveur et horodatée dans les métadonnées Stripe).
 - Tester l'inscription, la connexion, la réinitialisation et la synchronisation sur un vrai projet Supabase.
 - Tester le parcours d'abonnement en mode test Stripe (paiement, webhook, portail, résiliation).
 - Faire relire les prix indicatifs et, si possible, les ajuster à partir de relevés réels.

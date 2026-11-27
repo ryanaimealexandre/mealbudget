@@ -27,7 +27,7 @@ export function SiteFooter() {
           links={[
             { href: "/mentions-legales", label: "Mentions légales" },
             { href: "/confidentialite", label: "Confidentialité" },
-            { href: "/cgu", label: "Conditions d'utilisation" },
+            { href: "/cgu", label: "CGU / CGV" },
           ]}
         />
       </div>

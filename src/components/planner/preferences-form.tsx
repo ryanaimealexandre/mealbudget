@@ -241,7 +241,7 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
       )}
 
       {show("allergens") && (
-        <Field title="Allergies et intolérances" hint="Les recettes contenant ces allergènes sont exclues. Vérifie toujours les étiquettes.">
+        <Field title="Allergies et intolérances" hint="Facultatif. Sert uniquement à exclure des recettes ; tu peux le retirer à tout moment. Vérifie toujours les étiquettes.">
           <div className="flex flex-wrap gap-2">
             {(Object.keys(ALLERGEN_LABELS) as Allergen[]).map((a) => (
               <Chip key={a} selected={value.allergens.includes(a)} onClick={() => set("allergens", toggle(value.allergens, a))}>

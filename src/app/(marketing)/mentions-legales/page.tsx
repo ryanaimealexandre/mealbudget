@@ -1,39 +1,58 @@
 import type { Metadata } from "next";
-import { LegalPage, ToFill } from "@/components/legal/legal-page";
+import Link from "next/link";
+import { ContactEmail, LegalPage, LegalValue } from "@/components/legal/legal-page";
+import { HOSTING, LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Mentions légales", alternates: { canonical: "/mentions-legales" } };
 
 export default function LegalNoticePage() {
   return (
-    <LegalPage title="Mentions légales" updated="26 novembre 2026">
+    <LegalPage title="Mentions légales">
       <section>
         <h2>Éditeur du site</h2>
         <p>
-          <ToFill>raison sociale ou nom de l&apos;éditeur</ToFill>, <ToFill>forme juridique et capital</ToFill>, immatriculé sous le
-          numéro <ToFill>SIREN / RCS</ToFill>, dont le siège est situé <ToFill>adresse</ToFill>.
+          Le site MealBudget est édité par <LegalValue value={LEGAL.editorName} label="nom et prénom de l'éditeur" />,{" "}
+          {LEGAL.legalForm.toLowerCase()}, immatriculé sous le numéro SIREN <LegalValue value={LEGAL.siren} label="SIREN" />.
         </p>
         <p>
-          Directeur de la publication : <ToFill>nom</ToFill>. Contact : <ToFill>adresse e-mail de contact</ToFill>.
+          Adresse : <LegalValue value={LEGAL.address} label="adresse postale ou de domiciliation" />.
+          <br />
+          Contact : <ContactEmail />.
+        </p>
+        <p>
+          Directeur de la publication : <LegalValue value={LEGAL.editorName} label="nom du directeur de la publication" />.
         </p>
       </section>
       <section>
         <h2>Hébergement</h2>
-        <p>
-          Le site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Les données des comptes
-          utilisateurs sont hébergées par Supabase (région choisie lors de la configuration du projet).
-        </p>
+        <ul>
+          <li>Site : {HOSTING.site}.</li>
+          <li>Données des comptes : {HOSTING.data}.</li>
+          <li>Paiements : {HOSTING.payments}.</li>
+        </ul>
       </section>
       <section>
-        <h2>Prix et informations nutritionnelles</h2>
+        <h2>Prix, nutrition et allergènes</h2>
         <p>
-          Les prix affichés sont des prix indicatifs estimés, non issus d&apos;un relevé en magasin, et n&apos;ont aucune valeur
-          contractuelle. Les calories sont des approximations. Les informations sur les allergènes sont fournies à titre indicatif :
-          vérifie toujours les étiquettes des produits.
+          Les prix affichés dans les menus et listes de courses sont des <strong>prix indicatifs estimés</strong>, non issus d&apos;un
+          relevé en magasin ; ils n&apos;ont aucune valeur contractuelle. Les calories sont des approximations. Les informations sur
+          les allergènes sont fournies à titre indicatif : vérifie toujours la composition sur l&apos;étiquette des produits.
+          MealBudget ne fournit pas de conseil médical ou diététique.
         </p>
       </section>
       <section>
         <h2>Propriété intellectuelle</h2>
-        <p>Les contenus du site (textes, recettes, interface) sont protégés. Toute reproduction sans autorisation est interdite.</p>
+        <p>
+          Les textes, recettes, illustrations, logiciels et éléments graphiques du site sont protégés par le droit d&apos;auteur.
+          Toute reproduction ou réutilisation sans autorisation préalable est interdite.
+        </p>
+      </section>
+      <section>
+        <h2>Données personnelles</h2>
+        <p>
+          Le traitement de tes données est décrit dans la <Link href="/confidentialite" className="underline">politique de confidentialité</Link>.
+          Les conditions d&apos;utilisation et de vente sont disponibles <Link href="/cgu" className="underline">ici</Link>.
+        </p>
       </section>
     </LegalPage>
   );
