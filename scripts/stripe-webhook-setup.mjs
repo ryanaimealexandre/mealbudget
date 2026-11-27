@@ -15,7 +15,7 @@ if (!url?.startsWith("https://")) {
   console.error("Indique l'URL https du webhook.");
   process.exit(1);
 }
-if (!key || (key.startsWith("sk_live_") && !process.argv.includes("--live"))) {
+if (!key || (/^(sk|rk)_live_/.test(key) && !process.argv.includes("--live"))) {
   console.error("Clé absente, ou clé de production sans --live.");
   process.exit(1);
 }

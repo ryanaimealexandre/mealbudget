@@ -14,13 +14,13 @@ if (!key) {
   console.error("STRIPE_SECRET_KEY manquante dans .env.local");
   process.exit(1);
 }
-if (key.startsWith("sk_live_") && !allowLive) {
+if (/^(sk|rk)_live_/.test(key) && !allowLive) {
   console.error("Clé de PRODUCTION détectée : relance avec --live si c'est voulu.");
   process.exit(1);
 }
 
 const stripe = new Stripe(key);
-const mode = key.startsWith("sk_live_") ? "réel" : "test";
+const mode = /^(sk|rk)_live_/.test(key) ? "réel" : "test";
 
 const PRICES = [
   { lookup_key: "mealbudget_premium_monthly", unit_amount: 399, interval: "month", nickname: "Premium mensuel", env: "STRIPE_PRICE_MONTHLY" },
