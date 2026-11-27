@@ -15,7 +15,7 @@ export const LEGAL = {
   /** Adresse postale publiée (adresse de domiciliation possible). */
   address: null as string | null,
   /** E-mail de contact public. */
-  email: null as string | null,
+  email: "contact@mealbudget.eu" as string | null,
   /** Mention TVA, ex. « TVA non applicable, art. 293 B du CGI » en franchise en base. */
   vatMention: null as string | null,
   /** Médiateur de la consommation (nom + site), obligatoire pour vendre à des particuliers. */
