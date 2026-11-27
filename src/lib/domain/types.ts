@@ -1,0 +1,163 @@
+/**
+ * Types métier de MealBudget.
+ *
+ * Unités de base :
+ *  - "g"  : grammes
+ *  - "ml" : millilitres
+ *  - "pc" : pièces (œufs, bananes, tortillas, cubes de bouillon…)
+ *
+ * Toutes les quantités de recette sont exprimées PAR PORTION dans l'unité
+ * de base de l'ingrédient.
+ */
+
+export type Unit = "g" | "ml" | "pc";
+
+export type Equipment = "plaques" | "four" | "micro-ondes" | "air-fryer";
+
+export type MealSlot = "petit-dejeuner" | "dejeuner" | "diner";
+
+/** Type de recette : petit-déjeuner ou plat principal (déjeuner / dîner). */
+export type RecipeKind = "petit-dejeuner" | "plat";
+
+export type Diet = "omnivore" | "sans-porc" | "pescetarien" | "vegetarien" | "vegan";
+
+export type Allergen =
+  | "gluten"
+  | "lactose"
+  | "oeuf"
+  | "arachide"
+  | "fruits-a-coque"
+  | "soja"
+  | "poisson"
+  | "sesame"
+  | "moutarde"
+  | "celeri";
+
+/** Origine de l'ingrédient, utilisée pour déduire la compatibilité avec un régime. */
+export type IngredientOrigin = "vegetal" | "laitier" | "oeuf" | "poisson" | "viande" | "porc";
+
+export type IngredientCategory =
+  | "fruits-legumes"
+  | "feculents"
+  | "proteines"
+  | "produits-laitiers"
+  | "conserves"
+  | "surgeles"
+  | "boulangerie"
+  | "epicerie"
+  | "condiments";
+
+export type Storage = "placard" | "frais" | "surgele";
+
+export type Ingredient = {
+  id: string;
+  name: string;
+  category: IngredientCategory;
+  unit: Unit;
+  /** Conditionnement standard vendu en magasin. */
+  pack: {
+    size: number;
+    label: string;
+    /** Prix INDICATIF (estimation) en euros pour un conditionnement. */
+    price: number;
+  };
+  /** kcal pour 100 g / 100 ml, ou par pièce si unit = "pc". Valeurs approximatives. */
+  kcal: number;
+  origin: IngredientOrigin;
+  allergens: Allergen[];
+  storage: Storage;
+  /** Se gâte vite une fois acheté (le reste non utilisé est considéré comme du gaspillage). */
+  perishable: boolean;
+  /** Basique de placard proposé par défaut comme « déjà à la maison » (sel, poivre, huile, sucre). */
+  pantry?: boolean;
+  /** Libellé des pièces pour l'affichage (ex. { one: "œuf", many: "œufs" }). */
+  pieceLabel?: { one: string; many: string };
+};
+
+export type RecipeIngredient = {
+  id: string;
+  /** Quantité par portion, dans l'unité de base de l'ingrédient. */
+  qty: number;
+  /** Assaisonnement facultatif : non compté dans le coût ni la liste de courses. */
+  optional?: boolean;
+};
+
+export type Recipe = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  kind: RecipeKind;
+  emoji: string;
+  /** Teinte (0-360) de l'illustration. */
+  hue: number;
+  /** Temps total de préparation + cuisson, en minutes. */
+  prepMinutes: number;
+  difficulty: 1 | 2 | 3;
+  /**
+   * Équipements permettant de réaliser la recette (il en faut AU MOINS UN).
+   * Tableau vide = aucun équipement de cuisson nécessaire.
+   */
+  equipment: Equipment[];
+  ingredients: RecipeIngredient[];
+  steps: string[];
+  /** Se conserve 2-3 jours au frais : adapté au meal prep. */
+  mealPrep?: boolean;
+  tips?: string;
+};
+
+export type GeneratorInput = {
+  budget: number;
+  people: number;
+  slots: MealSlot[];
+  equipment: Equipment[];
+  /** Temps maximum de préparation par repas, en minutes. */
+  maxPrepMinutes: number;
+  diet: Diet;
+  allergens: Allergen[];
+  /** Ingrédients exclus (ids du catalogue). */
+  excludedIngredients: string[];
+  /** Enseignes préférées (stockées pour l'intégration future des prix magasins). */
+  stores: string[];
+  /**
+   * Ingrédients que l'utilisateur a déjà chez lui (ids du catalogue) :
+   * ils ne sont pas ajoutés au panier. Par défaut : huile, sel, poivre, sucre.
+   */
+  pantry: string[];
+};
+
+export type PlannedMeal = {
+  /** 0 = lundi … 6 = dimanche */
+  day: number;
+  slot: MealSlot;
+  recipeId: string;
+  servings: number;
+};
+
+export type PlanSummary = {
+  budget: number;
+  /** Montant du panier de courses (conditionnements entiers). */
+  shoppingTotal: number;
+  /** Coût des quantités réellement consommées dans les repas. */
+  mealsTotal: number;
+  /** Valeur des produits achetés mais non consommés (restes en stock). */
+  leftoverValue: number;
+  mealCount: number;
+  overBudget: boolean;
+};
+
+export type WeeklyPlan = {
+  id: string;
+  createdAt: string;
+  /** Lundi de la semaine concernée, format YYYY-MM-DD. */
+  weekStart: string;
+  input: GeneratorInput;
+  meals: PlannedMeal[];
+  seed: number;
+  summary: PlanSummary;
+  /** Identifiant distant (Supabase) si le plan est synchronisé. */
+  remoteId?: string;
+};
+
+/** Prix personnalisés par l'utilisateur : prix d'un conditionnement, par id d'ingrédient. */
+export type PriceOverrides = Record<string, number>;

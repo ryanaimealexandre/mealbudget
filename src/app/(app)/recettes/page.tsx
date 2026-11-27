@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/layout/app-shell";
+import { RecipeExplorer } from "@/components/recipe/recipe-explorer";
+import { RECIPES } from "@/lib/catalog";
+import { PRICE_DISCLAIMER } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Recettes économiques et simples",
+  description: `${RECIPES.length} recettes économiques et simples : prix estimé par portion, temps, calories, ingrédients et étapes.`,
+  alternates: { canonical: "/recettes" },
+};
+
+export default function RecipesPage() {
+  return (
+    <div className="container-page py-6 sm:py-8">
+      <PageHeader
+        title="Recettes économiques"
+        description={`${RECIPES.length} recettes simples, calculées à partir de leurs ingrédients.`}
+      />
+      <RecipeExplorer />
+      <p className="mt-8 text-xs text-muted-foreground">{PRICE_DISCLAIMER}</p>
+    </div>
+  );
+}

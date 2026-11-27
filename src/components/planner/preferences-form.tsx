@@ -1,0 +1,329 @@
+"use client";
+
+import { Check, Minus, Plus, Search } from "lucide-react";
+import { useId, useMemo, useState, type ReactNode } from "react";
+import { Input } from "@/components/ui/input";
+import { ALLERGEN_LABELS, DIET_LABELS, EQUIPMENT_LABELS, INGREDIENTS, STORES } from "@/lib/catalog";
+import { BUDGET_PRESETS, PREP_TIME_PRESETS } from "@/lib/domain/schemas";
+import type { Allergen, Diet, Equipment, GeneratorInput, MealSlot } from "@/lib/domain/types";
+import { SLOT_LABELS } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export type PreferencesSection =
+  | "budget"
+  | "people"
+  | "slots"
+  | "equipment"
+  | "time"
+  | "diet"
+  | "allergens"
+  | "excluded"
+  | "pantry"
+  | "stores";
+
+export const ALL_SECTIONS: PreferencesSection[] = [
+  "budget",
+  "people",
+  "slots",
+  "equipment",
+  "time",
+  "diet",
+  "allergens",
+  "excluded",
+  "pantry",
+  "stores",
+];
+
+type Props = {
+  value: GeneratorInput;
+  onChange: (value: GeneratorInput) => void;
+  sections?: PreferencesSection[];
+};
+
+/** Bouton-pastille sélectionnable (accessible : aria-pressed). */
+export function Chip({
+  selected,
+  onClick,
+  children,
+  className,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm transition-all active:scale-[0.98]",
+        selected
+          ? "border-primary bg-primary text-primary-foreground shadow-sm"
+          : "border-border bg-card text-foreground hover:border-brand-300 hover:bg-brand-50",
+        className,
+      )}
+    >
+      {selected && <Check className="size-3.5" />}
+      {children}
+    </button>
+  );
+}
+
+function Field({ title, hint, children, id }: { title: string; hint?: ReactNode; children: ReactNode; id?: string }) {
+  return (
+    <fieldset className="space-y-3" aria-describedby={hint && id ? `${id}-hint` : undefined}>
+      <legend className="text-base font-semibold">{title}</legend>
+      {hint && (
+        <p id={id ? `${id}-hint` : undefined} className="-mt-1 text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      {children}
+    </fieldset>
+  );
+}
+
+function toggle<T>(list: T[], item: T): T[] {
+  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+}
+
+const PANTRY_CANDIDATES = INGREDIENTS.filter((i) => i.storage === "placard").sort((a, b) =>
+  Number(Boolean(b.pantry)) - Number(Boolean(a.pantry)) || a.name.localeCompare(b.name, "fr"),
+);
+
+const EXCLUDABLE = INGREDIENTS.filter((i) => !i.pantry).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+
+export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Props) {
+  const id = useId();
+  const set = <K extends keyof GeneratorInput>(key: K, v: GeneratorInput[K]) => onChange({ ...value, [key]: v });
+  const show = (s: PreferencesSection) => sections.includes(s);
+  const isCustomBudget = !(BUDGET_PRESETS as readonly number[]).includes(value.budget);
+  const [customOpen, setCustomOpen] = useState(isCustomBudget);
+  const [search, setSearch] = useState("");
+
+  const filteredExcludable = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? EXCLUDABLE.filter((i) => i.name.toLowerCase().includes(q)) : EXCLUDABLE;
+  }, [search]);
+
+  return (
+    <div className="space-y-9">
+      {show("budget") && (
+        <Field title="Budget pour la semaine" hint="Le montant que tu veux dépenser en courses pour 7 jours." id={`${id}-budget`}>
+          <div className="flex flex-wrap gap-2">
+            {BUDGET_PRESETS.map((b) => (
+              <Chip
+                key={b}
+                selected={!customOpen && value.budget === b}
+                onClick={() => {
+                  setCustomOpen(false);
+                  set("budget", b);
+                }}
+                className="tabular"
+              >
+                {b} €
+              </Chip>
+            ))}
+            <Chip selected={customOpen} onClick={() => setCustomOpen(true)}>
+              Personnalisé
+            </Chip>
+          </div>
+          {customOpen && (
+            <div className="flex max-w-xs items-center gap-2">
+              <label htmlFor={`${id}-custom-budget`} className="sr-only">
+                Budget personnalisé en euros
+              </label>
+              <Input
+                id={`${id}-custom-budget`}
+                type="number"
+                inputMode="decimal"
+                min={5}
+                max={500}
+                step={1}
+                value={Number.isFinite(value.budget) ? value.budget : ""}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  set("budget", Number.isFinite(n) ? Math.min(500, Math.max(0, n)) : 0);
+                }}
+                className="tabular"
+              />
+              <span className="text-sm text-muted-foreground">€ / semaine</span>
+            </div>
+          )}
+          {value.budget < 5 && <p className="text-sm text-destructive">Indique un budget d&apos;au moins 5 €.</p>}
+        </Field>
+      )}
+
+      {show("people") && (
+        <Field title="Nombre de personnes">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Retirer une personne"
+              disabled={value.people <= 1}
+              onClick={() => set("people", Math.max(1, value.people - 1))}
+              className="flex size-11 items-center justify-center rounded-full border bg-card disabled:opacity-40"
+            >
+              <Minus className="size-4" />
+            </button>
+            <output className="tabular w-10 text-center text-2xl font-semibold" aria-live="polite">
+              {value.people}
+            </output>
+            <button
+              type="button"
+              aria-label="Ajouter une personne"
+              disabled={value.people >= 8}
+              onClick={() => set("people", Math.min(8, value.people + 1))}
+              className="flex size-11 items-center justify-center rounded-full border bg-card disabled:opacity-40"
+            >
+              <Plus className="size-4" />
+            </button>
+            <span className="text-sm text-muted-foreground">{value.people > 1 ? "personnes" : "personne"}</span>
+          </div>
+        </Field>
+      )}
+
+      {show("slots") && (
+        <Field title="Repas à planifier chaque jour" hint={`${value.slots.length} repas par jour`}>
+          <div className="flex flex-wrap gap-2">
+            {(["petit-dejeuner", "dejeuner", "diner"] as MealSlot[]).map((s) => (
+              <Chip key={s} selected={value.slots.includes(s)} onClick={() => set("slots", toggle(value.slots, s))}>
+                {SLOT_LABELS[s]}
+              </Chip>
+            ))}
+          </div>
+          {value.slots.length === 0 && <p className="text-sm text-destructive">Choisis au moins un repas.</p>}
+        </Field>
+      )}
+
+      {show("equipment") && (
+        <Field
+          title="Équipement de cuisine"
+          hint={value.equipment.length === 0 ? "Aucun équipement : uniquement des recettes sans cuisson." : "Sélectionne tout ce que tu as."}
+        >
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map((e) => (
+              <Chip key={e} selected={value.equipment.includes(e)} onClick={() => set("equipment", toggle(value.equipment, e))}>
+                {EQUIPMENT_LABELS[e]}
+              </Chip>
+            ))}
+            <Chip selected={value.equipment.length === 0} onClick={() => set("equipment", [])}>
+              Aucun équipement
+            </Chip>
+          </div>
+        </Field>
+      )}
+
+      {show("time") && (
+        <Field title="Temps maximum par repas">
+          <div className="flex flex-wrap gap-2">
+            {PREP_TIME_PRESETS.map((t) => (
+              <Chip key={t} selected={value.maxPrepMinutes === t} onClick={() => set("maxPrepMinutes", t)} className="tabular">
+                {t === 60 ? "1 h" : `${t} min`}
+              </Chip>
+            ))}
+          </div>
+        </Field>
+      )}
+
+      {show("diet") && (
+        <Field title="Régime alimentaire">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Régime alimentaire">
+            {(Object.keys(DIET_LABELS) as Diet[]).map((d) => (
+              <Chip key={d} selected={value.diet === d} onClick={() => set("diet", d)}>
+                {DIET_LABELS[d]}
+              </Chip>
+            ))}
+          </div>
+        </Field>
+      )}
+
+      {show("allergens") && (
+        <Field title="Allergies et intolérances" hint="Les recettes contenant ces allergènes sont exclues. Vérifie toujours les étiquettes.">
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(ALLERGEN_LABELS) as Allergen[]).map((a) => (
+              <Chip key={a} selected={value.allergens.includes(a)} onClick={() => set("allergens", toggle(value.allergens, a))}>
+                {ALLERGEN_LABELS[a]}
+              </Chip>
+            ))}
+          </div>
+        </Field>
+      )}
+
+      {show("excluded") && (
+        <Field title="Aliments que tu n'aimes pas ou ne manges pas" hint={`${value.excludedIngredients.length} aliment(s) exclu(s)`}>
+          <div className="relative max-w-sm">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <label htmlFor={`${id}-search`} className="sr-only">
+              Rechercher un aliment
+            </label>
+            <Input
+              id={`${id}-search`}
+              placeholder="Rechercher un aliment…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1">
+            {filteredExcludable.map((i) => (
+              <Chip
+                key={i.id}
+                selected={value.excludedIngredients.includes(i.id)}
+                onClick={() => set("excludedIngredients", toggle(value.excludedIngredients, i.id))}
+                className="min-h-9 px-3"
+              >
+                {i.name}
+              </Chip>
+            ))}
+            {filteredExcludable.length === 0 && <p className="text-sm text-muted-foreground">Aucun aliment trouvé.</p>}
+          </div>
+        </Field>
+      )}
+
+      {show("pantry") && (
+        <Field
+          title="Ce que tu as déjà à la maison"
+          hint="Ces produits ne seront pas ajoutés au panier : ça baisse le coût de la semaine."
+        >
+          <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1">
+            {PANTRY_CANDIDATES.map((i) => (
+              <Chip
+                key={i.id}
+                selected={value.pantry.includes(i.id)}
+                onClick={() => set("pantry", toggle(value.pantry, i.id))}
+                className="min-h-9 px-3"
+              >
+                {i.name}
+              </Chip>
+            ))}
+          </div>
+        </Field>
+      )}
+
+      {show("stores") && (
+        <Field
+          title="Enseignes préférées"
+          hint="Enregistré pour la future intégration des prix par magasin. Pour l'instant, les prix affichés sont indicatifs."
+        >
+          <div className="flex flex-wrap gap-2">
+            {STORES.map((s) => (
+              <Chip key={s} selected={value.stores.includes(s)} onClick={() => set("stores", toggle(value.stores, s))} className="min-h-9 px-3">
+                {s}
+              </Chip>
+            ))}
+          </div>
+        </Field>
+      )}
+    </div>
+  );
+}
+
+export function preferencesErrors(value: GeneratorInput): string | null {
+  if (!Number.isFinite(value.budget) || value.budget < 5) return "Indique un budget d'au moins 5 €.";
+  if (value.budget > 500) return "Le budget maximum est de 500 €.";
+  if (value.slots.length === 0) return "Choisis au moins un repas par jour.";
+  return null;
+}

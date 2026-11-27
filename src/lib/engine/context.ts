@@ -1,0 +1,158 @@
+import {
+  findRecipe,
+  getIngredient,
+  INGREDIENTS,
+  ingredientFitsDiet,
+  ingredientKcal,
+  packPrice,
+  RECIPES,
+  recipeFitsEquipment,
+} from "../catalog";
+import type { GeneratorInput, MealSlot, PriceOverrides, Recipe, RecipeKind } from "../domain/types";
+
+/**
+ * Contexte de calcul partagé par le générateur, le remplacement, les économies
+ * et la liste de courses. Il pré-indexe les ingrédients dans des tableaux
+ * typés pour permettre une évaluation incrémentale très rapide des plans.
+ */
+
+export type Candidate = {
+  /** Index dans ctx.candidates */
+  idx: number;
+  recipe: Recipe;
+  kind: RecipeKind;
+  /** Ingrédients indexés, quantités PAR PORTION. */
+  ings: { i: number; q: number }[];
+  kcalPerPortion: number;
+  /** Féculent principal (pâtes, riz…) : sert à varier la base des repas. -1 si aucun. */
+  base: number;
+  /** Respecte les contraintes de l'utilisateur (sinon : présent uniquement car déjà dans un plan). */
+  eligible: boolean;
+};
+
+export type EngineContext = {
+  input: GeneratorInput;
+  overrides: PriceOverrides;
+  ingredientIds: string[];
+  ingIndex: Map<string, number>;
+  packSize: Float64Array;
+  packPrice: Float64Array;
+  /** 1 si l'ingrédient est gratuit pour l'utilisateur (basique déjà possédé). */
+  free: Uint8Array;
+  perishable: Uint8Array;
+  candidates: Candidate[];
+  candidateByRecipe: Map<string, number>;
+  pools: Record<RecipeKind, number[]>;
+};
+
+export const SLOT_KIND: Record<MealSlot, RecipeKind> = {
+  "petit-dejeuner": "petit-dejeuner",
+  dejeuner: "plat",
+  diner: "plat",
+};
+
+export const SLOT_ORDER: MealSlot[] = ["petit-dejeuner", "dejeuner", "diner"];
+
+/** Féculents de base utilisés pour éviter « des pâtes tous les jours ». */
+export const STARCH_BASES = [
+  "pates",
+  "riz",
+  "semoule",
+  "nouilles",
+  "pommes-de-terre",
+  "pain-mie",
+  "tortillas",
+  "lentilles-corail",
+  "lentilles-vertes",
+  "pois-chiches",
+  "haricots-rouges",
+];
+
+/** Un ingrédient est-il compatible avec le régime, les allergies et les exclusions ? */
+export function ingredientAllowed(ingredientId: string, input: Pick<GeneratorInput, "diet" | "allergens" | "excludedIngredients">): boolean {
+  const ing = getIngredient(ingredientId);
+  return (
+    ingredientFitsDiet(ing, input.diet) &&
+    !ing.allergens.some((a) => input.allergens.includes(a)) &&
+    !input.excludedIngredients.includes(ing.id)
+  );
+}
+
+/**
+ * Vérifie qu'une recette respecte toutes les contraintes de l'utilisateur.
+ * Un ingrédient FACULTATIF incompatible n'exclut pas la recette : il est
+ * simplement retiré (voir `recipeIngredientsFor`).
+ */
+export function recipeMatchesInput(recipe: Recipe, input: GeneratorInput): boolean {
+  if (recipe.prepMinutes > input.maxPrepMinutes) return false;
+  if (!recipeFitsEquipment(recipe, input.equipment)) return false;
+  return recipe.ingredients.every((ri) => ri.optional || ingredientAllowed(ri.id, input));
+}
+
+/**
+ * Ingrédients d'une recette adaptés au profil : les ingrédients facultatifs
+ * incompatibles (régime, allergie, exclusion) sont retirés.
+ */
+export function recipeIngredientsFor(
+  recipe: Recipe,
+  input?: Pick<GeneratorInput, "diet" | "allergens" | "excludedIngredients">,
+) {
+  if (!input) return recipe.ingredients;
+  return recipe.ingredients.filter((ri) => !ri.optional || ingredientAllowed(ri.id, input));
+}
+
+function makeCandidate(ctx: EngineContext, recipe: Recipe, eligible: boolean): number {
+  const idx = ctx.candidates.length;
+  let kcal = 0;
+  const ings = recipe.ingredients
+    .filter((ri) => !ri.optional)
+    .map((ri) => {
+      kcal += ingredientKcal(getIngredient(ri.id), ri.qty);
+      const i = ctx.ingIndex.get(ri.id);
+      if (i === undefined) throw new Error(`Ingrédient inconnu : ${ri.id}`);
+      return { i, q: ri.qty };
+    });
+  let base = -1;
+  let baseQty = 0;
+  recipe.ingredients.forEach((ri) => {
+    const b = STARCH_BASES.indexOf(ri.id);
+    if (b >= 0 && ri.qty > baseQty) {
+      base = b;
+      baseQty = ri.qty;
+    }
+  });
+  ctx.candidates.push({ idx, recipe, kind: recipe.kind, ings, kcalPerPortion: kcal, base, eligible });
+  ctx.candidateByRecipe.set(recipe.id, idx);
+  if (eligible) ctx.pools[recipe.kind].push(idx);
+  return idx;
+}
+
+export function buildContext(input: GeneratorInput, overrides: PriceOverrides = {}): EngineContext {
+  const ingredientIds = INGREDIENTS.map((i) => i.id);
+  const ctx: EngineContext = {
+    input,
+    overrides,
+    ingredientIds,
+    ingIndex: new Map(ingredientIds.map((id, i) => [id, i])),
+    packSize: Float64Array.from(INGREDIENTS.map((i) => i.pack.size)),
+    packPrice: Float64Array.from(INGREDIENTS.map((i) => packPrice(i, overrides))),
+    free: Uint8Array.from(INGREDIENTS.map((i) => (input.pantry.includes(i.id) ? 1 : 0))),
+    perishable: Uint8Array.from(INGREDIENTS.map((i) => (i.perishable ? 1 : 0))),
+    candidates: [],
+    candidateByRecipe: new Map(),
+    pools: { "petit-dejeuner": [], plat: [] },
+  };
+  for (const recipe of RECIPES) {
+    if (recipeMatchesInput(recipe, input)) makeCandidate(ctx, recipe, true);
+  }
+  return ctx;
+}
+
+/** Renvoie l'index candidat d'une recette, en l'ajoutant (non éligible) si elle est hors critères. */
+export function candidateIndex(ctx: EngineContext, recipeId: string): number {
+  const existing = ctx.candidateByRecipe.get(recipeId);
+  if (existing !== undefined) return existing;
+  const recipe = findRecipe(recipeId);
+  if (!recipe) throw new Error(`Recette inconnue : ${recipeId}`);
+  return makeCandidate(ctx, recipe, false);
+}

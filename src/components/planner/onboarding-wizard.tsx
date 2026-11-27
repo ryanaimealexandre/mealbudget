@@ -1,0 +1,142 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { UpgradeDialog } from "@/components/billing/upgrade-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAccount } from "@/lib/account/account-provider";
+import { useGeneratePlan } from "@/lib/actions/use-generate";
+import type { GeneratorInput } from "@/lib/domain/types";
+import { useAppStore, useHydrated } from "@/lib/store/app-store";
+import { pushPreferences } from "@/lib/sync/cloud";
+import { PreferencesForm, preferencesErrors, type PreferencesSection } from "./preferences-form";
+
+const STEPS: { title: string; subtitle: string; sections: PreferencesSection[] }[] = [
+  { title: "Ton budget", subtitle: "Combien veux-tu dépenser en courses cette semaine ?", sections: ["budget", "people"] },
+  { title: "Ta cuisine", subtitle: "On ne te proposera que des recettes réalisables.", sections: ["slots", "equipment", "time"] },
+  { title: "Tes goûts", subtitle: "Régime, allergies et aliments à éviter.", sections: ["diet", "allergens", "excluded"] },
+  { title: "Tes placards", subtitle: "Ce que tu as déjà ne sera pas ajouté au panier.", sections: ["pantry", "stores"] },
+];
+
+export function OnboardingWizard() {
+  const hydrated = useHydrated();
+  if (!hydrated) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-2 w-full" />
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
+      </div>
+    );
+  }
+  return <Wizard />;
+}
+
+function Wizard() {
+  const router = useRouter();
+  const account = useAccount();
+  const profile = useAppStore((s) => s.profile);
+  const setProfile = useAppStore((s) => s.setProfile);
+  const completeOnboarding = useAppStore((s) => s.completeOnboarding);
+  const [step, setStep] = useState(0);
+  const [draft, setDraft] = useState<GeneratorInput>(profile);
+  const { generate, loading, error, limitReached, setLimitReached } = useGeneratePlan();
+  const current = STEPS[step];
+  const last = step === STEPS.length - 1;
+  const validation = preferencesErrors(draft);
+
+  const finish = async () => {
+    if (validation) {
+      toast.error(validation);
+      return;
+    }
+    setProfile(draft);
+    completeOnboarding();
+    if (account.user) void pushPreferences(draft, useAppStore.getState().priceOverrides);
+    const result = await generate(draft);
+    if (!result) return;
+    result.warnings.forEach((w) => toast.warning(w, { duration: 8000 }));
+    toast.success("Ton menu de la semaine est prêt !");
+    router.push("/planning");
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span>
+            Étape {step + 1} sur {STEPS.length}
+          </span>
+          <button
+            type="button"
+            className="underline-offset-4 hover:underline"
+            onClick={() => {
+              setProfile(draft);
+              completeOnboarding();
+              router.push("/tableau-de-bord");
+            }}
+          >
+            Passer
+          </button>
+        </div>
+        <Progress value={((step + 1) / STEPS.length) * 100} className="h-1.5 [&>[data-slot=progress-indicator]]:bg-brand-500" aria-label="Progression" />
+      </div>
+
+      <div key={step} className="animate-fade-up space-y-2">
+        <h1 className="text-3xl font-semibold">{current.title}</h1>
+        <p className="text-muted-foreground">{current.subtitle}</p>
+      </div>
+
+      <div key={`form-${step}`} className="animate-fade-up rounded-2xl bg-card p-5 ring-1 ring-border sm:p-7">
+        <PreferencesForm value={draft} onChange={setDraft} sections={current.sections} />
+      </div>
+
+      {error && (
+        <Alert variant="destructive" className="rounded-xl">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      <div className="flex gap-3">
+        {step > 0 && (
+          <Button variant="outline" size="lg" onClick={() => setStep((s) => s - 1)} disabled={loading}>
+            <ArrowLeft />
+            Retour
+          </Button>
+        )}
+        {last ? (
+          <Button size="lg" className="flex-1" onClick={() => void finish()} disabled={loading}>
+            {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
+            {loading ? "Calcul de ton menu…" : "Générer mon menu"}
+          </Button>
+        ) : (
+          <Button
+            size="lg"
+            className="flex-1"
+            onClick={() => {
+              if (step === 0 && (draft.budget < 5 || draft.budget > 500)) {
+                toast.error("Indique un budget entre 5 et 500 €.");
+                return;
+              }
+              if (step === 1 && draft.slots.length === 0) {
+                toast.error("Choisis au moins un repas par jour.");
+                return;
+              }
+              setStep((s) => s + 1);
+            }}
+          >
+            Continuer
+            <ArrowRight />
+          </Button>
+        )}
+      </div>
+
+      <UpgradeDialog open={limitReached} onOpenChange={setLimitReached} reason="generation" />
+    </div>
+  );
+}
