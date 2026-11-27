@@ -4,7 +4,13 @@ export const SITE = {
   tagline: "Mange toute la semaine avec 25 €, sans te prendre la tête.",
   description:
     "Planificateur de repas économique : indique ton budget, ton équipement et tes goûts, MealBudget génère ton menu de la semaine, les recettes et la liste de courses avec des prix indicatifs.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  // Ordre : URL explicite → domaine de production fourni par Vercel → local.
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`) ||
+    "http://localhost:3000"
+  ).replace(/\/$/, ""),
   locale: "fr_FR",
 };
 
