@@ -22,7 +22,7 @@ allergies ; MealBudget génère un menu de 7 jours, les recettes et la liste de 
 | Mot de passe oublié / réinitialisation | ⚠️ code écrit, pas encore testé de bout en bout |
 | Paiements Stripe (Checkout, Premium, portail, résiliation, webhook) | ✅ testé en mode test (carte 4242) ; webhook vérifié en production |
 | Production en **mode réel** | ✅ clé restreinte `rk_live_`, prix réels, webhook réel `we_1UgUKM…` ; session `cs_live` vérifiée (aucun paiement réel effectué) |
-| E-mails d'authentification | ✅ SMTP Brevo (expéditeur Gmail : risque de spam, un domaine à soi est conseillé) |
+| E-mails d'authentification | ✅ SMTP Brevo, expéditeur `noreply@send.mealbudget.eu` (sous-domaine délégué à Brevo par NS) |
 
 Sans aucune variable d'environnement, l'application fonctionne en **mode local** : tout est enregistré dans le navigateur,
 les pages de connexion l'indiquent clairement et les boutons de paiement affichent « Paiement bientôt disponible ».
@@ -174,7 +174,7 @@ réels (notés en commentaire dans `.env.local`), puis crée l'endpoint de webho
 
 ## Déploiement sur Vercel
 
-> Déployé : **https://mealbudget-xi.vercel.app** (projet Vercel `mealbudget`). Déploiement manuel :
+> Déployé : **https://mealbudget.eu** (domaine IONOS relié à Vercel ; https://mealbudget-xi.vercel.app reste actif) — projet Vercel `mealbudget`. Déploiement manuel :
 > `npx vercel deploy --prod`. Webhook Stripe (mode test) : `we_1UgTRVDMxQ6ObZO3SUTJpxYS` vers
 > `/api/stripe/webhook` (recréer avec `npm run stripe:webhook -- <url>`).
 >
