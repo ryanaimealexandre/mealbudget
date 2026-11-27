@@ -172,6 +172,13 @@ réels (notés en commentaire dans `.env.local`), puis crée l'endpoint de webho
 
 ## Déploiement sur Vercel
 
+> Déployé : **https://mealbudget-xi.vercel.app** (projet Vercel `mealbudget`). Déploiement manuel :
+> `npx vercel deploy --prod`. Webhook Stripe (mode test) : `we_1UgTRVDMxQ6ObZO3SUTJpxYS` vers
+> `/api/stripe/webhook` (recréer avec `npm run stripe:webhook -- <url>`).
+>
+> Variables secrètes à saisir dans Vercel (Settings › Environment Variables) : `STRIPE_SECRET_KEY`,
+> `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_WEBHOOK_SECRET`. Sans elles, les paiements restent désactivés en ligne.
+
 1. Pousse le projet sur GitHub puis importe-le dans Vercel (framework détecté automatiquement).
 2. Ajoute les variables d'environnement de `.env.example` (au minimum `NEXT_PUBLIC_SITE_URL`).
 3. Déploie. Pense à mettre à jour l'URL de redirection Supabase et l'endpoint du webhook Stripe avec le domaine final.
