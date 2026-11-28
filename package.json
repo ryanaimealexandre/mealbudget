@@ -13,7 +13,8 @@
     "db:seed:generate": "tsx scripts/generate-seed.ts",
     "stripe:setup": "node --env-file=.env.local scripts/stripe-setup.mjs",
     "stripe:webhook": "node --env-file=.env.local scripts/stripe-webhook-setup.mjs",
-    "stripe:webhook:live": "node --env-file=.env.live scripts/stripe-webhook-setup.mjs https://mealbudget-xi.vercel.app/api/stripe/webhook --live --out=.env.live"
+    "stripe:webhook:live": "node --env-file=.env.live scripts/stripe-webhook-setup.mjs https://mealbudget.eu/api/stripe/webhook --live --out=.env.live",
+    "emails:build": "node scripts/build-email-templates.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
