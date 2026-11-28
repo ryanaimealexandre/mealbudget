@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
+  // Validation Google Search Console (propriété https://mealbudget.eu/). À garder en place.
+  verification: { google: "sGnlaI2aKYi6lJG80--D2qjB1vxqunjDR-xbHuifJNw" },
   openGraph: {
     type: "website",
     locale: SITE.locale,
