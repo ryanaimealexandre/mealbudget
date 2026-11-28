@@ -2,8 +2,7 @@ import Link from "next/link";
 import { getRecipe } from "@/lib/catalog";
 import type { GeneratorInput } from "@/lib/domain/types";
 import { buildShoppingList, generatePlan } from "@/lib/engine";
-import { FixedLabel } from "@/components/i18n/fixed-label";
-import { DAY_SHORT, DAY_SHORT_EN, euro, SLOT_LABELS } from "@/lib/format";
+import { DAY_SHORT, euro, SLOT_LABELS } from "@/lib/format";
 import { PRICE_DISCLAIMER } from "@/lib/site";
 
 /**
@@ -48,7 +47,7 @@ export function ExampleMenu({ input, seed, caption }: { input: GeneratorInput; s
             {DAY_SHORT.map((d, day) => (
               <tr key={d} className="border-b last:border-0">
                 <th scope="row" className="px-4 py-2.5 font-medium">
-                  <FixedLabel fr={d} en={DAY_SHORT_EN[day]} />
+                  {d}
                 </th>
                 {slots.map((s) => {
                   const meal = result.meals.find((m) => m.day === day && m.slot === s);

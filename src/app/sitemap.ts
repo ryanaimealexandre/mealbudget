@@ -22,13 +22,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { path: string; priority: number; changeFrequency: Freq }[] = [
     { path: "/onboarding", priority: 0.8, changeFrequency: "monthly" },
     { path: "/generateur", priority: 0.8, changeFrequency: "monthly" },
-    { path: "/tarifs", priority: 0.7, changeFrequency: "monthly" },
     { path: "/etudiant", priority: 0.8, changeFrequency: "weekly" },
   ];
   return [
     ...pair("/mentions-legales", "/en/legal-notice", 0.2, "yearly"),
     ...pair("/confidentialite", "/en/privacy", 0.2, "yearly"),
     ...pair("/cgu", "/en/terms", 0.2, "yearly"),
+    ...pair("/tarifs", "/en/pricing", 0.7, "monthly"),
     ...pair("/", "/en", 1, "weekly"),
     ...pair("/menus", "/en/meal-plans", 0.9, "weekly"),
     ...pair("/recettes", "/en/recipes", 0.8, "weekly"),

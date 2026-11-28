@@ -147,21 +147,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-
-/* Google Traduction (bouton « English ») : on masque la barre et les infobulles de Google. */
-.goog-te-banner-frame,
-.skiptranslate > iframe,
-iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
-.VIpgJd-ZVi9od-ORHb-OEVmcd,
-#goog-gt-tt,
-.VIpgJd-yAWNEb-L7lbkb,
-.VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
-  display: none !important;
-}
-body {
-  top: 0 !important;
-}
-font[style*="vertical-align: inherit"] {
-  background: none !important;
-  box-shadow: none !important;
-}

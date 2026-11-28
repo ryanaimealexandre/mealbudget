@@ -29,11 +29,11 @@ export function isoWeekKey(now: Date = new Date()): string {
   return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
-export function formatWeekRange(weekStart: string): string {
+export function formatWeekRange(weekStart: string, locale: "fr" | "en" = "fr"): string {
   const [y, m, d] = weekStart.split("-").map(Number);
   const start = new Date(y, m - 1, d);
   const end = new Date(y, m - 1, d + 6);
-  const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+  const fmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "short" });
   return `${fmt.format(start)} – ${fmt.format(end)}`;
 }
 

@@ -10,7 +10,13 @@ const schema = z.object({
   offer: z.enum(["monthly", "yearly"]),
   // Accord exprès pour l'exécution immédiate et renonciation au droit de rétractation (art. L221-28 C. conso).
   waiver: z.literal(true, { error: "Tu dois accepter l'accès immédiat et la renonciation au droit de rétractation." }),
+  locale: z.enum(["fr", "en"]).optional(),
 });
+
+const WAIVER_REMINDER = {
+  fr: "Tu as demandé l'accès immédiat à Premium et renoncé à ton droit de rétractation de 14 jours. Résiliation possible à tout moment depuis ton profil.",
+  en: "You asked for immediate access to Premium and waived your 14-day right of withdrawal. You can cancel at any time from your profile.",
+} as const;
 
 /**
  * POST /api/stripe/checkout : crée une session Stripe Checkout (abonnement).
@@ -50,6 +56,7 @@ export async function POST(request: Request) {
   }
 
   const waiverAt = new Date().toISOString();
+  const locale = body.data.locale ?? "fr";
   const checkout = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price, quantity: 1 }],
@@ -63,16 +70,16 @@ export async function POST(request: Request) {
     // Rappel de l'accord sur la page de paiement (support durable : reçu et récapitulatif Stripe).
     custom_text: {
       submit: {
-        message:
-          "Tu as demandé l'accès immédiat à Premium et renoncé à ton droit de rétractation de 14 jours. Résiliation possible à tout moment depuis ton profil.",
+        message: WAIVER_REMINDER[locale],
       },
     },
     allow_promotion_codes: true,
+    locale,
     // Pas de carte demandée quand rien n'est à payer (code promo à 100 % pour les bêta-testeurs).
     // À la fin de la remise, sans moyen de paiement, l'abonnement passe en impayé et Premium s'arrête.
     payment_method_collection: "if_required",
     success_url: `${absoluteUrl("/profil")}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: absoluteUrl("/tarifs?checkout=cancel"),
+    cancel_url: absoluteUrl(locale === "en" ? "/en/pricing?checkout=cancel" : "/tarifs?checkout=cancel"),
   });
 
   return NextResponse.json({ url: checkout.url });

@@ -4,6 +4,8 @@ import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { usePricingHref } from "@/components/layout/app-shell";
+import { useT } from "@/lib/i18n/use-locale";
 
 const COPY = {
   generation: {
@@ -26,6 +28,8 @@ export function UpgradeDialog({
   reason: keyof typeof COPY;
 }) {
   const copy = COPY[reason];
+  const t = useT();
+  const pricingHref = usePricingHref();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl sm:max-w-md">
@@ -33,15 +37,15 @@ export function UpgradeDialog({
           <div className="mb-2 flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
             <Sparkles className="size-5" />
           </div>
-          <DialogTitle>{copy.title}</DialogTitle>
-          <DialogDescription>{copy.body}</DialogDescription>
+          <DialogTitle>{t(copy.title)}</DialogTitle>
+          <DialogDescription>{t(copy.body)}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Plus tard
+            {t("Plus tard")}
           </Button>
           <Button asChild>
-            <Link href="/tarifs">Voir Premium · 3,99 €/mois</Link>
+            <Link href={pricingHref}>{t("Voir Premium · 3,99 €/mois")}</Link>
           </Button>
         </DialogFooter>
       </DialogContent>

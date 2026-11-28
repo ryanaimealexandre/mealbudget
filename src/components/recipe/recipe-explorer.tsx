@@ -6,6 +6,8 @@ import { Chip } from "@/components/planner/preferences-form";
 import { Input } from "@/components/ui/input";
 import { RECIPES, recipeFacts } from "@/lib/catalog";
 import { STUDENT_FILTERS } from "@/lib/catalog/student-filters";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useT } from "@/lib/i18n/use-locale";
 import { useAppStore, useHydrated } from "@/lib/store/app-store";
 import { RecipeCard } from "./recipe-card";
 
@@ -26,6 +28,8 @@ export function RecipeExplorer({ defaultFilter }: { defaultFilter?: string }) {
   const [query, setQuery] = useState("");
   const hydrated = useHydrated();
   const favorites = useAppStore((s) => s.favorites);
+  const t = useT();
+  const fmt = useFmt();
 
   const withFacts = useMemo(() => RECIPES.map((r) => ({ r, f: recipeFacts(r) })), []);
   const current = filters.find((f) => f.id === active);
@@ -36,7 +40,9 @@ export function RecipeExplorer({ defaultFilter }: { defaultFilter?: string }) {
     .filter(({ r }) => kind === "tous" || r.kind === kind)
     .filter(({ r }) => {
       const q = query.trim().toLowerCase();
-      return !q || r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q);
+      if (!q) return true;
+      // Recherche dans les deux langues.
+      return [r.name, r.description, fmt.recipeName(r), fmt.recipeDescription(r)].some((s) => s.toLowerCase().includes(q));
     })
     .sort((a, b) => a.f.costPerPortion - b.f.costPerPortion);
 
@@ -46,14 +52,14 @@ export function RecipeExplorer({ defaultFilter }: { defaultFilter?: string }) {
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <label htmlFor="recipe-search" className="sr-only">
-            Rechercher une recette
+            {t("Rechercher une recette")}
           </label>
-          <Input id="recipe-search" placeholder="Rechercher une recette…" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
+          <Input id="recipe-search" placeholder={t("Rechercher une recette…")} value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
         </div>
         <div className="flex gap-2">
           {KIND_FILTERS.map((k) => (
             <Chip key={k.id} selected={kind === k.id} onClick={() => setKind(k.id)} className="min-h-9 px-3">
-              {k.label}
+              {t(k.label)}
             </Chip>
           ))}
         </div>
@@ -61,31 +67,32 @@ export function RecipeExplorer({ defaultFilter }: { defaultFilter?: string }) {
       <div className="-mx-4 overflow-x-auto px-4">
         <div className="flex w-max gap-2 pb-1">
           <Chip selected={active === null} onClick={() => setActive(null)} className="min-h-9 px-3">
-            Toutes
+            {t("Toutes")}
           </Chip>
           <Chip selected={active === FAVORITES} onClick={() => setActive(FAVORITES)} className="min-h-9 px-3">
             <Heart className="size-3.5 fill-current text-rose-500" aria-hidden="true" />
-            Mes favoris{hydrated && favorites.length > 0 ? ` (${favorites.length})` : ""}
+            {t("Mes favoris")}
+            {hydrated && favorites.length > 0 ? ` (${favorites.length})` : ""}
           </Chip>
           <Chip selected={active === COLD} onClick={() => setActive(COLD)} className="min-h-9 px-3">
-            🥗 À emporter (froid)
+            🥗 {t("À emporter (froid)")}
           </Chip>
           {filters.map((f) => (
             <Chip key={f.id} selected={active === f.id} onClick={() => setActive(f.id)} className="min-h-9 px-3">
-              {f.label}
+              {t(f.label)}
             </Chip>
           ))}
         </div>
       </div>
-      {current?.description && <p className="text-sm text-muted-foreground">{current.description}</p>}
+      {current?.description && <p className="text-sm text-muted-foreground">{t(current.description)}</p>}
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {results.length} recette{results.length > 1 ? "s" : ""} · triées du moins cher au plus cher
+        {t(results.length > 1 ? "{count} recettes · triées du moins cher au plus cher" : "{count} recette · triées du moins cher au plus cher", { count: results.length })}
       </p>
       {results.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
           {active === FAVORITES
-            ? "Aucun favori pour l'instant : touche le cœur d'une recette pour la retrouver ici."
-            : "Aucune recette ne correspond à ces filtres."}
+            ? t("Aucun favori pour l'instant : touche le cœur d'une recette pour la retrouver ici.")
+            : t("Aucune recette ne correspond à ces filtres.")}
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">

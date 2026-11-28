@@ -88,10 +88,9 @@ export default function PrivacyPageEn() {
           type, referring site). You can object by blocking measurement scripts in your browser or by writing to us.
         </p>
         <p>
-          Translation: the “English” button in the app automatically translates the site with Google Translate (Google Ireland
-          Ltd.). Nothing is loaded until you click it. If you enable it, the text of the pages displayed and your IP address are
-          sent to Google for translation, and a <code>googtrans</code> cookie remembers your choice; clicking “Français” again
-          removes it. This cookie is set at your request to provide the service you asked for.
+          Language: if you choose English or French, an <code>mb-lang</code> cookie remembers this choice for one year. It
+          only contains the chosen language, is not shared with any third party and is only used to show the website in your
+          language: it does not require consent.
         </p>
       </section>
 

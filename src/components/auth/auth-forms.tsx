@@ -10,13 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLocale, useT } from "@/lib/i18n/use-locale";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 const emailSchema = z.email("Adresse e-mail invalide.");
 const passwordSchema = z.string().min(8, "8 caractères minimum.").max(72, "72 caractères maximum.");
 
-/** Traduit les erreurs Supabase les plus courantes. */
+/** Traduit les erreurs Supabase les plus courantes (texte français, traduit à l'affichage). */
 function frenchError(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("invalid login credentials")) return "E-mail ou mot de passe incorrect.";
@@ -32,11 +33,12 @@ function safeNext(next: string | null, fallback: string): string {
 }
 
 function Shell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
+  const t = useT();
   return (
     <div className="space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
-        {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t(title)}</h1>
+        {subtitle && <p className="text-sm text-muted-foreground">{t(subtitle)}</p>}
       </div>
       <div className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-7">
         {!isSupabaseConfigured() && <NotConfigured />}
@@ -48,15 +50,15 @@ function Shell({ title, subtitle, children, footer }: { title: string; subtitle?
 }
 
 function NotConfigured() {
+  const t = useT();
   return (
     <Alert className="mb-5 rounded-xl border-warning/30 bg-warning-soft text-warning">
       <AlertCircle />
-      <AlertTitle>Comptes pas encore activés</AlertTitle>
+      <AlertTitle>{t("Comptes pas encore activés")}</AlertTitle>
       <AlertDescription className="text-warning/90">
-        L&apos;authentification n&apos;est pas configurée sur ce site. Tu peux utiliser MealBudget sans compte : tes données restent sur
-        cet appareil.{" "}
+        {t("L'authentification n'est pas configurée sur ce site. Tu peux utiliser MealBudget sans compte : tes données restent sur cet appareil.")}{" "}
         <Link href="/generateur" className="font-medium underline">
-          Générer un menu
+          {t("Générer un menu")}
         </Link>
       </AlertDescription>
     </Alert>
@@ -64,15 +66,17 @@ function NotConfigured() {
 }
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="text-xs text-destructive">{message}</p> : null;
+  const t = useT();
+  return message ? <p className="text-xs text-destructive">{t(message)}</p> : null;
 }
 
 function ErrorAlert({ message }: { message: string | null }) {
+  const t = useT();
   if (!message) return null;
   return (
     <Alert variant="destructive" className="rounded-xl">
       <AlertCircle />
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription>{t(message)}</AlertDescription>
     </Alert>
   );
 }
@@ -95,6 +99,7 @@ export function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const disabled = !isSupabaseConfigured();
+  const t = useT();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -117,9 +122,9 @@ export function LoginForm() {
       subtitle="Connecte-toi pour retrouver tes menus."
       footer={
         <>
-          Pas encore de compte ?{" "}
+          {t("Pas encore de compte ?")}{" "}
           <Link href="/inscription" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Créer un compte
+            {t("Créer un compte")}
           </Link>
         </>
       }
@@ -131,9 +136,9 @@ export function LoginForm() {
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password">Mot de passe</Label>
+            <Label htmlFor="password">{t("Mot de passe")}</Label>
             <Link href="/mot-de-passe-oublie" className="text-xs text-muted-foreground hover:text-foreground">
-              Mot de passe oublié ?
+              {t("Mot de passe oublié ?")}
             </Link>
           </div>
           <Input
@@ -149,7 +154,7 @@ export function LoginForm() {
         <ErrorAlert message={error} />
         <Button type="submit" size="lg" className="w-full" disabled={disabled || loading}>
           {loading && <Loader2 className="animate-spin" />}
-          Se connecter
+          {t("Se connecter")}
         </Button>
       </form>
     </Shell>
@@ -169,6 +174,8 @@ export function SignupForm() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   const disabled = !isSupabaseConfigured();
+  const t = useT();
+  const locale = useLocale();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -188,7 +195,7 @@ export function SignupForm() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`, data: { locale } },
     });
     setLoading(false);
     if (error) return setError(frenchError(error.message));
@@ -206,8 +213,7 @@ export function SignupForm() {
         <div className="space-y-3 text-center">
           <MailCheck className="mx-auto size-10 text-brand-500" />
           <p className="text-sm text-muted-foreground">
-            Un lien de confirmation a été envoyé à <span className="font-medium text-foreground">{email}</span>. Clique dessus pour
-            activer ton compte.
+            {t("Un lien de confirmation a été envoyé à {email}. Clique dessus pour activer ton compte.", { email })}
           </p>
         </div>
       </Shell>
@@ -220,9 +226,9 @@ export function SignupForm() {
       subtitle="Gratuit. Retrouve tes menus sur tous tes appareils."
       footer={
         <>
-          Déjà inscrit ?{" "}
+          {t("Déjà inscrit ?")}{" "}
           <Link href="/connexion" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Se connecter
+            {t("Se connecter")}
           </Link>
         </>
       }
@@ -234,7 +240,7 @@ export function SignupForm() {
           <FieldError message={fieldErrors.email} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="password">Mot de passe</Label>
+          <Label htmlFor="password">{t("Mot de passe")}</Label>
           <Input
             id="password"
             type="password"
@@ -246,12 +252,12 @@ export function SignupForm() {
             aria-describedby="password-hint"
           />
           <p id="password-hint" className="text-xs text-muted-foreground">
-            8 caractères minimum.
+            {t("8 caractères minimum.")}
           </p>
           <FieldError message={fieldErrors.password} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="confirm">Confirme le mot de passe</Label>
+          <Label htmlFor="confirm">{t("Confirme le mot de passe")}</Label>
           <Input
             id="confirm"
             type="password"
@@ -266,13 +272,13 @@ export function SignupForm() {
         <div className="flex items-start gap-2.5">
           <Checkbox id="accept" checked={accepted} onCheckedChange={(v) => setAccepted(v === true)} disabled={disabled} className="mt-0.5" />
           <Label htmlFor="accept" className="block text-sm leading-snug font-normal text-muted-foreground">
-            J&apos;accepte les{" "}
-            <Link href="/cgu" className="underline">
-              conditions d&apos;utilisation
+            {t("J'accepte les")}{" "}
+            <Link href={locale === "en" ? "/en/terms" : "/cgu"} className="underline">
+              {t("conditions d'utilisation")}
             </Link>{" "}
-            et la{" "}
-            <Link href="/confidentialite" className="underline">
-              politique de confidentialité
+            {t("et la")}{" "}
+            <Link href={locale === "en" ? "/en/privacy" : "/confidentialite"} className="underline">
+              {t("politique de confidentialité")}
             </Link>
             .
           </Label>
@@ -281,7 +287,7 @@ export function SignupForm() {
         <ErrorAlert message={error} />
         <Button type="submit" size="lg" className="w-full" disabled={disabled || loading}>
           {loading && <Loader2 className="animate-spin" />}
-          Créer mon compte
+          {t("Créer mon compte")}
         </Button>
       </form>
     </Shell>
@@ -296,6 +302,7 @@ export function ForgotPasswordForm() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const disabled = !isSupabaseConfigured();
+  const t = useT();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -318,14 +325,14 @@ export function ForgotPasswordForm() {
       subtitle="Reçois un lien pour choisir un nouveau mot de passe."
       footer={
         <Link href="/connexion" className="underline-offset-4 hover:underline">
-          Retour à la connexion
+          {t("Retour à la connexion")}
         </Link>
       }
     >
       {sent ? (
         <p className="flex items-start gap-2 text-sm">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
-          Si un compte existe pour {email}, un e-mail de réinitialisation vient d&apos;être envoyé.
+          {t("Si un compte existe pour {email}, un e-mail de réinitialisation vient d'être envoyé.", { email })}
         </p>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
@@ -336,7 +343,7 @@ export function ForgotPasswordForm() {
           <ErrorAlert message={error} />
           <Button type="submit" size="lg" className="w-full" disabled={disabled || loading}>
             {loading && <Loader2 className="animate-spin" />}
-            Envoyer le lien
+            {t("Envoyer le lien")}
           </Button>
         </form>
       )}
@@ -353,6 +360,7 @@ export function ResetPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const disabled = !isSupabaseConfigured();
+  const t = useT();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -380,17 +388,17 @@ export function ResetPasswordForm() {
     <Shell title="Nouveau mot de passe" subtitle="Choisis un mot de passe d'au moins 8 caractères.">
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div className="space-y-1.5">
-          <Label htmlFor="password">Nouveau mot de passe</Label>
+          <Label htmlFor="password">{t("Nouveau mot de passe")}</Label>
           <Input id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={disabled} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="confirm">Confirme le mot de passe</Label>
+          <Label htmlFor="confirm">{t("Confirme le mot de passe")}</Label>
           <Input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} disabled={disabled} />
         </div>
         <ErrorAlert message={error} />
         <Button type="submit" size="lg" className="w-full" disabled={disabled || loading}>
           {loading && <Loader2 className="animate-spin" />}
-          Enregistrer
+          {t("Enregistrer")}
         </Button>
       </form>
     </Shell>

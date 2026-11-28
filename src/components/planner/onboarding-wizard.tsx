@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccount } from "@/lib/account/account-provider";
+import { translateWarning } from "@/lib/i18n/engine-messages";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useT } from "@/lib/i18n/use-locale";
 import { useGeneratePlan } from "@/lib/actions/use-generate";
 import type { GeneratorInput } from "@/lib/domain/types";
 import { useAppStore, useHydrated } from "@/lib/store/app-store";
@@ -53,10 +56,12 @@ function Wizard() {
   const current = STEPS[step];
   const last = step === STEPS.length - 1;
   const validation = preferencesErrors(draft);
+  const t = useT();
+  const f = useFmt();
 
   const finish = async () => {
     if (validation) {
-      toast.error(validation);
+      toast.error(t(validation));
       return;
     }
     setProfile(draft);
@@ -64,8 +69,8 @@ function Wizard() {
     if (account.user) void pushPreferences(draft, useAppStore.getState().priceOverrides);
     const result = await generate(draft);
     if (!result) return;
-    result.warnings.forEach((w) => toast.warning(w, { duration: 8000 }));
-    toast.success("Ton menu de la semaine est prêt !");
+    result.warnings.forEach((w) => toast.warning(translateWarning(w, t, f.euro), { duration: 8000 }));
+    toast.success(t("Ton menu de la semaine est prêt !"));
     router.push("/planning");
   };
 
@@ -73,9 +78,7 @@ function Wizard() {
     <div className="space-y-8">
       <div className="space-y-3">
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>
-            Étape {step + 1} sur {STEPS.length}
-          </span>
+          <span>{t("Étape {step} sur {total}", { step: step + 1, total: STEPS.length })}</span>
           <button
             type="button"
             className="underline-offset-4 hover:underline"
@@ -85,15 +88,15 @@ function Wizard() {
               router.push("/tableau-de-bord");
             }}
           >
-            Passer
+            {t("Passer")}
           </button>
         </div>
-        <Progress value={((step + 1) / STEPS.length) * 100} className="h-1.5 [&>[data-slot=progress-indicator]]:bg-brand-500" aria-label="Progression" />
+        <Progress value={((step + 1) / STEPS.length) * 100} className="h-1.5 [&>[data-slot=progress-indicator]]:bg-brand-500" aria-label={t("Progression")} />
       </div>
 
       <div key={step} className="animate-fade-up space-y-2">
-        <h1 className="text-3xl font-semibold">{current.title}</h1>
-        <p className="text-muted-foreground">{current.subtitle}</p>
+        <h1 className="text-3xl font-semibold">{t(current.title)}</h1>
+        <p className="text-muted-foreground">{t(current.subtitle)}</p>
       </div>
 
       <div key={`form-${step}`} className="animate-fade-up rounded-2xl bg-card p-5 ring-1 ring-border sm:p-7">
@@ -102,7 +105,7 @@ function Wizard() {
 
       {error && (
         <Alert variant="destructive" className="rounded-xl">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{t(error)}</AlertDescription>
         </Alert>
       )}
 
@@ -110,13 +113,13 @@ function Wizard() {
         {step > 0 && (
           <Button variant="outline" size="lg" onClick={() => setStep((s) => s - 1)} disabled={loading}>
             <ArrowLeft />
-            Retour
+            {t("Retour")}
           </Button>
         )}
         {last ? (
           <Button size="lg" className="flex-1" onClick={() => void finish()} disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            {loading ? "Calcul de ton menu…" : "Générer mon menu"}
+            {loading ? t("Calcul de ton menu…") : t("Générer mon menu")}
           </Button>
         ) : (
           <Button
@@ -124,17 +127,17 @@ function Wizard() {
             className="flex-1"
             onClick={() => {
               if (step === 0 && (draft.budget < 5 || draft.budget > 500)) {
-                toast.error("Indique un budget entre 5 et 500 €.");
+                toast.error(t("Indique un budget entre 5 et 500 €."));
                 return;
               }
               if (step === 1 && draft.slots.length === 0) {
-                toast.error("Choisis au moins un repas par jour.");
+                toast.error(t("Choisis au moins un repas par jour."));
                 return;
               }
               setStep((s) => s + 1);
             }}
           >
-            Continuer
+            {t("Continuer")}
             <ArrowRight />
           </Button>
         )}

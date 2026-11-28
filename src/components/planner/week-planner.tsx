@@ -14,8 +14,8 @@ import { useMealReplacement } from "@/lib/actions/use-replace";
 import { formatWeekRange, todayIndex } from "@/lib/dates";
 import type { PlannedMeal } from "@/lib/domain/types";
 import { buildShoppingList, computePlanCosts, shoppingTotals, suggestSavings, EMPTY_SHOPPING_STATE } from "@/lib/engine";
-import { FixedLabel } from "@/components/i18n/fixed-label";
-import { DAY_NAMES, DAY_SHORT, DAY_SHORT_EN, euro } from "@/lib/format";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useLocale, useT } from "@/lib/i18n/use-locale";
 import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 import { BudgetSummary, SavingsPanel } from "./budget-summary";
@@ -25,13 +25,14 @@ import { ReplaceDialog } from "./replace-dialog";
 export function WeekPlanner() {
   const hydrated = useHydrated();
   const plan = useCurrentPlan();
+  const t = useT();
   if (!hydrated) return <PlannerSkeleton />;
   if (!plan) {
     return (
       <div className="container-page py-10">
         <EmptyState
-          title="Pas encore de menu cette semaine"
-          description="Génère ton premier planning : 7 jours de repas économiques et la liste de courses qui va avec."
+          title={t("Pas encore de menu cette semaine")}
+          description={t("Génère ton premier planning : 7 jours de repas économiques et la liste de courses qui va avec.")}
           icon={<CalendarDays className="size-6" />}
         />
       </div>
@@ -62,6 +63,9 @@ function PlannerContent() {
   const [replacing, setReplacing] = useState<(PlannedMeal & { index: number }) | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
   const { fetchOptions, apply, guestLimitReached } = useMealReplacement(plan);
+  const t = useT();
+  const f = useFmt();
+  const locale = useLocale();
 
   const costs = useMemo(() => computePlanCosts(plan.meals, plan.input, overrides), [plan.meals, plan.input, overrides]);
   const basketTotal = useMemo(
@@ -85,7 +89,7 @@ function PlannerContent() {
       return;
     }
     await apply(mealIndex, recipeId);
-    toast.success("Remplacement appliqué, budget recalculé.");
+    toast.success(t("Remplacement appliqué, budget recalculé."));
   };
 
   const over = basketTotal > plan.input.budget + 0.005;
@@ -93,11 +97,11 @@ function PlannerContent() {
   return (
     <div className="container-page py-6 sm:py-8">
       <PageHeader
-        title="Mon planning de la semaine"
+        title={t("Mon planning de la semaine")}
         description={
           <span>
-            {plan.weekStart && `Semaine du ${formatWeekRange(plan.weekStart)} · `}
-            {plan.meals.length} repas · {plan.input.people} {plan.input.people > 1 ? "personnes" : "personne"}
+            {plan.weekStart && `${t("Semaine du {range}", { range: formatWeekRange(plan.weekStart, locale) })} · `}
+            {t(plan.input.people > 1 ? "{meals} repas · {people} personnes" : "{meals} repas · {people} personne", { meals: plan.meals.length, people: plan.input.people })}
           </span>
         }
         actions={
@@ -105,13 +109,13 @@ function PlannerContent() {
             <Button asChild variant="outline">
               <Link href="/generateur">
                 <Sparkles />
-                Nouveau menu
+                {t("Nouveau menu")}
               </Link>
             </Button>
             <Button asChild>
               <Link href="/courses">
                 <ShoppingBasket />
-                Liste de courses
+                {t("Liste de courses")}
               </Link>
             </Button>
           </>
@@ -121,9 +125,9 @@ function PlannerContent() {
       {over && (
         <Alert className="mb-6 rounded-2xl border-warning/30 bg-warning-soft text-warning">
           <AlertTriangle />
-          <AlertTitle>Budget dépassé de {euro(basketTotal - plan.input.budget)}</AlertTitle>
+          <AlertTitle>{t("Budget dépassé de {amount}", { amount: f.euro(basketTotal - plan.input.budget) })}</AlertTitle>
           <AlertDescription className="text-warning/90">
-            Applique les économies proposées, remplace un repas par une option « moins chère » ou indique dans ton profil les produits que tu as déjà.
+            {t("Applique les économies proposées, remplace un repas par une option « moins chère » ou indique dans ton profil les produits que tu as déjà.")}
           </AlertDescription>
         </Alert>
       )}
@@ -131,11 +135,11 @@ function PlannerContent() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {/* Sélecteur de jour (mobile) */}
-          <div className="-mx-4 mb-4 overflow-x-auto px-4 md:hidden" role="tablist" aria-label="Jours de la semaine">
+          <div className="-mx-4 mb-4 overflow-x-auto px-4 md:hidden" role="tablist" aria-label={t("Jours de la semaine")}>
             <div className="flex w-max gap-2">
-              {DAY_SHORT.map((d, i) => (
+              {[0, 1, 2, 3, 4, 5, 6].map((i) => (
                 <button
-                  key={d}
+                  key={i}
                   role="tab"
                   aria-selected={selectedDay === i}
                   onClick={() => setSelectedDay(i)}
@@ -144,11 +148,9 @@ function PlannerContent() {
                     selectedDay === i ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
                   )}
                 >
-                  <span className="font-semibold">
-                    <FixedLabel fr={d} en={DAY_SHORT_EN[i]} />
-                  </span>
+                  <span className="font-semibold">{f.dayShort(i)}</span>
                   <span className={cn("tabular", selectedDay === i ? "text-primary-foreground/75" : "text-muted-foreground")}>
-                    {euro(costs.perDay[i])}
+                    {f.euro(costs.perDay[i])}
                   </span>
                 </button>
               ))}
@@ -164,14 +166,14 @@ function PlannerContent() {
               >
                 <div className="mb-3 flex items-baseline justify-between">
                   <h2 id={`day-${day}`} className="text-lg font-semibold">
-                    {DAY_NAMES[day]}
+                    {f.dayName(day)}
                     {day === todayIndex() && (
                       <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 align-middle text-xs font-medium text-secondary-foreground">
-                        Aujourd&apos;hui
+                        {t("Aujourd'hui")}
                       </span>
                     )}
                   </h2>
-                  <span className="tabular text-sm text-muted-foreground">{euro(costs.perDay[day])} consommés</span>
+                  <span className="tabular text-sm text-muted-foreground">{t("{amount} consommés", { amount: f.euro(costs.perDay[day]) })}</span>
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-3">
                   {entries.map(({ meal, index }) => (

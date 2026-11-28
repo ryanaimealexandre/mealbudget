@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { ALLERGEN_LABELS, DIET_LABELS, EQUIPMENT_LABELS, INGREDIENTS, STORES } from "@/lib/catalog";
 import { BUDGET_PRESETS, PREP_TIME_PRESETS } from "@/lib/domain/schemas";
 import type { Allergen, Diet, Equipment, GeneratorInput, MealSlot, MealTemperature } from "@/lib/domain/types";
-import { SLOT_LABELS } from "@/lib/format";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useT } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 import { StockEditor } from "./stock-editor";
 
@@ -118,16 +119,19 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
   const isCustomBudget = !(BUDGET_PRESETS as readonly number[]).includes(value.budget);
   const [customOpen, setCustomOpen] = useState(isCustomBudget);
   const [search, setSearch] = useState("");
+  const t = useT();
+  const f = useFmt();
 
   const filteredExcludable = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return q ? EXCLUDABLE.filter((i) => i.name.toLowerCase().includes(q)) : EXCLUDABLE;
-  }, [search]);
+    const list = [...EXCLUDABLE].sort((a, b) => f.ingredientName(a.id).localeCompare(f.ingredientName(b.id), f.locale));
+    return q ? list.filter((i) => f.ingredientName(i.id).toLowerCase().includes(q)) : list;
+  }, [search, f]);
 
   return (
     <div className="space-y-9">
       {show("budget") && (
-        <Field title="Budget pour la semaine" hint="Le montant que tu veux dépenser en courses pour 7 jours." id={`${id}-budget`}>
+        <Field title={t("Budget pour la semaine")} hint={t("Le montant que tu veux dépenser en courses pour 7 jours.")} id={`${id}-budget`}>
           <div className="flex flex-wrap gap-2">
             {BUDGET_PRESETS.map((b) => (
               <Chip
@@ -139,17 +143,17 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
                 }}
                 className="tabular"
               >
-                {b} €
+                {f.euroRound(b)}
               </Chip>
             ))}
             <Chip selected={customOpen} onClick={() => setCustomOpen(true)}>
-              Personnalisé
+              {t("Personnalisé")}
             </Chip>
           </div>
           {customOpen && (
             <div className="flex max-w-xs items-center gap-2">
               <label htmlFor={`${id}-custom-budget`} className="sr-only">
-                Budget personnalisé en euros
+                {t("Budget personnalisé en euros")}
               </label>
               <Input
                 id={`${id}-custom-budget`}
@@ -165,19 +169,19 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
                 }}
                 className="tabular"
               />
-              <span className="text-sm text-muted-foreground">€ / semaine</span>
+              <span className="text-sm text-muted-foreground">{t("€ / semaine")}</span>
             </div>
           )}
-          {value.budget < 5 && <p className="text-sm text-destructive">Indique un budget d&apos;au moins 5 €.</p>}
+          {value.budget < 5 && <p className="text-sm text-destructive">{t("Indique un budget d'au moins 5 €.")}</p>}
         </Field>
       )}
 
       {show("people") && (
-        <Field title="Nombre de personnes">
+        <Field title={t("Nombre de personnes")}>
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label="Retirer une personne"
+              aria-label={t("Retirer une personne")}
               disabled={value.people <= 1}
               onClick={() => set("people", Math.max(1, value.people - 1))}
               className="flex size-11 items-center justify-center rounded-full border bg-card disabled:opacity-40"
@@ -189,38 +193,38 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
             </output>
             <button
               type="button"
-              aria-label="Ajouter une personne"
+              aria-label={t("Ajouter une personne")}
               disabled={value.people >= 8}
               onClick={() => set("people", Math.min(8, value.people + 1))}
               className="flex size-11 items-center justify-center rounded-full border bg-card disabled:opacity-40"
             >
               <Plus className="size-4" />
             </button>
-            <span className="text-sm text-muted-foreground">{value.people > 1 ? "personnes" : "personne"}</span>
+            <span className="text-sm text-muted-foreground">{value.people > 1 ? t("personnes") : t("personne")}</span>
           </div>
         </Field>
       )}
 
       {show("slots") && (
-        <Field title="Repas à planifier chaque jour" hint={`${value.slots.length} repas par jour`}>
+        <Field title={t("Repas à planifier chaque jour")} hint={t("{count} repas par jour", { count: value.slots.length })}>
           <div className="flex flex-wrap gap-2">
             {(["petit-dejeuner", "dejeuner", "diner"] as MealSlot[]).map((s) => (
               <Chip key={s} selected={value.slots.includes(s)} onClick={() => set("slots", toggle(value.slots, s))}>
-                {SLOT_LABELS[s]}
+                {f.slot(s)}
               </Chip>
             ))}
           </div>
-          {value.slots.length === 0 && <p className="text-sm text-destructive">Choisis au moins un repas.</p>}
+          {value.slots.length === 0 && <p className="text-sm text-destructive">{t("Choisis au moins un repas.")}</p>}
         </Field>
       )}
 
       {show("stock") && (
         <Field
-          title="Ce que tu as déjà (frigo, placard, congélateur)"
+          title={t("Ce que tu as déjà (frigo, placard, congélateur)")}
           hint={
             (value.stock?.length ?? 0) > 0
-              ? `${value.stock!.length} produit(s) : le menu les utilisera en priorité, et seule la quantité manquante ira dans ta liste de courses.`
-              : "Facultatif. Indique ce qui traîne chez toi : le menu sera construit pour l'utiliser en priorité (moins de courses, moins de gaspillage)."
+              ? t("{count} produit(s) : le menu les utilisera en priorité, et seule la quantité manquante ira dans ta liste de courses.", { count: value.stock!.length })
+              : t("Facultatif. Indique ce qui traîne chez toi : le menu sera construit pour l'utiliser en priorité (moins de courses, moins de gaspillage).")
           }
         >
           <StockEditor value={value.stock ?? []} onChange={(stock) => set("stock", stock)} />
@@ -229,17 +233,17 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
 
       {show("equipment") && (
         <Field
-          title="Équipement de cuisine"
-          hint={value.equipment.length === 0 ? "Aucun équipement : uniquement des recettes sans cuisson." : "Sélectionne tout ce que tu as."}
+          title={t("Équipement de cuisine")}
+          hint={value.equipment.length === 0 ? t("Aucun équipement : uniquement des recettes sans cuisson.") : t("Sélectionne tout ce que tu as.")}
         >
           <div className="flex flex-wrap gap-2">
             {(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map((e) => (
               <Chip key={e} selected={value.equipment.includes(e)} onClick={() => set("equipment", toggle(value.equipment, e))}>
-                {EQUIPMENT_LABELS[e]}
+                {f.equipment(e)}
               </Chip>
             ))}
             <Chip selected={value.equipment.length === 0} onClick={() => set("equipment", [])}>
-              Aucun équipement
+              {t("Aucun équipement")}
             </Chip>
           </div>
         </Field>
@@ -247,13 +251,13 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
 
       {show("temperature") && (
         <Field
-          title="Plats chauds ou froids ?"
-          hint={TEMPERATURE_OPTIONS.find((o) => o.id === (value.temperature ?? "indifferent"))?.hint}
+          title={t("Plats chauds ou froids ?")}
+          hint={t(TEMPERATURE_OPTIONS.find((o) => o.id === (value.temperature ?? "indifferent"))?.hint ?? "")}
         >
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Plats chauds ou froids">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Plats chauds ou froids")}>
             {TEMPERATURE_OPTIONS.map((o) => (
               <Chip key={o.id} selected={(value.temperature ?? "indifferent") === o.id} onClick={() => set("temperature", o.id)}>
-                {o.label}
+                {t(o.label)}
               </Chip>
             ))}
           </div>
@@ -261,11 +265,11 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
       )}
 
       {show("time") && (
-        <Field title="Temps maximum par repas">
+        <Field title={t("Temps maximum par repas")}>
           <div className="flex flex-wrap gap-2">
-            {PREP_TIME_PRESETS.map((t) => (
-              <Chip key={t} selected={value.maxPrepMinutes === t} onClick={() => set("maxPrepMinutes", t)} className="tabular">
-                {t === 60 ? "1 h" : `${t} min`}
+            {PREP_TIME_PRESETS.map((m) => (
+              <Chip key={m} selected={value.maxPrepMinutes === m} onClick={() => set("maxPrepMinutes", m)} className="tabular">
+                {m === 60 ? "1 h" : `${m} min`}
               </Chip>
             ))}
           </div>
@@ -273,11 +277,11 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
       )}
 
       {show("diet") && (
-        <Field title="Régime alimentaire">
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Régime alimentaire">
+        <Field title={t("Régime alimentaire")}>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Régime alimentaire")}>
             {(Object.keys(DIET_LABELS) as Diet[]).map((d) => (
               <Chip key={d} selected={value.diet === d} onClick={() => set("diet", d)}>
-                {DIET_LABELS[d]}
+                {f.diet(d)}
               </Chip>
             ))}
           </div>
@@ -285,11 +289,11 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
       )}
 
       {show("allergens") && (
-        <Field title="Allergies et intolérances" hint="Facultatif. Sert uniquement à exclure des recettes ; tu peux le retirer à tout moment. Vérifie toujours les étiquettes.">
+        <Field title={t("Allergies et intolérances")} hint={t("Facultatif. Sert uniquement à exclure des recettes ; tu peux le retirer à tout moment. Vérifie toujours les étiquettes.")}>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(ALLERGEN_LABELS) as Allergen[]).map((a) => (
               <Chip key={a} selected={value.allergens.includes(a)} onClick={() => set("allergens", toggle(value.allergens, a))}>
-                {ALLERGEN_LABELS[a]}
+                {f.allergen(a)}
               </Chip>
             ))}
           </div>
@@ -297,15 +301,15 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
       )}
 
       {show("excluded") && (
-        <Field title="Aliments que tu n'aimes pas ou ne manges pas" hint={`${value.excludedIngredients.length} aliment(s) exclu(s)`}>
+        <Field title={t("Aliments que tu n'aimes pas ou ne manges pas")} hint={t("{count} aliment(s) exclu(s)", { count: value.excludedIngredients.length })}>
           <div className="relative max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <label htmlFor={`${id}-search`} className="sr-only">
-              Rechercher un aliment
+              {t("Rechercher un aliment")}
             </label>
             <Input
               id={`${id}-search`}
-              placeholder="Rechercher un aliment…"
+              placeholder={t("Rechercher un aliment…")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
@@ -319,18 +323,18 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
                 onClick={() => set("excludedIngredients", toggle(value.excludedIngredients, i.id))}
                 className="min-h-9 px-3"
               >
-                {i.name}
+                {f.ingredientName(i.id)}
               </Chip>
             ))}
-            {filteredExcludable.length === 0 && <p className="text-sm text-muted-foreground">Aucun aliment trouvé.</p>}
+            {filteredExcludable.length === 0 && <p className="text-sm text-muted-foreground">{t("Aucun aliment trouvé.")}</p>}
           </div>
         </Field>
       )}
 
       {show("pantry") && (
         <Field
-          title="Basiques toujours dans tes placards"
-          hint="Considérés comme toujours disponibles (sel, huile, épices…) : jamais ajoutés au panier."
+          title={t("Basiques toujours dans tes placards")}
+          hint={t("Considérés comme toujours disponibles (sel, huile, épices…) : jamais ajoutés au panier.")}
         >
           <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1">
             {PANTRY_CANDIDATES.map((i) => (
@@ -340,7 +344,7 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
                 onClick={() => set("pantry", toggle(value.pantry, i.id))}
                 className="min-h-9 px-3"
               >
-                {i.name}
+                {f.ingredientName(i.id)}
               </Chip>
             ))}
           </div>
@@ -349,8 +353,8 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
 
       {show("stores") && (
         <Field
-          title="Enseignes préférées"
-          hint="Enregistré pour la future intégration des prix par magasin. Pour l'instant, les prix affichés sont indicatifs."
+          title={t("Enseignes préférées")}
+          hint={t("Enregistré pour la future intégration des prix par magasin. Pour l'instant, les prix affichés sont indicatifs.")}
         >
           <div className="flex flex-wrap gap-2">
             {STORES.map((s) => (

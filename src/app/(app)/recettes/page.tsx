@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { T } from "@/components/i18n/t";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecipeExplorer } from "@/components/recipe/recipe-explorer";
 import { RECIPES } from "@/lib/catalog";
@@ -15,10 +16,11 @@ export default function RecipesPage() {
     <div className="container-page py-6 sm:py-8">
       <PageHeader
         title="Recettes économiques"
-        description={`${RECIPES.length} recettes simples, calculées à partir de leurs ingrédients.`}
+        description="{count} recettes simples, calculées à partir de leurs ingrédients."
+        params={{ count: RECIPES.length }}
       />
       <RecipeExplorer />
-      <p className="mt-8 text-xs text-muted-foreground">{PRICE_DISCLAIMER}</p>
+      <p className="mt-8 text-xs text-muted-foreground"><T>{PRICE_DISCLAIMER}</T></p>
     </div>
   );
 }

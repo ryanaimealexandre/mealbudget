@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { FrenchLink } from "@/components/layout/language-switch";
 import { Button } from "@/components/ui/button";
 import { MENU_PAGES_EN } from "@/lib/seo/menu-pages-en";
 
 /**
- * Header and footer of the English pages. The app itself is in French (with a
- * one-click automatic English translation), so the call to action is honest about it.
+ * Header and footer of the English pages. Links into the app switch it to English
+ * (see EnglishLocaleInit); the "Français" link switches it back to French.
  */
 export function SiteHeaderEn({ frHref = "/" }: { frHref?: string }) {
   return (
@@ -22,16 +23,14 @@ export function SiteHeaderEn({ frHref = "/" }: { frHref?: string }) {
           <Link href="/en/guides" className="rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground">
             Guides
           </Link>
+          <Link href="/en/pricing" className="rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground">
+            Pricing
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Link
-            href={frHref}
-            hrefLang="fr"
-            lang="fr"
-            className="rounded-lg px-2.5 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
+          <FrenchLink href={frHref} className="rounded-lg px-2.5 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
             Français
-          </Link>
+          </FrenchLink>
           <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link href="/onboarding">Plan my week</Link>
           </Button>
@@ -94,12 +93,12 @@ export function SiteFooterEn() {
             </li>
             <li>
               <Link href="/onboarding" className="text-sm text-muted-foreground hover:text-foreground">
-                Plan my week (app in French, one-click English)
+                Plan my week
               </Link>
             </li>
             <li>
-              <Link href="/tarifs" className="text-sm text-muted-foreground hover:text-foreground" hrefLang="fr">
-                Pricing (in French)
+              <Link href="/en/pricing" className="text-sm text-muted-foreground hover:text-foreground">
+                Pricing
               </Link>
             </li>
             <li>

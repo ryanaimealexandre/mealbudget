@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAccount } from "@/lib/account/account-provider";
 import { cn } from "@/lib/utils";
-import { TranslateButton } from "./translate-button";
+import { LanguageSwitch } from "./language-switch";
 
 // wideOnly : masqué sur les écrans moyens pour que l'en-tête tienne sur une ligne.
 const NAV: { href: string; label: string; wideOnly?: boolean }[] = [
@@ -42,7 +42,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
-          <TranslateButton />
+          <LanguageSwitch variant="site" />
           {user ? (
             <Button asChild variant="ghost">
               <Link href="/tableau-de-bord">Mon espace</Link>
@@ -62,7 +62,7 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
-          <TranslateButton className="px-2" />
+          <LanguageSwitch variant="site" className="px-2" />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Ouvrir le menu">

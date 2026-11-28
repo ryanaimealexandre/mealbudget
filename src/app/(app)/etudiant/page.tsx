@@ -1,6 +1,7 @@
 import { GraduationCap, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/i18n/t";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecipeExplorer } from "@/components/recipe/recipe-explorer";
 import { STUDENT_FILTERS } from "@/lib/catalog/student-filters";
@@ -30,7 +31,7 @@ export default function StudentPage() {
           <Button asChild>
             <Link href="/generateur">
               <Sparkles />
-              Menu étudiant de la semaine
+              <T>Menu étudiant de la semaine</T>
             </Link>
           </Button>
         }
@@ -40,14 +41,18 @@ export default function StudentPage() {
         {counts.map((c) => (
           <div key={c.id} className="rounded-2xl bg-card p-4 ring-1 ring-border">
             <GraduationCap className="size-4 text-brand-500" />
-            <p className="mt-2 text-sm font-medium leading-snug">{c.label}</p>
-            <p className="tabular text-xs text-muted-foreground">{c.count} recettes</p>
+            <p className="mt-2 text-sm font-medium leading-snug">
+              <T>{c.label}</T>
+            </p>
+            <p className="tabular text-xs text-muted-foreground">
+              <T params={{ count: c.count }}>{"{count} recettes"}</T>
+            </p>
           </div>
         ))}
       </div>
 
       <RecipeExplorer defaultFilter="moins-1" />
-      <p className="mt-8 text-xs text-muted-foreground">{PRICE_DISCLAIMER}</p>
+      <p className="mt-8 text-xs text-muted-foreground"><T>{PRICE_DISCLAIMER}</T></p>
     </div>
   );
 }

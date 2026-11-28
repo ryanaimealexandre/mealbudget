@@ -40,7 +40,7 @@ const FAQ_EN = [
   },
   {
     q: "Is the app available in English?",
-    a: "The planner itself is in French. Click “English” at the top of the app to translate it automatically. The meal plans and recipes on these pages are written in English.",
+    a: "Yes. The whole app is available in English: menus, recipes, shopping list and settings. You can switch between English and French at any time from the top of the app.",
   },
   {
     q: "Are the prices real?",
@@ -97,7 +97,7 @@ export default function EnglishHomePage() {
           </div>
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
             <Languages className="mt-0.5 size-4 shrink-0" />
-            The planner app is in French: click “English” at the top of the app for an automatic translation.
+            The planner is fully available in English, and you can switch to French at any time.
           </p>
         </div>
       </section>

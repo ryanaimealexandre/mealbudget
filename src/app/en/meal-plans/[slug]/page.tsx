@@ -73,7 +73,7 @@ async function MealPlanContent({ params }: { params: Promise<{ slug: string }> }
     },
     {
       q: "Can I adapt this plan?",
-      a: "Yes. Create your own plan for free: enter your budget, equipment, allergies and what you already have at home, then swap any meal for a cheaper, quicker or simpler option. The app is in French, with a one-click automatic English translation.",
+      a: "Yes. Create your own plan for free: enter your budget, equipment, allergies and what you already have at home, then swap any meal for a cheaper, quicker or simpler option.",
     },
     {
       q: input.people > 1 ? "Are the quantities calculated for the whole household?" : "What if there are several of us?",
@@ -217,7 +217,7 @@ async function MealPlanContent({ params }: { params: Promise<{ slug: string }> }
       <aside className="mt-14 rounded-3xl bg-secondary p-8 text-center">
         <p className="text-2xl font-semibold text-secondary-foreground">Your own plan, matched to your budget, in 2 minutes</p>
         <p className="mt-2 text-sm text-secondary-foreground/80">
-          Free, no account needed. The app is in French, with a one-click English translation.
+          Free, no account needed. The app is available in English and French.
         </p>
         <Button asChild size="lg" className="mt-5">
           <Link href="/onboarding">Plan my week for free</Link>

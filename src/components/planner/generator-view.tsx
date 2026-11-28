@@ -13,7 +13,9 @@ import { useAccount } from "@/lib/account/account-provider";
 import { useGeneratePlan } from "@/lib/actions/use-generate";
 import { LIMITS } from "@/lib/billing/plans";
 import type { GeneratorInput } from "@/lib/domain/types";
-import { euroRound, SLOT_LABELS } from "@/lib/format";
+import { translateWarning } from "@/lib/i18n/engine-messages";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useT } from "@/lib/i18n/use-locale";
 import { useAppStore, useHydrated, weeklyUsage } from "@/lib/store/app-store";
 import { pushPreferences } from "@/lib/sync/cloud";
 import { PreferencesForm, preferencesErrors } from "./preferences-form";
@@ -46,6 +48,8 @@ function GeneratorForm() {
   const validation = preferencesErrors(draft);
   const used = weeklyUsage(usage).generations;
   const remaining = Math.max(0, LIMITS.free.generationsPerWeek - used);
+  const t = useT();
+  const f = useFmt();
 
   const onSubmit = async () => {
     if (validation) return;
@@ -53,16 +57,16 @@ function GeneratorForm() {
     if (account.user) void pushPreferences(draft, useAppStore.getState().priceOverrides);
     const result = await generate(draft);
     if (!result) return;
-    result.warnings.forEach((w) => toast.warning(w, { duration: 8000 }));
-    toast.success("Ton menu de la semaine est prêt !");
+    result.warnings.forEach((w) => toast.warning(translateWarning(w, t, f.euro), { duration: 8000 }));
+    toast.success(t("Ton menu de la semaine est prêt !"));
     router.push("/planning");
   };
 
   return (
     <div className="container-page py-6 sm:py-8">
       <PageHeader
-        title="Générer mon menu"
-        description="Indique tes contraintes : on s'occupe du reste, liste de courses comprise."
+        title={t("Générer mon menu")}
+        description={t("Indique tes contraintes : on s'occupe du reste, liste de courses comprise.")}
       />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -79,32 +83,29 @@ function GeneratorForm() {
             {error && <ErrorBox message={error} />}
             <Button type="submit" size="lg" disabled={loading || Boolean(validation)} className="w-full">
               {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-              {loading ? "Calcul du meilleur menu…" : "Générer mon menu"}
+              {loading ? t("Calcul du meilleur menu…") : t("Générer mon menu")}
             </Button>
           </div>
         </form>
 
         <aside className="hidden lg:block">
           <div className="sticky top-6 space-y-4 rounded-2xl bg-brand-700 p-6 text-primary-foreground">
-            <p className="text-sm text-primary-foreground/70">Ton menu</p>
-            <p className="tabular text-4xl font-semibold">{euroRound(draft.budget || 0)}</p>
+            <p className="text-sm text-primary-foreground/70">{t("Ton menu")}</p>
+            <p className="tabular text-4xl font-semibold">{f.euroRound(draft.budget || 0)}</p>
             <ul className="space-y-1.5 text-sm text-primary-foreground/85">
-              <li>
-                {draft.people} {draft.people > 1 ? "personnes" : "personne"}
-              </li>
-              <li>{draft.slots.map((s) => SLOT_LABELS[s]).join(" · ") || "Aucun repas"}</li>
-              <li>{draft.slots.length * 7} repas sur 7 jours</li>
-              <li>Max {draft.maxPrepMinutes} min par repas</li>
+              <li>{t(draft.people > 1 ? "{count} personnes" : "{count} personne", { count: draft.people })}</li>
+              <li>{draft.slots.map((s) => f.slot(s)).join(" · ") || t("Aucun repas")}</li>
+              <li>{t("{count} repas sur 7 jours", { count: draft.slots.length * 7 })}</li>
+              <li>{t("Max {minutes} min par repas", { minutes: draft.maxPrepMinutes })}</li>
               {(draft.stock?.length ?? 0) > 0 && (
                 <li>
-                  {draft.stock!.length} produit{draft.stock!.length > 1 ? "s" : ""} déjà chez toi, utilisé
-                  {draft.stock!.length > 1 ? "s" : ""} en priorité
+                  {t(draft.stock!.length > 1 ? "{count} produits déjà chez toi, utilisés en priorité" : "{count} produit déjà chez toi, utilisé en priorité", { count: draft.stock!.length })}
                 </li>
               )}
             </ul>
             {!account.user && account.tier === "free" && (
               <p className="rounded-xl bg-white/10 p-3 text-xs text-primary-foreground/80">
-                Offre gratuite : {remaining} génération{remaining > 1 ? "s" : ""} restante{remaining > 1 ? "s" : ""} cette semaine.
+                {t(remaining > 1 ? "Offre gratuite : {count} générations restantes cette semaine." : "Offre gratuite : {count} génération restante cette semaine.", { count: remaining })}
               </p>
             )}
           </div>
@@ -114,10 +115,10 @@ function GeneratorForm() {
       {/* Barre d'action fixe (mobile / tablette) */}
       <div className="fixed inset-x-0 bottom-[68px] z-30 border-t border-border/70 bg-background/95 p-3 backdrop-blur-lg lg:hidden">
         {error && <ErrorBox message={error} />}
-        {validation && <p className="mb-2 text-center text-sm text-destructive">{validation}</p>}
+        {validation && <p className="mb-2 text-center text-sm text-destructive">{t(validation)}</p>}
         <Button size="lg" className="w-full" disabled={loading || Boolean(validation)} onClick={() => void onSubmit()}>
           {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-          {loading ? "Calcul du meilleur menu…" : `Générer · ${euroRound(draft.budget || 0)} · ${draft.slots.length * 7} repas`}
+          {loading ? t("Calcul du meilleur menu…") : t("Générer · {budget} · {count} repas", { budget: f.euroRound(draft.budget || 0), count: draft.slots.length * 7 })}
         </Button>
       </div>
 
@@ -127,10 +128,11 @@ function GeneratorForm() {
 }
 
 function ErrorBox({ message }: { message: string }) {
+  const t = useT();
   return (
     <Alert variant="destructive" className="mb-3 rounded-xl">
       <AlertCircle />
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription>{t(message)}</AlertDescription>
     </Alert>
   );
 }

@@ -126,7 +126,7 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {recipes.map((r) => (
-              <RecipeCard key={r.id} recipe={r} />
+              <RecipeCard key={r.id} recipe={r} locale="fr" />
             ))}
           </div>
         </section>

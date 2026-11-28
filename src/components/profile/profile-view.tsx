@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { PageHeader } from "@/components/layout/app-shell";
+import { PageHeader, usePricingHref } from "@/components/layout/app-shell";
 import { PreferencesForm, preferencesErrors } from "@/components/planner/preferences-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,13 +15,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccount } from "@/lib/account/account-provider";
 import { INGREDIENTS } from "@/lib/catalog";
 import type { GeneratorInput } from "@/lib/domain/types";
-import { euro } from "@/lib/format";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useT } from "@/lib/i18n/use-locale";
 import { PRICE_DISCLAIMER } from "@/lib/site";
 import { useAppStore, useHydrated } from "@/lib/store/app-store";
 import { pushPreferences } from "@/lib/sync/cloud";
 
 export function ProfileView() {
   const hydrated = useHydrated();
+  const t = useT();
   if (!hydrated) {
     return (
       <div className="container-page space-y-4 py-6">
@@ -33,7 +35,7 @@ export function ProfileView() {
   }
   return (
     <div className="container-page py-6 sm:py-8">
-      <PageHeader title="Profil & réglages" description="Ton compte, tes préférences alimentaires et tes prix." />
+      <PageHeader title={t("Profil & réglages")} description={t("Ton compte, tes préférences alimentaires et tes prix.")} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <FoodProfile />
@@ -71,6 +73,9 @@ function AccountCard() {
   const [subInfo, setSubInfo] = useState<{ offer: string | null; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean } | null>(null);
 
   const returningFromStripe = checkout === "success" || portalReturn;
+  const t = useT();
+  const f = useFmt();
+  const pricingHref = usePricingHref();
 
   // Détail de l'abonnement (offre, échéance, résiliation programmée).
   const [subVersion, setSubVersion] = useState(0);
@@ -104,41 +109,45 @@ function AccountCard() {
         const data = (await res.json().catch(() => ({}))) as { tier?: string };
         await refresh();
         if (checkout === "success") {
-          if (data.tier === "premium") toast.success("Bienvenue dans Premium ! Tout est débloqué.");
-          else toast.message("Paiement reçu. L'activation de Premium peut prendre quelques instants.");
+          if (data.tier === "premium") toast.success(t("Bienvenue dans Premium ! Tout est débloqué."));
+          else toast.message(t("Paiement reçu. L'activation de Premium peut prendre quelques instants."));
         } else if (res.ok) {
-          toast.success("Abonnement mis à jour.");
+          toast.success(t("Abonnement mis à jour."));
         }
       } finally {
         router.replace("/profil");
         setSubVersion((v) => v + 1);
       }
     })();
-  }, [returningFromStripe, checkout, checkoutSession, refresh, router]);
+  }, [returningFromStripe, checkout, checkoutSession, refresh, router, t]);
 
   const openPortal = async () => {
     setPortalLoading(true);
     try {
-      const res = await fetch("/api/stripe/portal", { method: "POST" });
+      const res = await fetch("/api/stripe/portal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale: f.locale }),
+      });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? "Portail indisponible.");
+      if (!res.ok || !data.url) throw new Error(data.error ?? t("Portail indisponible."));
       window.location.assign(data.url);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Portail indisponible.");
+      toast.error(e instanceof Error ? t(e.message) : t("Portail indisponible."));
       setPortalLoading(false);
     }
   };
 
   return (
-    <Card title="Compte">
+    <Card title={t("Compte")}>
       {!configured ? (
         <div className="space-y-2 text-sm text-muted-foreground">
           <p className="flex items-center gap-2 font-medium text-foreground">
             <UserRound className="size-4" />
-            Mode local
+            {t("Mode local")}
           </p>
-          <p>Tes menus et préférences sont enregistrés uniquement dans ce navigateur.</p>
-          <p className="text-xs">Les comptes utilisateurs seront disponibles une fois l&apos;authentification configurée sur ce site.</p>
+          <p>{t("Tes menus et préférences sont enregistrés uniquement dans ce navigateur.")}</p>
+          <p className="text-xs">{t("Les comptes utilisateurs seront disponibles une fois l'authentification configurée sur ce site.")}</p>
         </div>
       ) : loading ? (
         <Skeleton className="h-20 rounded-xl" />
@@ -147,24 +156,29 @@ function AccountCard() {
           <div>
             <p className="truncate text-sm font-medium">{user.email}</p>
             <Badge className={tier === "premium" ? "mt-2 bg-brand-700 text-primary-foreground" : "mt-2"} variant={tier === "premium" ? "default" : "secondary"}>
-              {tier === "premium" ? "Premium" : "Offre gratuite"}
+              {tier === "premium" ? "Premium" : t("Offre gratuite")}
             </Badge>
           </div>
           {tier === "premium" && subInfo?.currentPeriodEnd && (
             <p className="text-sm text-muted-foreground">
-              {subInfo.offer === "yearly" ? "Annuel" : "Mensuel"} ·{" "}
-              {subInfo.cancelAtPeriodEnd ? "résilié, actif jusqu'au " : "renouvellement le "}
-              {new Date(subInfo.currentPeriodEnd).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+              {subInfo.offer === "yearly" ? t("Annuel") : t("Mensuel")} ·{" "}
+              {t(subInfo.cancelAtPeriodEnd ? "résilié, actif jusqu'au {date}" : "renouvellement le {date}", {
+                date: new Date(subInfo.currentPeriodEnd).toLocaleDateString(f.locale === "en" ? "en-GB" : "fr-FR", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }),
+              })}
             </p>
           )}
           {tier === "premium" ? (
             <Button variant="outline" className="w-full" onClick={() => void openPortal()} disabled={portalLoading}>
               {portalLoading && <Loader2 className="animate-spin" />}
-              Gérer mon abonnement
+              {t("Gérer mon abonnement")}
             </Button>
           ) : (
             <Button asChild className="w-full">
-              <Link href="/tarifs">Passer Premium</Link>
+              <Link href={pricingHref}>{t("Passer Premium")}</Link>
             </Button>
           )}
           <Button
@@ -172,21 +186,21 @@ function AccountCard() {
             className="w-full"
             onClick={async () => {
               await signOut();
-              toast("Tu es déconnecté.");
+              toast(t("Tu es déconnecté."));
             }}
           >
             <LogOut />
-            Se déconnecter
+            {t("Se déconnecter")}
           </Button>
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">Crée un compte pour retrouver tes menus sur tous tes appareils.</p>
+          <p className="text-sm text-muted-foreground">{t("Crée un compte pour retrouver tes menus sur tous tes appareils.")}</p>
           <Button asChild className="w-full">
-            <Link href="/inscription">Créer un compte</Link>
+            <Link href="/inscription">{t("Créer un compte")}</Link>
           </Button>
           <Button asChild variant="outline" className="w-full">
-            <Link href="/connexion">Se connecter</Link>
+            <Link href="/connexion">{t("Se connecter")}</Link>
           </Button>
         </div>
       )}
@@ -201,9 +215,10 @@ function FoodProfile() {
   const [draft, setDraft] = useState<GeneratorInput>(profile);
   const dirty = JSON.stringify(draft) !== JSON.stringify(profile);
   const error = preferencesErrors(draft);
+  const t = useT();
 
   return (
-    <Card title="Profil alimentaire" description="Utilisé par défaut pour générer tes menus.">
+    <Card title={t("Profil alimentaire")} description={t("Utilisé par défaut pour générer tes menus.")}>
       <PreferencesForm value={draft} onChange={setDraft} />
       <div className="sticky bottom-[76px] mt-8 flex flex-col gap-2 rounded-xl bg-card/95 py-2 backdrop-blur sm:flex-row lg:bottom-4">
         <Button
@@ -212,18 +227,18 @@ function FoodProfile() {
           onClick={() => {
             setProfile(draft);
             if (user) void pushPreferences(draft, useAppStore.getState().priceOverrides);
-            toast.success("Profil enregistré");
+            toast.success(t("Profil enregistré"));
           }}
         >
           <Save />
-          Enregistrer
+          {t("Enregistrer")}
         </Button>
         {dirty && (
           <Button size="lg" variant="ghost" onClick={() => setDraft(profile)}>
-            Annuler les modifications
+            {t("Annuler les modifications")}
           </Button>
         )}
-        {error && <p className="self-center text-sm text-destructive">{error}</p>}
+        {error && <p className="self-center text-sm text-destructive">{t(error)}</p>}
       </div>
     </Card>
   );
@@ -238,18 +253,20 @@ function SavedProfiles() {
   const setProfile = useAppStore((s) => s.setProfile);
   const [name, setName] = useState("");
   const locked = tier !== "premium";
+  const t = useT();
+  const pricingHref = usePricingHref();
 
   return (
-    <Card title="Profils alimentaires" description="Enregistre plusieurs profils (colocation, famille, régime spécifique).">
+    <Card title={t("Profils alimentaires")} description={t("Enregistre plusieurs profils (colocation, famille, régime spécifique).")}>
       {locked ? (
         <div className="space-y-3 rounded-xl bg-muted p-4 text-sm">
           <p className="flex items-center gap-2 font-medium">
             <Lock className="size-4" />
-            Fonction Premium
+            {t("Fonction Premium")}
           </p>
-          <p className="text-muted-foreground">Passe Premium pour enregistrer et basculer entre plusieurs profils.</p>
+          <p className="text-muted-foreground">{t("Passe Premium pour enregistrer et basculer entre plusieurs profils.")}</p>
           <Button asChild size="sm" variant="secondary">
-            <Link href="/tarifs">Voir Premium</Link>
+            <Link href={pricingHref}>{t("Voir Premium")}</Link>
           </Button>
         </div>
       ) : (
@@ -261,15 +278,15 @@ function SavedProfiles() {
               if (!name.trim()) return;
               saveProfileAs(name.trim(), profile);
               setName("");
-              toast.success("Profil enregistré");
+              toast.success(t("Profil enregistré"));
             }}
           >
             <label htmlFor="profile-name" className="sr-only">
-              Nom du profil
+              {t("Nom du profil")}
             </label>
-            <Input id="profile-name" placeholder="Nom (ex. Coloc)" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
+            <Input id="profile-name" placeholder={t("Nom (ex. Coloc)")} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
             <Button type="submit" disabled={!name.trim()}>
-              Enregistrer
+              {t("Enregistrer")}
             </Button>
           </form>
           <ul className="divide-y">
@@ -282,18 +299,18 @@ function SavedProfiles() {
                     variant="outline"
                     onClick={() => {
                       setProfile(p.input);
-                      toast.success(`Profil « ${p.name} » activé`);
+                      toast.success(t("Profil « {name} » activé", { name: p.name }));
                     }}
                   >
-                    Utiliser
+                    {t("Utiliser")}
                   </Button>
-                  <Button size="icon-xs" variant="ghost" aria-label={`Supprimer ${p.name}`} onClick={() => deleteSavedProfile(p.id)}>
+                  <Button size="icon-xs" variant="ghost" aria-label={t("Supprimer {name}", { name: p.name })} onClick={() => deleteSavedProfile(p.id)}>
                     <Trash2 />
                   </Button>
                 </span>
               </li>
             ))}
-            {saved.length === 0 && <li className="py-2 text-sm text-muted-foreground">Aucun profil enregistré.</li>}
+            {saved.length === 0 && <li className="py-2 text-sm text-muted-foreground">{t("Aucun profil enregistré.")}</li>}
           </ul>
         </div>
       )}
@@ -307,13 +324,16 @@ function PriceOverrides() {
   const setPriceOverride = useAppStore((s) => s.setPriceOverride);
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const t = useT();
+  const f = useFmt();
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return INGREDIENTS.filter((i) => !q || i.name.toLowerCase().includes(q)).sort(
-      (a, b) => Number(b.id in overrides) - Number(a.id in overrides) || a.name.localeCompare(b.name, "fr"),
+    const name = (id: string) => f.ingredientName(id);
+    return INGREDIENTS.filter((i) => !q || name(i.id).toLowerCase().includes(q)).sort(
+      (a, b) => Number(b.id in overrides) - Number(a.id in overrides) || name(a.id).localeCompare(name(b.id), f.locale),
     );
-  }, [query, overrides]);
+  }, [query, overrides, f]);
 
   const commit = (id: string, value: string | null) => {
     if (value === null) {
@@ -321,7 +341,7 @@ function PriceOverrides() {
     } else {
       const n = Number(value.replace(",", "."));
       if (!Number.isFinite(n) || n < 0 || n > 1000) {
-        toast.error("Prix invalide");
+        toast.error(t("Prix invalide"));
         return;
       }
       setPriceOverride(id, Math.round(n * 100) / 100);
@@ -335,26 +355,26 @@ function PriceOverrides() {
   };
 
   return (
-    <Card title="Mes prix" description="Remplace les prix indicatifs par ceux de ton magasin : menus et listes sont recalculés.">
+    <Card title={t("Mes prix")} description={t("Remplace les prix indicatifs par ceux de ton magasin : menus et listes sont recalculés.")}>
       <div className="relative mb-4 max-w-sm">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <label htmlFor="price-search" className="sr-only">
-          Rechercher un produit
+          {t("Rechercher un produit")}
         </label>
-        <Input id="price-search" placeholder="Rechercher un produit…" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
+        <Input id="price-search" placeholder={t("Rechercher un produit…")} value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
       </div>
       <div className="max-h-[420px] overflow-y-auto rounded-xl ring-1 ring-border">
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="px-3 py-2 font-medium">
-                Produit
+                {t("Produit")}
               </th>
               <th scope="col" className="px-3 py-2 text-right font-medium">
-                Indicatif
+                {t("Indicatif")}
               </th>
               <th scope="col" className="px-3 py-2 text-right font-medium">
-                Mon prix
+                {t("Mon prix")}
               </th>
             </tr>
           </thead>
@@ -365,10 +385,10 @@ function PriceOverrides() {
               return (
                 <tr key={i.id}>
                   <td className="px-3 py-2">
-                    <span className="block">{i.name}</span>
-                    <span className="text-xs text-muted-foreground">{i.pack.label}</span>
+                    <span className="block">{f.ingredientName(i.id)}</span>
+                    <span className="text-xs text-muted-foreground">{f.packLabel(i.id)}</span>
                   </td>
-                  <td className="tabular px-3 py-2 text-right text-muted-foreground">{euro(i.pack.price)}</td>
+                  <td className="tabular px-3 py-2 text-right text-muted-foreground">{f.euro(i.pack.price)}</td>
                   <td className="px-3 py-2">
                     <form
                       className="flex items-center justify-end gap-1"
@@ -378,7 +398,7 @@ function PriceOverrides() {
                       }}
                     >
                       <label htmlFor={`p-${i.id}`} className="sr-only">
-                        Mon prix pour {i.name}
+                        {t("Mon prix pour {name}", { name: f.ingredientName(i.id) })}
                       </label>
                       <Input
                         id={`p-${i.id}`}
@@ -390,7 +410,7 @@ function PriceOverrides() {
                         className="tabular h-8 w-20 rounded-lg text-right text-sm"
                       />
                       {custom !== undefined && (
-                        <Button type="button" size="icon-xs" variant="ghost" aria-label={`Revenir au prix indicatif pour ${i.name}`} onClick={() => commit(i.id, null)}>
+                        <Button type="button" size="icon-xs" variant="ghost" aria-label={t("Revenir au prix indicatif pour {name}", { name: f.ingredientName(i.id) })} onClick={() => commit(i.id, null)}>
                           <RotateCcw />
                         </Button>
                       )}
@@ -402,7 +422,7 @@ function PriceOverrides() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">{PRICE_DISCLAIMER}</p>
+      <p className="mt-3 text-xs text-muted-foreground">{t(PRICE_DISCLAIMER)}</p>
     </Card>
   );
 }
@@ -410,34 +430,36 @@ function PriceOverrides() {
 function LocalData() {
   const resetAll = useAppStore((s) => s.resetAll);
   const [open, setOpen] = useState(false);
+  const t = useT();
   return (
-    <Card title="Données sur cet appareil" description="Menus, listes et préférences enregistrés dans ce navigateur.">
+    <Card title={t("Données sur cet appareil")} description={t("Menus, listes et préférences enregistrés dans ce navigateur.")}>
       <Button variant="destructive" className="w-full" onClick={() => setOpen(true)}>
         <Trash2 />
-        Effacer les données locales
+        {t("Effacer les données locales")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="rounded-2xl sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Effacer les données de cet appareil ?</DialogTitle>
+            <DialogTitle>{t("Effacer les données de cet appareil ?")}</DialogTitle>
             <DialogDescription>
-              Tes menus, listes de courses, prix personnalisés et préférences enregistrés dans ce navigateur seront supprimés. Les
-              données de ton compte en ligne ne sont pas concernées.
+              {t(
+                "Tes menus, listes de courses, prix personnalisés et préférences enregistrés dans ce navigateur seront supprimés. Les données de ton compte en ligne ne sont pas concernées.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button
               variant="destructive"
               onClick={() => {
                 resetAll();
                 setOpen(false);
-                toast.success("Données locales effacées");
+                toast.success(t("Données locales effacées"));
               }}
             >
-              Effacer
+              {t("Effacer")}
             </Button>
           </DialogFooter>
         </DialogContent>

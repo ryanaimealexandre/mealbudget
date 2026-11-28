@@ -3,6 +3,7 @@
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/lib/account/account-provider";
+import { useT } from "@/lib/i18n/use-locale";
 import { useAppStore, useHydrated } from "@/lib/store/app-store";
 import { pushFavoritesDebounced } from "@/lib/sync/cloud";
 import { cn } from "@/lib/utils";
@@ -24,16 +25,17 @@ export function FavoriteButton({
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const { user } = useAccount();
   const active = hydrated && isFavorite;
+  const t = useT();
 
   const onClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     toggleFavorite(recipeId);
     if (user) pushFavoritesDebounced();
-    toast.success(active ? "Retirée de tes favoris" : "Ajoutée à tes favoris", { duration: 1800 });
+    toast.success(active ? t("Retirée de tes favoris") : t("Ajoutée à tes favoris"), { duration: 1800 });
   };
 
-  const label = active ? `Retirer ${recipeName} des favoris` : `Ajouter ${recipeName} aux favoris`;
+  const label = active ? t("Retirer {name} des favoris", { name: recipeName }) : t("Ajouter {name} aux favoris", { name: recipeName });
 
   if (variant === "label") {
     return (
@@ -49,7 +51,7 @@ export function FavoriteButton({
         )}
       >
         <Heart className={cn("size-4", active && "fill-current")} aria-hidden="true" />
-        {active ? "Dans mes favoris" : "Ajouter aux favoris"}
+        {active ? t("Dans mes favoris") : t("Ajouter aux favoris")}
       </button>
     );
   }
@@ -60,7 +62,7 @@ export function FavoriteButton({
       onClick={onClick}
       aria-pressed={active}
       aria-label={label}
-      title={active ? "Retirer des favoris" : "Ajouter aux favoris"}
+      title={active ? t("Retirer des favoris") : t("Ajouter aux favoris")}
       className={cn(
         "inline-flex size-9 items-center justify-center rounded-full bg-card/90 shadow-sm ring-1 ring-border backdrop-blur transition hover:scale-105",
         active ? "text-rose-600" : "text-muted-foreground hover:text-rose-600",

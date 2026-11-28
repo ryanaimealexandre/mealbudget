@@ -18,7 +18,9 @@ import { getRecipe } from "@/lib/catalog";
 import { formatWeekRange, todayIndex } from "@/lib/dates";
 import type { WeeklyPlan } from "@/lib/domain/types";
 import { buildShoppingList, EMPTY_SHOPPING_STATE, shoppingTotals, suggestSavings } from "@/lib/engine";
-import { euro, SLOT_LABELS } from "@/lib/format";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useLocale, useT } from "@/lib/i18n/use-locale";
+import { usePricingHref } from "@/components/layout/app-shell";
 import { useAppStore, useCurrentPlan, useHydrated, weeklyUsage } from "@/lib/store/app-store";
 import { deleteRemotePlan } from "@/lib/sync/cloud";
 import { cn } from "@/lib/utils";
@@ -44,17 +46,18 @@ export function DashboardView() {
 function Dashboard() {
   const plan = useCurrentPlan();
   const onboarded = useAppStore((s) => s.onboarded);
+  const t = useT();
 
   return (
     <div className="container-page py-6 sm:py-8">
       <PageHeader
-        title="Tableau de bord"
-        description="Ta semaine en un coup d'œil."
+        title={t("Tableau de bord")}
+        description={t("Ta semaine en un coup d'œil.")}
         actions={
           <Button asChild>
             <Link href="/generateur">
               <Sparkles />
-              {plan ? "Nouveau menu" : "Générer mon menu"}
+              {plan ? t("Nouveau menu") : t("Générer mon menu")}
             </Link>
           </Button>
         }
@@ -63,9 +66,9 @@ function Dashboard() {
         <CurrentWeek plan={plan} />
       ) : (
         <EmptyState
-          title="Bienvenue sur MealBudget"
-          description="Génère ton premier menu : tu verras ici ton budget, tes dépenses estimées et ta progression de courses."
-          action={onboarded ? { href: "/generateur", label: "Générer mon menu" } : { href: "/onboarding", label: "Configurer mon profil" }}
+          title={t("Bienvenue sur MealBudget")}
+          description={t("Génère ton premier menu : tu verras ici ton budget, tes dépenses estimées et ta progression de courses.")}
+          action={onboarded ? { href: "/generateur", label: t("Générer mon menu") } : { href: "/onboarding", label: t("Configurer mon profil") }}
         />
       )}
       <UsageAndHistory />
@@ -95,24 +98,27 @@ function CurrentWeek({ plan }: { plan: WeeklyPlan }) {
   const over = totals.total > plan.input.budget + 0.005;
   const today = todayIndex();
   const todayMeals = plan.meals.filter((m) => m.day === today);
+  const t = useT();
+  const f = useFmt();
+  const locale = useLocale();
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Wallet} label="Budget de la semaine" value={euro(plan.input.budget)} hint={plan.weekStart ? formatWeekRange(plan.weekStart) : undefined} />
+        <Stat icon={Wallet} label={t("Budget de la semaine")} value={f.euro(plan.input.budget)} hint={plan.weekStart ? formatWeekRange(plan.weekStart, locale) : undefined} />
         <Stat
           icon={ShoppingBasket}
-          label="Dépenses estimées"
-          value={euro(totals.total)}
-          hint={over ? `+${euro(totals.total - plan.input.budget)} au-dessus` : `${euro(plan.input.budget - totals.total)} de marge`}
+          label={t("Dépenses estimées")}
+          value={f.euro(totals.total)}
+          hint={over ? t("+{amount} au-dessus", { amount: f.euro(totals.total - plan.input.budget) }) : t("{amount} de marge", { amount: f.euro(plan.input.budget - totals.total) })}
           tone={over ? "warn" : "good"}
         />
-        <Stat icon={Utensils} label="Repas planifiés" value={String(plan.meals.length)} hint={`${plan.input.people} pers. · 7 jours`} />
+        <Stat icon={Utensils} label={t("Repas planifiés")} value={String(plan.meals.length)} hint={t("{people} pers. · 7 jours", { people: plan.input.people })} />
         <Stat
           icon={PiggyBank}
-          label="Économies potentielles"
-          value={savings.total > 0 ? euro(savings.total) : "0 €"}
-          hint={savings.total > 0 ? `${savings.suggestions.length} remplacement(s) proposé(s)` : "Menu déjà optimisé"}
+          label={t("Économies potentielles")}
+          value={f.euro(savings.total > 0 ? savings.total : 0)}
+          hint={savings.total > 0 ? t("{count} remplacement(s) proposé(s)", { count: savings.suggestions.length }) : t("Menu déjà optimisé")}
         />
       </div>
 
@@ -120,10 +126,10 @@ function CurrentWeek({ plan }: { plan: WeeklyPlan }) {
         <section className="rounded-2xl bg-card p-5 ring-1 ring-border" aria-labelledby="today">
           <div className="flex items-center justify-between">
             <h2 id="today" className="font-semibold">
-              Au menu aujourd&apos;hui
+              {t("Au menu aujourd'hui")}
             </h2>
             <Link href="/planning" className="flex items-center text-sm text-muted-foreground hover:text-foreground">
-              Planning <ChevronRight className="size-4" />
+              {t("Planning")} <ChevronRight className="size-4" />
             </Link>
           </div>
           <ul className="mt-4 space-y-3">
@@ -131,11 +137,11 @@ function CurrentWeek({ plan }: { plan: WeeklyPlan }) {
               const r = getRecipe(m.recipeId);
               return (
                 <li key={m.slot}>
-                  <Link href={`/recettes/${r.slug}${m.servings > 1 ? `?portions=${m.servings}` : ""}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-muted">
+                  <Link href={locale === "en" ? f.recipeHref(r) : `/recettes/${r.slug}${m.servings > 1 ? `?portions=${m.servings}` : ""}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-muted">
                     <RecipeVisual recipe={r} size="sm" />
                     <div className="min-w-0">
-                      <p className="text-xs text-muted-foreground">{SLOT_LABELS[m.slot]}</p>
-                      <p className="truncate font-medium">{r.name}</p>
+                      <p className="text-xs text-muted-foreground">{f.slot(m.slot)}</p>
+                      <p className="truncate font-medium">{f.recipeName(r)}</p>
                     </div>
                   </Link>
                 </li>
@@ -146,17 +152,17 @@ function CurrentWeek({ plan }: { plan: WeeklyPlan }) {
 
         <section className="rounded-2xl bg-card p-5 ring-1 ring-border" aria-labelledby="shopping-progress">
           <h2 id="shopping-progress" className="font-semibold">
-            Progression des courses
+            {t("Progression des courses")}
           </h2>
           <p className="tabular mt-3 text-3xl font-semibold">{Math.round(totals.progress * 100)} %</p>
           <p className="text-sm text-muted-foreground">
-            {totals.checkedCount} produit{totals.checkedCount > 1 ? "s" : ""} acheté{totals.checkedCount > 1 ? "s" : ""} sur {totals.count}
+            {t(totals.checkedCount > 1 ? "{checked} produits achetés sur {count}" : "{checked} produit acheté sur {count}", { checked: totals.checkedCount, count: totals.count })}
           </p>
-          <Progress value={totals.progress * 100} className="mt-4 h-2.5 [&>[data-slot=progress-indicator]]:bg-brand-500" aria-label="Progression des courses" />
+          <Progress value={totals.progress * 100} className="mt-4 h-2.5 [&>[data-slot=progress-indicator]]:bg-brand-500" aria-label={t("Progression des courses")} />
           <Button asChild variant="outline" className="mt-5 w-full">
             <Link href="/courses">
               <ShoppingBasket />
-              Ouvrir la liste de courses
+              {t("Ouvrir la liste de courses")}
             </Link>
           </Button>
         </section>
@@ -175,6 +181,10 @@ function UsageAndHistory() {
   const deletePlan = useAppStore((s) => s.deletePlan);
   const [toDelete, setToDelete] = useState<WeeklyPlan | null>(null);
   const used = weeklyUsage(usage);
+  const t = useT();
+  const f = useFmt();
+  const locale = useLocale();
+  const pricingHref = usePricingHref();
 
   const limitDays = LIMITS[tier].historyWeeks * 7;
   const [cutoff] = useState(() => Date.now() - limitDays * 86_400_000);
@@ -185,14 +195,14 @@ function UsageAndHistory() {
     <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <section className="rounded-2xl bg-card p-5 ring-1 ring-border" aria-labelledby="usage">
         <h2 id="usage" className="font-semibold">
-          Ton offre
+          {t("Ton offre")}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{tier === "premium" ? "Premium : tout est illimité." : "Gratuit"}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{tier === "premium" ? t("Premium : tout est illimité.") : t("Gratuit")}</p>
         {tier !== "premium" && !user && (
           <dl className="mt-4 space-y-3 text-sm">
             <div>
               <div className="flex justify-between">
-                <dt>Générations cette semaine</dt>
+                <dt>{t("Générations cette semaine")}</dt>
                 <dd className="tabular">
                   {Math.min(used.generations, LIMITS.free.generationsPerWeek)}/{LIMITS.free.generationsPerWeek}
                 </dd>
@@ -201,7 +211,7 @@ function UsageAndHistory() {
             </div>
             <div>
               <div className="flex justify-between">
-                <dt>Remplacements cette semaine</dt>
+                <dt>{t("Remplacements cette semaine")}</dt>
                 <dd className="tabular">
                   {Math.min(used.replacements, LIMITS.free.replacementsPerWeek)}/{LIMITS.free.replacementsPerWeek}
                 </dd>
@@ -212,17 +222,17 @@ function UsageAndHistory() {
         )}
         {tier !== "premium" && (
           <Button asChild variant="secondary" className="mt-5 w-full">
-            <Link href="/tarifs">Passer Premium</Link>
+            <Link href={pricingHref}>{t("Passer Premium")}</Link>
           </Button>
         )}
       </section>
 
       <section className="rounded-2xl bg-card p-5 ring-1 ring-border" aria-labelledby="history">
         <h2 id="history" className="font-semibold">
-          Historique des semaines
+          {t("Historique des semaines")}
         </h2>
         {visible.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Tes menus générés apparaîtront ici.</p>
+          <p className="mt-3 text-sm text-muted-foreground">{t("Tes menus générés apparaîtront ici.")}</p>
         ) : (
           <ul className="mt-3 divide-y">
             {visible.map((p) => {
@@ -239,19 +249,19 @@ function UsageAndHistory() {
                     }}
                   >
                     <p className="truncate text-sm font-medium">
-                      {p.weekStart ? `Semaine du ${formatWeekRange(p.weekStart)}` : "Menu"}
+                      {p.weekStart ? t("Semaine du {range}", { range: formatWeekRange(p.weekStart, locale) }) : t("Menu")}
                       {p.id === currentId && (
-                        <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground">En cours</span>
+                        <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground">{t("En cours")}</span>
                       )}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {p.meals.length} repas · {p.input.people} pers. · panier {euro(p.summary.shoppingTotal)} / {euro(p.summary.budget)}
+                      {t("{meals} repas · {people} pers. · panier {total} / {budget}", { meals: p.meals.length, people: p.input.people, total: f.euro(p.summary.shoppingTotal), budget: f.euro(p.summary.budget) })}
                     </p>
                   </button>
                   <span className={cn("hidden text-xs font-medium sm:inline", over ? "text-warning" : "text-success")}>
-                    {over ? "Au-dessus" : "Dans le budget"}
+                    {over ? t("Au-dessus") : t("Dans le budget")}
                   </span>
-                  <Button variant="ghost" size="icon-sm" aria-label="Supprimer ce menu" onClick={() => setToDelete(p)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Supprimer ce menu")} onClick={() => setToDelete(p)}>
                     <Trash2 />
                   </Button>
                 </li>
@@ -261,8 +271,8 @@ function UsageAndHistory() {
         )}
         {hidden > 0 && (
           <p className="mt-3 rounded-xl bg-muted p-3 text-xs text-muted-foreground">
-            {hidden} menu(s) plus ancien(s) masqué(s). L&apos;historique complet est inclus dans{" "}
-            <Link href="/tarifs" className="underline">
+            {t("{count} menu(s) plus ancien(s) masqué(s). L'historique complet est inclus dans", { count: hidden })}{" "}
+            <Link href={pricingHref} className="underline">
               Premium
             </Link>
             .
@@ -273,12 +283,12 @@ function UsageAndHistory() {
       <Dialog open={Boolean(toDelete)} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent className="rounded-2xl sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Supprimer ce menu ?</DialogTitle>
-            <DialogDescription>Le menu et sa liste de courses seront supprimés définitivement.</DialogDescription>
+            <DialogTitle>{t("Supprimer ce menu ?")}</DialogTitle>
+            <DialogDescription>{t("Le menu et sa liste de courses seront supprimés définitivement.")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setToDelete(null)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button
               variant="destructive"
@@ -287,10 +297,10 @@ function UsageAndHistory() {
                 deletePlan(toDelete.id);
                 if (toDelete.remoteId) void deleteRemotePlan(toDelete.remoteId);
                 setToDelete(null);
-                toast.success("Menu supprimé");
+                toast.success(t("Menu supprimé"));
               }}
             >
-              Supprimer
+              {t("Supprimer")}
             </Button>
           </DialogFooter>
         </DialogContent>

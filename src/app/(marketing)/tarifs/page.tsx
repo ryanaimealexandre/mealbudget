@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Tarifs : gratuit ou Premium à 3,99 €/mois",
   description:
     "MealBudget est gratuit pour 1 menu par semaine. Premium à 3,99 €/mois ou 29,99 €/an : générations illimitées, remplacement intelligent et historique complet.",
-  alternates: { canonical: "/tarifs" },
+  alternates: { canonical: "/tarifs", languages: { "fr-FR": "/tarifs", en: "/en/pricing" } },
 };
 
 const FAQ = [
@@ -39,7 +39,7 @@ export default function PricingPage() {
         </p>
       </div>
       <div className="mt-12">
-        <PricingCards paymentsEnabled={isStripeConfigured()} />
+        <PricingCards paymentsEnabled={isStripeConfigured()} locale="fr" />
       </div>
       <div className="mx-auto mt-16 max-w-2xl">
         <h2 className="mb-6 text-2xl font-semibold">Questions sur l&apos;abonnement</h2>

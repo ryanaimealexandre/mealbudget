@@ -10,19 +10,20 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CATEGORY_LABELS, CATEGORY_ORDER, getIngredient, getRecipe } from "@/lib/catalog";
+import { CATEGORY_ORDER, getIngredient, getRecipe } from "@/lib/catalog";
 import { buildShoppingList, EMPTY_SHOPPING_STATE, shoppingTotals, type ShoppingItem } from "@/lib/engine";
-import { euro, formatQty } from "@/lib/format";
 import { PRICE_DISCLAIMER } from "@/lib/site";
 import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store";
 import { useAccount } from "@/lib/account/account-provider";
 import { pushPreferences, pushShoppingDebounced } from "@/lib/sync/cloud";
 import { cn } from "@/lib/utils";
-import { Amount } from "@/components/i18n/fixed-label";
+import { useFmt } from "@/lib/i18n/use-fmt";
+import { useT } from "@/lib/i18n/use-locale";
 
 export function ShoppingListView() {
   const hydrated = useHydrated();
   const plan = useCurrentPlan();
+  const t = useT();
   if (!hydrated) {
     return (
       <div className="container-page space-y-3 py-6">
@@ -37,8 +38,8 @@ export function ShoppingListView() {
     return (
       <div className="container-page py-10">
         <EmptyState
-          title="Ta liste de courses est vide"
-          description="Elle se remplit automatiquement dès que tu génères ton menu de la semaine."
+          title={t("Ta liste de courses est vide")}
+          description={t("Elle se remplit automatiquement dès que tu génères ton menu de la semaine.")}
           icon={<ShoppingBasket className="size-6" />}
         />
       </div>
@@ -53,6 +54,8 @@ function ShoppingContent() {
   const state = useAppStore((s) => s.shopping[plan.id] ?? EMPTY_SHOPPING_STATE);
   const actions = useAppStore.getState();
   const { user } = useAccount();
+  const t = useT();
+  const f = useFmt();
 
   const list = useMemo(() => buildShoppingList(plan.meals, plan.input, overrides), [plan.meals, plan.input, overrides]);
   const totals = shoppingTotals(list, state);
@@ -74,47 +77,47 @@ function ShoppingContent() {
     const text = groups
       .map(
         (g) =>
-          `${CATEGORY_LABELS[g.category]}\n` +
+          `${f.category(g.category)}\n` +
           g.items
             .map((i) => {
               const packs = state.packs[i.ingredientId] ?? i.packs;
-              return `${state.checked[i.ingredientId] ? "☑" : "☐"} ${i.name} — ${packs} × ${i.packLabel}`;
+              return `${state.checked[i.ingredientId] ? "☑" : "☐"} ${f.ingredientName(i.ingredientId)} — ${packs} × ${f.packLabel(i.ingredientId)}`;
             })
             .join("\n"),
       )
       .join("\n\n");
     try {
-      await navigator.clipboard.writeText(`Liste de courses MealBudget (≈ ${euro(totals.total)})\n\n${text}`);
-      toast.success("Liste copiée dans le presse-papiers");
+      await navigator.clipboard.writeText(`${t("Liste de courses MealBudget (≈ {total})", { total: f.euro(totals.total) })}\n\n${text}`);
+      toast.success(t("Liste copiée dans le presse-papiers"));
     } catch {
-      toast.error("Impossible de copier la liste sur cet appareil.");
+      toast.error(t("Impossible de copier la liste sur cet appareil."));
     }
   };
 
   return (
     <div className="container-page py-6 sm:py-8">
       <PageHeader
-        title="Liste de courses"
-        description={`${totals.count} produits · regroupés par rayon`}
+        title={t("Liste de courses")}
+        description={t("{count} produits · regroupés par rayon", { count: totals.count })}
         actions={
           <>
             <Button variant="outline" onClick={copyList}>
               <ClipboardCopy />
-              Copier
+              {t("Copier")}
             </Button>
             <Button variant="outline" onClick={() => window.print()} className="hidden sm:inline-flex">
               <Printer />
-              Imprimer
+              {t("Imprimer")}
             </Button>
             <Button
               variant="ghost"
               onClick={() => {
                 act(() => actions.resetShopping(plan.id));
-                toast("Liste réinitialisée");
+                toast(t("Liste réinitialisée"));
               }}
             >
               <RotateCcw />
-              Réinitialiser
+              {t("Réinitialiser")}
             </Button>
           </>
         }
@@ -125,7 +128,7 @@ function ShoppingContent() {
           {groups.map((g) => (
             <section key={g.category} aria-labelledby={`cat-${g.category}`}>
               <h2 id={`cat-${g.category}`} className="mb-2 text-sm font-semibold text-muted-foreground">
-                {CATEGORY_LABELS[g.category]}
+                {f.category(g.category)}
               </h2>
               <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
                 {g.items.map((item) => (
@@ -138,8 +141,8 @@ function ShoppingContent() {
                     onPacks={(n) => act(() => actions.setPacks(plan.id, item.ingredientId, n))}
                     onRemove={() => {
                       act(() => actions.removeItem(plan.id, item.ingredientId));
-                      toast(`${item.name} retiré de la liste`, {
-                        action: { label: "Annuler", onClick: () => act(() => actions.restoreItem(plan.id, item.ingredientId)) },
+                      toast(t("{name} retiré de la liste", { name: f.ingredientName(item.ingredientId) }), {
+                        action: { label: t("Annuler"), onClick: () => act(() => actions.restoreItem(plan.id, item.ingredientId)) },
                       });
                     }}
                     onPrice={(price) => {
@@ -156,15 +159,15 @@ function ShoppingContent() {
           {list.pantryChecks.length > 0 && (
             <section aria-labelledby="pantry-title" className="rounded-2xl border border-dashed p-4">
               <h2 id="pantry-title" className="text-sm font-semibold">
-                Déjà chez toi : à sortir des placards
+                {t("Déjà chez toi : à sortir des placards")}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Tu as indiqué les avoir déjà en quantité suffisante : ils ne sont pas comptés dans le panier.
+                {t("Tu as indiqué les avoir déjà en quantité suffisante : ils ne sont pas comptés dans le panier.")}
               </p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {list.pantryChecks.map((i) => (
                   <li key={i.ingredientId} className="rounded-full bg-muted px-3 py-1 text-xs">
-                    {i.name} · {formatQty(i.needed, getIngredient(i.ingredientId))}
+                    {f.ingredientName(i.ingredientId)} · {f.qty(i.needed, getIngredient(i.ingredientId))}
                   </li>
                 ))}
               </ul>
@@ -174,7 +177,7 @@ function ShoppingContent() {
           {removed.length > 0 && (
             <section aria-labelledby="removed-title">
               <h2 id="removed-title" className="mb-2 text-sm font-semibold text-muted-foreground">
-                Retirés de la liste
+                {t("Retirés de la liste")}
               </h2>
               <ul className="flex flex-wrap gap-2">
                 {removed.map((i) => (
@@ -185,7 +188,7 @@ function ShoppingContent() {
                       className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs hover:bg-muted"
                     >
                       <Undo2 className="size-3" />
-                      {i.name}
+                      {f.ingredientName(i.ingredientId)}
                     </button>
                   </li>
                 ))}
@@ -196,34 +199,22 @@ function ShoppingContent() {
 
         <aside className="order-first space-y-4 xl:sticky xl:top-6 xl:order-none xl:self-start">
           <section className="rounded-2xl bg-brand-700 p-5 text-primary-foreground">
-            <h2 className="text-sm text-primary-foreground/70">Total du panier</h2>
-            <p className="tabular mt-1 text-3xl font-semibold">{euro(totals.total)}</p>
+            <h2 className="text-sm text-primary-foreground/70">{t("Total du panier")}</h2>
+            <p className="tabular mt-1 text-3xl font-semibold">{f.euro(totals.total)}</p>
             <p className={cn("mt-1 text-sm", over ? "text-[#ffd8a8]" : "text-primary-foreground/75")}>
-              {/* Montants isolés et non traduits : ils restent à jour même avec Google Traduction. */}
-              {over ? (
-                <span>
-                  Dépasse ton budget de<Amount className="ms-[0.3em]">{euro(totals.total - plan.input.budget)}</Amount>
-                </span>
-              ) : (
-                <span>
-                  Budget :<Amount className="ms-[0.3em]">{euro(plan.input.budget)}</Amount>
-                </span>
-              )}
+              {over
+                ? t("Dépasse ton budget de {amount}", { amount: f.euro(totals.total - plan.input.budget) })
+                : t("Budget : {amount}", { amount: f.euro(plan.input.budget) })}
             </p>
             <div className="mt-5">
               <div className="mb-1.5 flex justify-between text-xs text-primary-foreground/75">
-                <span>
-                  <Amount className="me-[0.3em]">
-                    {totals.checkedCount}/{totals.count}
-                  </Amount>
-                  achetés
-                </span>
-                <span className="tabular">{euro(totals.checkedTotal)}</span>
+                <span>{t("{checked}/{count} achetés", { checked: totals.checkedCount, count: totals.count })}</span>
+                <span className="tabular">{f.euro(totals.checkedTotal)}</span>
               </div>
-              <Progress value={totals.progress * 100} className="h-2 bg-white/15 [&>[data-slot=progress-indicator]]:bg-brand-300" aria-label="Progression des courses" />
+              <Progress value={totals.progress * 100} className="h-2 bg-white/15 [&>[data-slot=progress-indicator]]:bg-brand-300" aria-label={t("Progression des courses")} />
             </div>
           </section>
-          <p className="text-xs text-muted-foreground">{PRICE_DISCLAIMER}</p>
+          <p className="text-xs text-muted-foreground">{t(PRICE_DISCLAIMER)}</p>
         </aside>
       </div>
     </div>
@@ -250,7 +241,10 @@ function ShoppingRow({
   const [editing, setEditing] = useState(false);
   const [priceDraft, setPriceDraft] = useState(String(item.packPrice));
   const ing = getIngredient(item.ingredientId);
-  const usedIn = item.usedIn.map((id) => getRecipe(id).name);
+  const t = useT();
+  const f = useFmt();
+  const name = f.ingredientName(item.ingredientId);
+  const usedIn = item.usedIn.map((id) => f.recipeName(getRecipe(id)));
   const checkboxId = `chk-${item.ingredientId}`;
 
   return (
@@ -258,29 +252,29 @@ function ShoppingRow({
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <Checkbox id={checkboxId} checked={checked} onCheckedChange={onToggle} className="mt-0.5 size-5 rounded-md" />
         <label htmlFor={checkboxId} className="min-w-0 flex-1 cursor-pointer">
-          <span className={cn("block font-medium", checked && "text-muted-foreground line-through")}>{item.name}</span>
+          <span className={cn("block font-medium", checked && "text-muted-foreground line-through")}>{name}</span>
           <span className="block text-xs text-muted-foreground">
-            Il te faut {formatQty(item.needed, ing)} · {item.packLabel}
+            {t("Il te faut {qty}", { qty: f.qty(item.needed, ing) })} · {f.packLabel(item.ingredientId)}
           </span>
           {item.owned > 0 && item.owned !== Infinity && (
             <span className="block text-xs font-medium text-brand-500">
-              Tu en as déjà {formatQty(item.owned, ing)} : il reste {formatQty(item.needed - item.owned, ing)} à acheter
+              {t("Tu en as déjà {owned} : il reste {left} à acheter", { owned: f.qty(item.owned, ing), left: f.qty(item.needed - item.owned, ing) })}
             </span>
           )}
           <span className="block truncate text-xs text-muted-foreground/80" title={usedIn.join(", ")}>
-            Pour : {usedIn.join(", ")}
+            {t("Pour : {recipes}", { recipes: usedIn.join(", ") })}
           </span>
         </label>
       </div>
 
       <div className="flex items-center justify-between gap-3 pl-8 sm:pl-0">
-        <div className="flex items-center rounded-full border bg-card" role="group" aria-label={`Quantité de ${item.name}`}>
+        <div className="flex items-center rounded-full border bg-card" role="group" aria-label={t("Quantité de {name}", { name })}>
           <button
             type="button"
             className="flex size-8 items-center justify-center rounded-full hover:bg-muted disabled:opacity-40"
             onClick={() => onPacks(packs - 1)}
             disabled={packs <= 0}
-            aria-label="Diminuer"
+            aria-label={t("Diminuer")}
           >
             <Minus className="size-3.5" />
           </button>
@@ -292,7 +286,7 @@ function ShoppingRow({
             className="flex size-8 items-center justify-center rounded-full hover:bg-muted disabled:opacity-40"
             onClick={() => onPacks(packs + 1)}
             disabled={packs >= 99}
-            aria-label="Augmenter"
+            aria-label={t("Augmenter")}
           >
             <Plus className="size-3.5" />
           </button>
@@ -305,16 +299,16 @@ function ShoppingRow({
               e.preventDefault();
               const n = Number(priceDraft.replace(",", "."));
               if (!Number.isFinite(n) || n < 0 || n > 1000) {
-                toast.error("Prix invalide");
+                toast.error(t("Prix invalide"));
                 return;
               }
               onPrice(n);
               setEditing(false);
-              toast.success(`Prix de ${item.name} mis à jour`);
+              toast.success(t("Prix de {name} mis à jour", { name }));
             }}
           >
             <label htmlFor={`price-${item.ingredientId}`} className="sr-only">
-              Prix d&apos;un conditionnement
+              {t("Prix d'un conditionnement")}
             </label>
             <Input
               id={`price-${item.ingredientId}`}
@@ -324,10 +318,10 @@ function ShoppingRow({
               onChange={(e) => setPriceDraft(e.target.value)}
               className="h-8 w-20 rounded-lg text-sm"
             />
-            <Button type="submit" size="icon-sm" variant="secondary" aria-label="Valider le prix">
+            <Button type="submit" size="icon-sm" variant="secondary" aria-label={t("Valider le prix")}>
               <Check />
             </Button>
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Annuler" onClick={() => setEditing(false)}>
+            <Button type="button" size="icon-sm" variant="ghost" aria-label={t("Annuler")} onClick={() => setEditing(false)}>
               <X />
             </Button>
           </form>
@@ -339,9 +333,9 @@ function ShoppingRow({
               setEditing(true);
             }}
             className="group/price flex items-center gap-1 rounded-lg px-1.5 py-1 text-right hover:bg-muted"
-            aria-label={`Modifier le prix de ${item.name}`}
+            aria-label={t("Modifier le prix de {name}", { name })}
           >
-            <span className="tabular text-sm font-semibold">{euro(packs * item.packPrice)}</span>
+            <span className="tabular text-sm font-semibold">{f.euro(packs * item.packPrice)}</span>
             <Pencil className="size-3 text-muted-foreground" />
           </button>
         )}
@@ -352,12 +346,12 @@ function ShoppingRow({
               type="button"
               className="rounded-md px-1.5 py-0.5 text-[10px] text-muted-foreground underline-offset-2 hover:underline"
               onClick={() => onPrice(null)}
-              title="Revenir au prix indicatif"
+              title={t("Revenir au prix indicatif")}
             >
-              prix perso
+              {t("prix perso")}
             </button>
           )}
-          <Button size="icon-sm" variant="ghost" onClick={onRemove} aria-label={`Supprimer ${item.name} de la liste`}>
+          <Button size="icon-sm" variant="ghost" onClick={onRemove} aria-label={t("Supprimer {name} de la liste", { name })}>
             <Trash2 />
           </Button>
         </div>
