@@ -8,11 +8,13 @@ import { BUDGET_PRESETS, PREP_TIME_PRESETS } from "@/lib/domain/schemas";
 import type { Allergen, Diet, Equipment, GeneratorInput, MealSlot, MealTemperature } from "@/lib/domain/types";
 import { SLOT_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { StockEditor } from "./stock-editor";
 
 export type PreferencesSection =
   | "budget"
   | "people"
   | "slots"
+  | "stock"
   | "equipment"
   | "temperature"
   | "time"
@@ -26,6 +28,7 @@ export const ALL_SECTIONS: PreferencesSection[] = [
   "budget",
   "people",
   "slots",
+  "stock",
   "equipment",
   "temperature",
   "time",
@@ -211,6 +214,19 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
         </Field>
       )}
 
+      {show("stock") && (
+        <Field
+          title="Ce que tu as déjà (frigo, placard, congélateur)"
+          hint={
+            (value.stock?.length ?? 0) > 0
+              ? `${value.stock!.length} produit(s) : le menu les utilisera en priorité, et seule la quantité manquante ira dans ta liste de courses.`
+              : "Facultatif. Indique ce qui traîne chez toi : le menu sera construit pour l'utiliser en priorité (moins de courses, moins de gaspillage)."
+          }
+        >
+          <StockEditor value={value.stock ?? []} onChange={(stock) => set("stock", stock)} />
+        </Field>
+      )}
+
       {show("equipment") && (
         <Field
           title="Équipement de cuisine"
@@ -313,8 +329,8 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
 
       {show("pantry") && (
         <Field
-          title="Ce que tu as déjà à la maison"
-          hint="Ces produits ne seront pas ajoutés au panier : ça baisse le coût de la semaine."
+          title="Basiques toujours dans tes placards"
+          hint="Considérés comme toujours disponibles (sel, huile, épices…) : jamais ajoutés au panier."
         >
           <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1">
             {PANTRY_CANDIDATES.map((i) => (

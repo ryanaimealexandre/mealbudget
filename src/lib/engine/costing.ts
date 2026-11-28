@@ -19,16 +19,34 @@ export type PlanCosts = {
   needs: Map<string, number>;
 };
 
-/** Un ingrédient est gratuit si l'utilisateur indique l'avoir déjà chez lui. */
+type OwnedInput = Pick<GeneratorInput, "pantry" | "stock">;
+
+/** Un basique de placard (sel, huile…) : considéré comme disponible en quantité illimitée. */
 export function isFree(ingredientId: string, input: Pick<GeneratorInput, "pantry">): boolean {
   return input.pantry.includes(ingredientId);
 }
 
+/**
+ * Quantité déjà disponible chez l'utilisateur (unité de base) :
+ * illimitée pour un basique de placard, sinon la quantité saisie dans son stock.
+ */
+export function ownedQuantity(ingredientId: string, input: OwnedInput): number {
+  if (isFree(ingredientId, input)) return Infinity;
+  let qty = 0;
+  for (const s of input.stock ?? []) if (s.id === ingredientId) qty += s.qty;
+  return qty;
+}
+
+/**
+ * Coût d'un repas. `coverage(id)` = part (0 à 1) de l'ingrédient déjà possédée :
+ * cette part ne coûte rien. Par défaut, seuls les basiques de placard sont gratuits.
+ */
 export function mealCost(
   recipeId: string,
   servings: number,
-  input: Pick<GeneratorInput, "pantry">,
+  input: OwnedInput,
   overrides?: PriceOverrides,
+  coverage?: (ingredientId: string) => number,
 ): MealCost {
   const recipe = getRecipe(recipeId);
   let cost = 0;
@@ -37,7 +55,8 @@ export function mealCost(
     if (ri.optional) continue;
     const ing = getIngredient(ri.id);
     kcal += ingredientKcal(ing, ri.qty);
-    if (!isFree(ri.id, input)) cost += ri.qty * unitPrice(ing, overrides);
+    const covered = coverage ? coverage(ri.id) : isFree(ri.id, input) ? 1 : 0;
+    cost += ri.qty * unitPrice(ing, overrides) * (1 - covered);
   }
   return { recipeId, costPerPortion: cost, totalCost: cost * servings, kcalPerPortion: Math.round(kcal) };
 }
@@ -46,23 +65,42 @@ export function packsFor(need: number, packSize: number): number {
   return need <= 1e-9 ? 0 : Math.ceil(need / packSize - 1e-6);
 }
 
+/** Quantité à acheter une fois déduit ce que l'utilisateur possède déjà. */
+export function quantityToBuy(need: number, owned: number): number {
+  return Math.max(0, need - owned);
+}
+
 export function computePlanCosts(
   meals: PlannedMeal[],
-  input: Pick<GeneratorInput, "pantry" | "budget">,
+  input: Pick<GeneratorInput, "pantry" | "budget"> & Partial<Pick<GeneratorInput, "stock">>,
   overrides?: PriceOverrides,
 ): PlanCosts {
   const needs = new Map<string, number>();
-  const perDay = [0, 0, 0, 0, 0, 0, 0];
-  const perMeal: MealCost[] = [];
-  let mealsTotal = 0;
-
   for (const m of meals) {
-    const recipe = getRecipe(m.recipeId);
-    for (const ri of recipe.ingredients) {
+    for (const ri of getRecipe(m.recipeId).ingredients) {
       if (ri.optional) continue;
       needs.set(ri.id, (needs.get(ri.id) ?? 0) + ri.qty * m.servings);
     }
-    const mc = mealCost(m.recipeId, m.servings, input, overrides);
+  }
+
+  // Part de chaque ingrédient couverte par le stock (répartie sur tous les repas qui l'utilisent).
+  const coverageCache = new Map<string, number>();
+  const coverage = (id: string) => {
+    let c = coverageCache.get(id);
+    if (c === undefined) {
+      const owned = ownedQuantity(id, input);
+      const need = needs.get(id) ?? 0;
+      c = owned === Infinity ? 1 : need <= 0 ? 0 : Math.min(1, owned / need);
+      coverageCache.set(id, c);
+    }
+    return c;
+  };
+
+  const perDay = [0, 0, 0, 0, 0, 0, 0];
+  const perMeal: MealCost[] = [];
+  let mealsTotal = 0;
+  for (const m of meals) {
+    const mc = mealCost(m.recipeId, m.servings, input, overrides, coverage);
     perMeal.push(mc);
     perDay[m.day] += mc.totalCost;
     mealsTotal += mc.totalCost;
@@ -70,9 +108,8 @@ export function computePlanCosts(
 
   let shoppingTotal = 0;
   for (const [id, need] of needs) {
-    if (isFree(id, input)) continue;
     const ing = getIngredient(id);
-    shoppingTotal += packsFor(need, ing.pack.size) * packPrice(ing, overrides);
+    shoppingTotal += packsFor(quantityToBuy(need, ownedQuantity(id, input)), ing.pack.size) * packPrice(ing, overrides);
   }
 
   const summary: PlanSummary = {

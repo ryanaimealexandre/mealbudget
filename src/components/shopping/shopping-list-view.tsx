@@ -156,9 +156,11 @@ function ShoppingContent() {
           {list.pantryChecks.length > 0 && (
             <section aria-labelledby="pantry-title" className="rounded-2xl border border-dashed p-4">
               <h2 id="pantry-title" className="text-sm font-semibold">
-                À vérifier dans tes placards
+                Déjà chez toi : à sortir des placards
               </h2>
-              <p className="mt-1 text-xs text-muted-foreground">Tu as indiqué les avoir déjà : ils ne sont pas comptés dans le panier.</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Tu as indiqué les avoir déjà en quantité suffisante : ils ne sont pas comptés dans le panier.
+              </p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {list.pantryChecks.map((i) => (
                   <li key={i.ingredientId} className="rounded-full bg-muted px-3 py-1 text-xs">
@@ -260,6 +262,11 @@ function ShoppingRow({
           <span className="block text-xs text-muted-foreground">
             Il te faut {formatQty(item.needed, ing)} · {item.packLabel}
           </span>
+          {item.owned > 0 && item.owned !== Infinity && (
+            <span className="block text-xs font-medium text-brand-500">
+              Tu en as déjà {formatQty(item.owned, ing)} : il reste {formatQty(item.needed - item.owned, ing)} à acheter
+            </span>
+          )}
           <span className="block truncate text-xs text-muted-foreground/80" title={usedIn.join(", ")}>
             Pour : {usedIn.join(", ")}
           </span>

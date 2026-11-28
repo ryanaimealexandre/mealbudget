@@ -42,6 +42,15 @@ export const generatorInputSchema = z.object({
     .array(z.string().refine((id) => ingredientIds.has(id), "Ingrédient inconnu"))
     .max(80),
   temperature: temperatureSchema.optional(),
+  stock: z
+    .array(
+      z.object({
+        id: z.string().refine((id) => ingredientIds.has(id), "Ingrédient inconnu"),
+        qty: z.number().positive().max(100_000),
+      }),
+    )
+    .max(80)
+    .optional(),
 }) satisfies z.ZodType<GeneratorInput>;
 
 export const plannedMealSchema = z.object({

@@ -95,6 +95,12 @@ function GeneratorForm() {
               <li>{draft.slots.map((s) => SLOT_LABELS[s]).join(" · ") || "Aucun repas"}</li>
               <li>{draft.slots.length * 7} repas sur 7 jours</li>
               <li>Max {draft.maxPrepMinutes} min par repas</li>
+              {(draft.stock?.length ?? 0) > 0 && (
+                <li>
+                  {draft.stock!.length} produit{draft.stock!.length > 1 ? "s" : ""} déjà chez toi, utilisé
+                  {draft.stock!.length > 1 ? "s" : ""} en priorité
+                </li>
+              )}
             </ul>
             {!account.user && account.tier === "free" && (
               <p className="rounded-xl bg-white/10 p-3 text-xs text-primary-foreground/80">

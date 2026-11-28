@@ -126,6 +126,54 @@ describe("générateur", () => {
     });
   });
 
+  describe("produits déjà disponibles (stock)", () => {
+    const usedQty = (meals: { recipeId: string; servings: number }[], id: string) =>
+      meals.reduce((sum, m) => {
+        const ri = RECIPES.find((r) => r.id === m.recipeId)!.ingredients.find((x) => x.id === id && !x.optional);
+        return sum + (ri ? ri.qty * m.servings : 0);
+      }, 0);
+
+    it("construit le menu autour des produits frais disponibles", () => {
+      const stock = [
+        { id: "courgettes", qty: 600 },
+        { id: "champignons", qty: 500 },
+        { id: "oeufs", qty: 6 },
+      ];
+      for (const seed of [1, 7, 42]) {
+        const res = generatePlan(input({ stock }), { seed });
+        const base = generatePlan(input(), { seed });
+        expect(res.ok && base.ok).toBe(true);
+        if (!res.ok || !base.ok) continue;
+        // Le stock frais est utilisé autant que les recettes compatibles le permettent
+        // (ici, au plus ~400 g de courgettes en 30 min max avec des plaques).
+        expect(usedQty(res.meals, "courgettes"), `courgettes, graine ${seed}`).toBeGreaterThanOrEqual(200);
+        expect(usedQty(res.meals, "courgettes")).toBeGreaterThan(usedQty(base.meals, "courgettes"));
+        expect(usedQty(res.meals, "champignons"), `champignons, graine ${seed}`).toBeGreaterThanOrEqual(300);
+        expect(usedQty(res.meals, "oeufs"), `œufs, graine ${seed}`).toBeGreaterThanOrEqual(3);
+        expect(res.summary.shoppingTotal).toBeLessThan(base.summary.shoppingTotal);
+      }
+    });
+
+    it("n'achète que la quantité manquante et réduit le panier", () => {
+      const without = generatePlan(input(), { seed: 42 });
+      const withStock = generatePlan(input({ stock: [{ id: "pates", qty: 1000 }, { id: "riz", qty: 1000 }] }), { seed: 42 });
+      if (!without.ok || !withStock.ok) throw new Error("plans attendus");
+      expect(withStock.summary.shoppingTotal).toBeLessThan(without.summary.shoppingTotal);
+
+      const i = input({ stock: [{ id: "oeufs", qty: 6 }] });
+      const meals = [
+        { day: 0, slot: "diner" as const, recipeId: "omelette-champignons", servings: 1 },
+        { day: 1, slot: "diner" as const, recipeId: "tortilla-espagnole", servings: 1 },
+      ];
+      const list = buildShoppingList(meals, i);
+      const needEggs = usedQty(meals, "oeufs");
+      const eggs = [...list.items, ...list.pantryChecks].find((x) => x.ingredientId === "oeufs")!;
+      expect(eggs.owned).toBe(Math.min(6, needEggs));
+      if (needEggs <= 6) expect(list.pantryChecks.some((x) => x.ingredientId === "oeufs")).toBe(true);
+      expect(computePlanCosts(meals, i).summary.shoppingTotal).toBeLessThan(computePlanCosts(meals, input()).summary.shoppingTotal);
+    });
+  });
+
   it("est déterministe pour une même graine", () => {
     const a = generatePlan(input(), { seed: 123 });
     const b = generatePlan(input(), { seed: 123 });

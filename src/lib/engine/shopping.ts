@@ -1,6 +1,6 @@
 import { CATEGORY_ORDER, getIngredient, getRecipe, packPrice } from "../catalog";
 import type { GeneratorInput, Ingredient, PlannedMeal, PriceOverrides } from "../domain/types";
-import { computePlanCosts, isFree, packsFor } from "./costing";
+import { computePlanCosts, ownedQuantity, packsFor, quantityToBuy } from "./costing";
 
 export type ShoppingItem = {
   ingredientId: string;
@@ -9,6 +9,8 @@ export type ShoppingItem = {
   unit: Ingredient["unit"];
   /** Quantité totale nécessaire pour les repas de la semaine. */
   needed: number;
+  /** Quantité déjà possédée et utilisée pour ces repas (0 si rien ; Infinity = basique de placard). */
+  owned: number;
   /** Nombre de conditionnements conseillé. */
   packs: number;
   packSize: number;
@@ -23,7 +25,7 @@ export type ShoppingItem = {
 export type ShoppingListData = {
   /** Produits à acheter, triés par rayon. */
   items: ShoppingItem[];
-  /** Produits que l'utilisateur dit déjà avoir : à vérifier dans les placards. */
+  /** Produits entièrement couverts par ce que l'utilisateur a déjà : rien à acheter, juste à vérifier. */
   pantryChecks: ShoppingItem[];
 };
 
@@ -39,7 +41,7 @@ export const EMPTY_SHOPPING_STATE: ShoppingUserState = { checked: {}, packs: {},
 
 export function buildShoppingList(
   meals: PlannedMeal[],
-  input: Pick<GeneratorInput, "pantry" | "budget">,
+  input: Pick<GeneratorInput, "pantry" | "stock" | "budget">,
   overrides?: PriceOverrides,
 ): ShoppingListData {
   const { needs } = computePlanCosts(meals, input, overrides);
@@ -56,20 +58,23 @@ export function buildShoppingList(
   const pantryChecks: ShoppingItem[] = [];
   for (const [id, needed] of needs) {
     const ing = getIngredient(id);
+    const owned = ownedQuantity(id, input);
+    const toBuy = quantityToBuy(needed, owned);
     const item: ShoppingItem = {
       ingredientId: id,
       name: ing.name,
       category: ing.category,
       unit: ing.unit,
       needed,
-      packs: packsFor(needed, ing.pack.size),
+      owned: owned === Infinity ? Infinity : Math.min(owned, needed),
+      packs: packsFor(toBuy, ing.pack.size),
       packSize: ing.pack.size,
       packLabel: ing.pack.label,
       packPrice: packPrice(ing, overrides),
       customPrice: overrides?.[id] !== undefined,
       usedIn: [...(usedIn.get(id) ?? [])],
     };
-    (isFree(id, input) ? pantryChecks : items).push(item);
+    (toBuy <= 1e-9 ? pantryChecks : items).push(item);
   }
 
   const order = (c: Ingredient["category"]) => CATEGORY_ORDER.indexOf(c);

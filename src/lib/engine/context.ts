@@ -9,6 +9,7 @@ import {
   recipeFitsEquipment,
 } from "../catalog";
 import type { GeneratorInput, MealSlot, PriceOverrides, Recipe, RecipeKind } from "../domain/types";
+import { ownedQuantity } from "./costing";
 
 /**
  * Contexte de calcul partagé par le générateur, le remplacement, les économies
@@ -37,8 +38,8 @@ export type EngineContext = {
   ingIndex: Map<string, number>;
   packSize: Float64Array;
   packPrice: Float64Array;
-  /** 1 si l'ingrédient est gratuit pour l'utilisateur (basique déjà possédé). */
-  free: Uint8Array;
+  /** Quantité déjà possédée (Infinity pour un basique de placard, 0 si rien). */
+  owned: Float64Array;
   perishable: Uint8Array;
   candidates: Candidate[];
   candidateByRecipe: Map<string, number>;
@@ -136,7 +137,7 @@ export function buildContext(input: GeneratorInput, overrides: PriceOverrides = 
     ingIndex: new Map(ingredientIds.map((id, i) => [id, i])),
     packSize: Float64Array.from(INGREDIENTS.map((i) => i.pack.size)),
     packPrice: Float64Array.from(INGREDIENTS.map((i) => packPrice(i, overrides))),
-    free: Uint8Array.from(INGREDIENTS.map((i) => (input.pantry.includes(i.id) ? 1 : 0))),
+    owned: Float64Array.from(INGREDIENTS.map((i) => ownedQuantity(i.id, input))),
     perishable: Uint8Array.from(INGREDIENTS.map((i) => (i.perishable ? 1 : 0))),
     candidates: [],
     candidateByRecipe: new Map(),

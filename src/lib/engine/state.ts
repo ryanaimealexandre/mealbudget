@@ -34,6 +34,13 @@ export const WEIGHTS = {
    * peut encore placer un plat « hors préférence » plutôt que dépasser le budget.
    */
   temperature: 1.6,
+  /**
+   * Part de la valeur du stock de l'utilisateur laissée inutilisée, comptée comme
+   * perte : pousse le moteur à construire le menu autour de ce qui est déjà là.
+   * Les produits frais (périssables) comptent pleinement, les autres un peu.
+   */
+  stockUnused: 1.5,
+  stockUnusedNonPerishable: 0.25,
 } as const;
 
 /** Le créneau attend-il un plat froid ? `null` = aucune préférence. */
@@ -72,6 +79,8 @@ export class PlanState {
   variety = 0;
   kcalPenalty = 0;
   temperaturePenalty = 0;
+  /** Valeur (pondérée) du stock de l'utilisateur non utilisée par le plan. */
+  stockUnused = 0;
 
   constructor(ctx: EngineContext, slots: Slot[], servings: number) {
     this.ctx = ctx;
@@ -85,6 +94,8 @@ export class PlanState {
     this.baseCount = new Int32Array(32);
     for (const s of slots) this.dayTarget[s.day] += KCAL_TARGET[s.slot];
     for (let d = 0; d < 7; d++) this.kcalPenalty += this.dayPenalty(d);
+    // Au départ, rien n'est utilisé : tout le stock est « inutilisé ».
+    for (let i = 0; i < ctx.owned.length; i++) this.stockUnused += this.ingredientStockUnused(i, 0);
 
     const count = (kind: "petit-dejeuner" | "plat") => slots.filter((s) => SLOT_KIND[s.slot] === kind).length;
     const pool = (kind: "petit-dejeuner" | "plat") => Math.max(ctx.pools[kind].length, 1);
@@ -111,16 +122,30 @@ export class PlanState {
 
   // ───────── Coûts unitaires ─────────
 
+  /** Coût des conditionnements à acheter, une fois déduit ce que l'utilisateur possède. */
   private ingredientCost(i: number, need: number): number {
-    if (need <= 1e-9 || this.ctx.free[i]) return 0;
-    return Math.ceil(need / this.ctx.packSize[i] - 1e-6) * this.ctx.packPrice[i];
+    const toBuy = need - this.ctx.owned[i];
+    if (toBuy <= 1e-9) return 0;
+    return Math.ceil(toBuy / this.ctx.packSize[i] - 1e-6) * this.ctx.packPrice[i];
   }
 
+  /** Reste périssable des conditionnements ACHETÉS (gaspillage). */
   private ingredientWaste(i: number, need: number): number {
-    if (need <= 1e-9 || !this.ctx.perishable[i] || this.ctx.free[i]) return 0;
+    if (!this.ctx.perishable[i]) return 0;
+    const toBuy = need - this.ctx.owned[i];
+    if (toBuy <= 1e-9) return 0;
     const size = this.ctx.packSize[i];
-    const packs = Math.ceil(need / size - 1e-6);
-    return ((packs * size - need) / size) * this.ctx.packPrice[i];
+    const packs = Math.ceil(toBuy / size - 1e-6);
+    return ((packs * size - toBuy) / size) * this.ctx.packPrice[i];
+  }
+
+  /** Valeur pondérée du stock de l'utilisateur que le plan n'utilise pas. */
+  private ingredientStockUnused(i: number, need: number): number {
+    const owned = this.ctx.owned[i];
+    if (owned <= 0 || owned === Infinity) return 0;
+    const unused = Math.max(0, owned - need);
+    const factor = this.ctx.perishable[i] ? WEIGHTS.stockUnused : WEIGHTS.stockUnusedNonPerishable;
+    return (unused / this.ctx.packSize[i]) * this.ctx.packPrice[i] * factor;
   }
 
   private varietyOf(kind: "petit-dejeuner" | "plat", k: number): number {
@@ -149,6 +174,7 @@ export class PlanState {
     const after = Math.max(0, before + delta);
     this.shoppingCost += this.ingredientCost(i, after) - this.ingredientCost(i, before);
     this.wasteValue += this.ingredientWaste(i, after) - this.ingredientWaste(i, before);
+    this.stockUnused += this.ingredientStockUnused(i, after) - this.ingredientStockUnused(i, before);
     this.need[i] = after;
   }
 
@@ -196,7 +222,8 @@ export class PlanState {
       this.wasteValue * WEIGHTS.waste +
       this.variety +
       this.kcalPenalty +
-      this.temperaturePenalty
+      this.temperaturePenalty +
+      this.stockUnused
     );
   }
 

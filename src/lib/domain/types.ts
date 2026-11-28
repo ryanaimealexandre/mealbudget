@@ -137,7 +137,15 @@ export type GeneratorInput = {
   pantry: string[];
   /** Préférence chaud / froid. Absente (anciens profils) = aucune préférence. */
   temperature?: MealTemperature;
+  /**
+   * Produits déjà disponibles (frigo, placard, congélateur) avec leur quantité,
+   * dans l'unité de base de l'ingrédient. Le menu est construit pour les utiliser
+   * en priorité ; seule la quantité manquante est ajoutée aux courses.
+   */
+  stock?: StockItem[];
 };
+
+export type StockItem = { id: string; qty: number };
 
 export type PlannedMeal = {
   /** 0 = lundi … 6 = dimanche */

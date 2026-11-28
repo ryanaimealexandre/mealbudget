@@ -20,7 +20,11 @@ const STEPS: { title: string; subtitle: string; sections: PreferencesSection[] }
   { title: "Ton budget", subtitle: "Combien veux-tu dépenser en courses cette semaine ?", sections: ["budget", "people"] },
   { title: "Ta cuisine", subtitle: "On ne te proposera que des recettes réalisables.", sections: ["slots", "equipment", "temperature", "time"] },
   { title: "Tes goûts", subtitle: "Régime, allergies et aliments à éviter.", sections: ["diet", "allergens", "excluded"] },
-  { title: "Tes placards", subtitle: "Ce que tu as déjà ne sera pas ajouté au panier.", sections: ["pantry", "stores"] },
+  {
+    title: "Tes placards",
+    subtitle: "Ce que tu as déjà sera utilisé en priorité et ne sera pas racheté.",
+    sections: ["stock", "pantry", "stores"],
+  },
 ];
 
 export function OnboardingWizard() {
