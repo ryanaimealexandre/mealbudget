@@ -7,7 +7,7 @@ import { PRICE_DISCLAIMER } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Recettes économiques et simples",
   description: `${RECIPES.length} recettes économiques et simples : prix estimé par portion, temps, calories, ingrédients et étapes.`,
-  alternates: { canonical: "/recettes" },
+  alternates: { canonical: "/recettes", languages: { fr: "/recettes", en: "/en/recipes", "x-default": "/recettes" } },
 };
 
 export default function RecipesPage() {

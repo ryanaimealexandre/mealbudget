@@ -31,7 +31,7 @@ import { isStripeConfigured } from "@/lib/stripe/config";
 export const metadata: Metadata = {
   title: { absolute: "MealBudget — Mange toute la semaine avec 25 €, sans te prendre la tête" },
   description: SITE.description,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { fr: "/", en: "/en", "x-default": "/" } },
 };
 
 /** Menus types mis en avant sous l'exemple (maillage interne). */

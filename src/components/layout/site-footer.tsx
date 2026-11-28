@@ -49,6 +49,7 @@ export function SiteFooter() {
             { href: "/mentions-legales", label: "Mentions légales" },
             { href: "/confidentialite", label: "Confidentialité" },
             { href: "/cgu", label: "CGU / CGV" },
+            { href: "/en", label: "English version" },
           ]}
         />
       </div>

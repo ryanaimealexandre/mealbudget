@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Menus de la semaine pas chers : par budget, régime et équipement",
   description:
     "Des menus types pour manger pas cher : 20 €, 25 €, 30 € la semaine, pour 1 à 4 personnes, végétarien, vegan, sans four ou au micro-ondes. Avec liste de courses.",
-  alternates: { canonical: "/menus" },
+  alternates: { canonical: "/menus", languages: { fr: "/menus", en: "/en/meal-plans", "x-default": "/menus" } },
 };
 
 const GROUP_ORDER: MenuPageGroup[] = ["budget", "foyer", "regime", "cuisine", "style"];

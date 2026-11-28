@@ -69,6 +69,8 @@ declare global {
 export function loadTranslatorIfActive() {
   const lang = activeTranslation();
   if (!lang || document.getElementById("mb-gt-script")) return;
+  // Les pages /en sont déjà rédigées en anglais : Google Traduction les abîmerait.
+  if (location.pathname === "/en" || location.pathname.startsWith("/en/")) return;
   patchDomForTranslation();
 
   let host = document.getElementById("mb-gt-element");

@@ -14,6 +14,7 @@ import { DIET_LABELS, EQUIPMENT_LABELS } from "@/lib/catalog";
 import type { GeneratorInput } from "@/lib/domain/types";
 import { euro, euroRound, SLOT_LABELS } from "@/lib/format";
 import { getMenuPage, MENU_PAGES, type MenuPage, relatedMenuPages } from "@/lib/seo/menu-pages";
+import { enPageForFrSlug } from "@/lib/seo/menu-pages-en";
 import { menuPagePlan } from "@/lib/seo/menu-plan";
 import { absoluteUrl } from "@/lib/site";
 
@@ -25,10 +26,16 @@ export async function generateMetadata({ params }: PageProps<"/menus/[slug]">): 
   const { slug } = await params;
   const page = getMenuPage(slug);
   if (!page) return {};
+  const en = enPageForFrSlug(page.slug);
   return {
     title: page.metaTitle,
     description: page.metaDescription,
-    alternates: { canonical: `/menus/${page.slug}` },
+    alternates: {
+      canonical: `/menus/${page.slug}`,
+      languages: en
+        ? { fr: `/menus/${page.slug}`, en: `/en/meal-plans/${en.slug}`, "x-default": `/menus/${page.slug}` }
+        : undefined,
+    },
     openGraph: { title: page.metaTitle, description: page.metaDescription, type: "article" },
   };
 }

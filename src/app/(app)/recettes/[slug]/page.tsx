@@ -20,6 +20,7 @@ import {
   recipeFacts,
 } from "@/lib/catalog";
 import { euro, formatMinutes, formatQty } from "@/lib/format";
+import { RECIPES_EN } from "@/lib/i18n/en/catalog-en";
 import { menuPagesWithRecipe } from "@/lib/seo/menu-plan";
 import { absoluteUrl, PRICE_DISCLAIMER } from "@/lib/site";
 
@@ -36,7 +37,12 @@ export async function generateMetadata({ params }: PageProps<"/recettes/[slug]">
   return {
     title: `${recipe.name} : recette économique`,
     description,
-    alternates: { canonical: `/recettes/${recipe.slug}` },
+    alternates: {
+      canonical: `/recettes/${recipe.slug}`,
+      languages: RECIPES_EN[recipe.id]
+        ? { fr: `/recettes/${recipe.slug}`, en: `/en/recipes/${RECIPES_EN[recipe.id].slug}`, "x-default": `/recettes/${recipe.slug}` }
+        : undefined,
+    },
     openGraph: { title: recipe.name, description, type: "article" },
   };
 }
