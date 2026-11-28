@@ -174,8 +174,10 @@ réels (notés en commentaire dans `.env.local`), puis crée l'endpoint de webho
 
 ## Déploiement sur Vercel
 
-> Déployé : **https://mealbudget.eu** (domaine IONOS relié à Vercel ; https://mealbudget-xi.vercel.app reste actif) — projet Vercel `mealbudget`. Déploiement manuel :
-> `npx vercel deploy --prod`. Webhook Stripe (mode test) : `we_1UgTRVDMxQ6ObZO3SUTJpxYS` vers
+> Déployé : **https://mealbudget.eu** (domaine IONOS relié à Vercel ; les adresses `*.vercel.app` de production
+> redirigent vers lui) — projet Vercel `mealbudget`, relié au dépôt GitHub privé `ryanaimealexandre/mealbudget`.
+> **Chaque push sur `main` déploie automatiquement en production** ; les autres branches donnent une prévisualisation.
+> Déploiement manuel possible : `npx vercel deploy --prod`. Webhook Stripe (mode test) : `we_1UgTRVDMxQ6ObZO3SUTJpxYS` vers
 > `/api/stripe/webhook` (recréer avec `npm run stripe:webhook -- <url>`).
 >
 > Variables secrètes à saisir dans Vercel (Settings › Environment Variables) : `STRIPE_SECRET_KEY`,
