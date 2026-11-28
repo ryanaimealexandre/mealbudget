@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         <h2>Destinataires et sous-traitants</h2>
         <ul>
           <li>{HOSTING.data} : comptes et données de l&apos;application.</li>
-          <li>{HOSTING.site} : hébergement du site.</li>
+          <li>{HOSTING.site} : hébergement du site et mesure d&apos;audience (Vercel Web Analytics).</li>
           <li>{HOSTING.payments} : paiements, en tant que responsable de traitement pour ses propres obligations.</li>
         </ul>
         <p>
@@ -75,9 +75,16 @@ export default function PrivacyPage() {
       <section>
         <h2>Cookies et stockage local</h2>
         <p>
-          Le site n&apos;utilise ni cookies publicitaires ni outil de mesure d&apos;audience. Il utilise uniquement des éléments
-          strictement nécessaires : le cookie de session lorsque tu es connecté, et le stockage local de ton navigateur pour tes
-          menus. Ces éléments ne nécessitent pas de consentement.
+          Le site n&apos;utilise aucun cookie publicitaire. Il utilise uniquement des éléments strictement nécessaires : le
+          cookie de session lorsque tu es connecté, et le stockage local de ton navigateur pour tes menus. Ces éléments ne
+          nécessitent pas de consentement.
+        </p>
+        <p>
+          Mesure d&apos;audience : pour savoir quelles pages sont consultées, le site utilise Vercel Web Analytics. Cet outil
+          ne dépose aucun cookie et n&apos;enregistre aucun identifiant persistant : chaque visite est comptée à partir d&apos;une
+          empreinte technique renouvelée chaque jour, qui ne permet pas de t&apos;identifier ni de te suivre d&apos;un site à
+          l&apos;autre. Seules des statistiques agrégées sont consultées (pages vues, pays, type d&apos;appareil, site
+          d&apos;origine). Tu peux t&apos;y opposer en bloquant les scripts de mesure dans ton navigateur ou en nous écrivant.
         </p>
       </section>
 

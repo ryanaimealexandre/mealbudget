@@ -21,7 +21,7 @@ export const LEGAL = {
   /** Médiateur de la consommation (nom + site), obligatoire pour vendre à des particuliers. */
   mediator: null as string | null,
   /** Date de dernière mise à jour des documents. */
-  updatedAt: "27 novembre 2026",
+  updatedAt: "28 novembre 2026",
 } as const;
 
 export const HOSTING = {
