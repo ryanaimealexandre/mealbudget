@@ -14,7 +14,8 @@ import { useMealReplacement } from "@/lib/actions/use-replace";
 import { formatWeekRange, todayIndex } from "@/lib/dates";
 import type { PlannedMeal } from "@/lib/domain/types";
 import { buildShoppingList, computePlanCosts, shoppingTotals, suggestSavings, EMPTY_SHOPPING_STATE } from "@/lib/engine";
-import { DAY_NAMES, DAY_SHORT, euro } from "@/lib/format";
+import { FixedLabel } from "@/components/i18n/fixed-label";
+import { DAY_NAMES, DAY_SHORT, DAY_SHORT_EN, euro } from "@/lib/format";
 import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 import { BudgetSummary, SavingsPanel } from "./budget-summary";
@@ -143,7 +144,9 @@ function PlannerContent() {
                     selectedDay === i ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
                   )}
                 >
-                  <span className="font-semibold">{d}</span>
+                  <span className="font-semibold">
+                    <FixedLabel fr={d} en={DAY_SHORT_EN[i]} />
+                  </span>
                   <span className={cn("tabular", selectedDay === i ? "text-primary-foreground/75" : "text-muted-foreground")}>
                     {euro(costs.perDay[i])}
                   </span>

@@ -20,7 +20,7 @@ export function Logo({ href = "/", className }: { href?: string; className?: str
   return (
     <Link href={href} className={cn("flex items-center gap-2 font-semibold tracking-tight", className)} aria-label="MealBudget, accueil">
       <LogoMark />
-      <span className="text-[17px]">
+      <span className="notranslate text-[17px]" translate="no">
         Meal<span className="text-brand-500">Budget</span>
       </span>
     </Link>

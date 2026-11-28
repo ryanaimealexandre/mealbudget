@@ -57,6 +57,8 @@ export function formatMinutes(min: number): string {
 
 export const DAY_NAMES = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 export const DAY_SHORT = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+/** Abréviations anglaises, utilisées quand la traduction automatique est active (Google les traduit mal). */
+export const DAY_SHORT_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export const SLOT_LABELS: Record<MealSlot, string> = {
   "petit-dejeuner": "Petit-déjeuner",

@@ -18,6 +18,7 @@ import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store"
 import { useAccount } from "@/lib/account/account-provider";
 import { pushPreferences, pushShoppingDebounced } from "@/lib/sync/cloud";
 import { cn } from "@/lib/utils";
+import { Amount } from "@/components/i18n/fixed-label";
 
 export function ShoppingListView() {
   const hydrated = useHydrated();
@@ -196,12 +197,24 @@ function ShoppingContent() {
             <h2 className="text-sm text-primary-foreground/70">Total du panier</h2>
             <p className="tabular mt-1 text-3xl font-semibold">{euro(totals.total)}</p>
             <p className={cn("mt-1 text-sm", over ? "text-[#ffd8a8]" : "text-primary-foreground/75")}>
-              {over ? `Dépasse ton budget de ${euro(totals.total - plan.input.budget)}` : `Budget : ${euro(plan.input.budget)}`}
+              {/* Montants isolés et non traduits : ils restent à jour même avec Google Traduction. */}
+              {over ? (
+                <span>
+                  Dépasse ton budget de<Amount className="ms-[0.3em]">{euro(totals.total - plan.input.budget)}</Amount>
+                </span>
+              ) : (
+                <span>
+                  Budget :<Amount className="ms-[0.3em]">{euro(plan.input.budget)}</Amount>
+                </span>
+              )}
             </p>
             <div className="mt-5">
               <div className="mb-1.5 flex justify-between text-xs text-primary-foreground/75">
                 <span>
-                  {totals.checkedCount}/{totals.count} achetés
+                  <Amount className="me-[0.3em]">
+                    {totals.checkedCount}/{totals.count}
+                  </Amount>
+                  achetés
                 </span>
                 <span className="tabular">{euro(totals.checkedTotal)}</span>
               </div>

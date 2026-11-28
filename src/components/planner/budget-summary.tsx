@@ -10,6 +10,7 @@ import type { SavingSuggestion } from "@/lib/engine";
 import { DAY_NAMES, euro, SLOT_LABELS } from "@/lib/format";
 import { PRICE_DISCLAIMER } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { Amount } from "@/components/i18n/fixed-label";
 
 export function BudgetSummary({ summary, basketTotal }: { summary: PlanSummary; basketTotal: number }) {
   const ratio = summary.budget > 0 ? basketTotal / summary.budget : 0;
@@ -44,7 +45,16 @@ export function BudgetSummary({ summary, basketTotal }: { summary: PlanSummary; 
       />
       <p className={cn("mt-3 flex items-center gap-1.5 text-sm font-medium", over ? "text-destructive" : "text-success")}>
         {over ? <AlertTriangle className="size-4" /> : <CheckCircle2 className="size-4" />}
-        {over ? `Budget dépassé de ${euro(diff)}` : `Il te reste ${euro(diff)} sur ton budget`}
+        {/* Montant isolé et non traduit : il reste à jour même avec Google Traduction. */}
+        {over ? (
+          <span>
+            Budget dépassé de<Amount className="ms-[0.3em]">{euro(diff)}</Amount>
+          </span>
+        ) : (
+          <span>
+            Il te reste<Amount className="mx-[0.3em]">{euro(diff)}</Amount>sur ton budget
+          </span>
+        )}
       </p>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-xl bg-muted/70 p-3">

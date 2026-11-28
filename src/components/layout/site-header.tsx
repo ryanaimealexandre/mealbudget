@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAccount } from "@/lib/account/account-provider";
+import { TranslateButton } from "./translate-button";
 
 const NAV = [
   { href: "/#fonctionnement", label: "Comment ça marche" },
@@ -35,6 +36,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
+          <TranslateButton />
           {user ? (
             <Button asChild variant="ghost">
               <Link href="/tableau-de-bord">Mon espace</Link>
@@ -53,9 +55,11 @@ export function SiteHeader() {
           </Button>
         </div>
 
+        <div className="flex items-center gap-1 md:hidden">
+          <TranslateButton className="px-2" />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Ouvrir le menu">
+            <Button variant="ghost" size="icon" aria-label="Ouvrir le menu">
               <Menu className="size-5" />
             </Button>
           </SheetTrigger>
@@ -92,6 +96,7 @@ export function SiteHeader() {
             </div>
           </SheetContent>
         </Sheet>
+        </div>
       </div>
     </header>
   );

@@ -133,7 +133,7 @@ export function recipeFitsEquipment(recipe: Recipe, equipment: Equipment[]): boo
 // ─────────────────────────── Libellés ───────────────────────────
 
 export const EQUIPMENT_LABELS: Record<Equipment, string> = {
-  plaques: "Plaques",
+  plaques: "Plaques de cuisson",
   four: "Four",
   "micro-ondes": "Micro-ondes",
   "air-fryer": "Air fryer",

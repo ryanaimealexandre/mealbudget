@@ -86,6 +86,13 @@ export default function PrivacyPage() {
           l&apos;autre. Seules des statistiques agrégées sont consultées (pages vues, pays, type d&apos;appareil, site
           d&apos;origine). Tu peux t&apos;y opposer en bloquant les scripts de mesure dans ton navigateur ou en nous écrivant.
         </p>
+        <p>
+          Traduction : le bouton « English » traduit automatiquement le site avec Google Traduction (Google Ireland Ltd.).
+          Rien n&apos;est chargé tant que tu ne cliques pas dessus. Si tu l&apos;actives, le texte des pages affichées et ton
+          adresse IP sont transmis à Google pour la traduction, et un cookie <code>googtrans</code> mémorise ton choix ; un
+          nouveau clic sur « Français » le supprime. Ce cookie est déposé à ta demande pour fournir le service que tu as
+          demandé.
+        </p>
       </section>
 
       <section>

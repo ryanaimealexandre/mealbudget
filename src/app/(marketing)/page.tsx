@@ -126,7 +126,7 @@ export default function HomePage() {
               </li>
               <li className="flex items-center gap-1.5">
                 <ShoppingBasket className="size-4 text-brand-500" />
-                Liste de courses auto
+                Liste de courses automatique
               </li>
               <li className="flex items-center gap-1.5">
                 <Smartphone className="size-4 text-brand-500" />

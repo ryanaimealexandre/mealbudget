@@ -17,12 +17,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/lib/account/account-provider";
 import { cn } from "@/lib/utils";
+import { FixedLabel } from "@/components/i18n/fixed-label";
+import { TranslateButton } from "./translate-button";
 
-const NAV = [
-  { href: "/tableau-de-bord", label: "Tableau de bord", short: "Accueil", icon: LayoutDashboard },
+// shortEn : libellé anglais fixe quand Google Traduction rend mal le mot seul (« Courses » → « Races »).
+const NAV: {
+  href: string;
+  label: string;
+  short: string;
+  shortEn?: string;
+  icon: typeof LayoutDashboard;
+  primary?: boolean;
+  desktopOnly?: boolean;
+}[] = [
+  { href: "/tableau-de-bord", label: "Tableau de bord", short: "Accueil", shortEn: "Home", icon: LayoutDashboard },
   { href: "/planning", label: "Planning", short: "Planning", icon: CalendarDays },
   { href: "/generateur", label: "Générer un menu", short: "Générer", icon: Sparkles, primary: true },
-  { href: "/courses", label: "Liste de courses", short: "Courses", icon: ShoppingBasket },
+  { href: "/courses", label: "Liste de courses", short: "Courses", shortEn: "Shopping", icon: ShoppingBasket },
   { href: "/recettes", label: "Recettes", short: "Recettes", icon: BookOpen, desktopOnly: true },
   { href: "/etudiant", label: "Mode étudiant", short: "Étudiant", icon: GraduationCap, desktopOnly: true },
   { href: "/profil", label: "Profil & réglages", short: "Profil", icon: UserRound },
@@ -58,6 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="mt-auto space-y-3">
+          <TranslateButton className="w-full justify-start px-3" />
           {tier !== "premium" && (
             <div className="rounded-2xl bg-brand-700 p-4 text-primary-foreground">
               <p className="text-sm font-semibold">Passe Premium</p>
@@ -85,7 +97,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Barre supérieure (mobile) */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 bg-background/85 px-4 backdrop-blur-lg lg:hidden">
           <Logo href="/tableau-de-bord" />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <TranslateButton className="px-2 text-xs" />
             {tier === "premium" ? (
               <Badge className="bg-brand-700 text-primary-foreground">Premium</Badge>
             ) : (
@@ -109,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-lg lg:hidden"
         >
           <ul className="mx-auto flex max-w-md items-end justify-around px-2 pt-1.5 pb-1.5">
-            {NAV.filter((n) => !n.desktopOnly).map(({ href, short, icon: Icon, primary }) => {
+            {NAV.filter((n) => !n.desktopOnly).map(({ href, short, shortEn, icon: Icon, primary }) => {
               const active = isActive(pathname, href);
               return (
                 <li key={href}>
@@ -130,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     >
                       <Icon className={primary ? "size-5" : "size-[18px]"} />
                     </span>
-                    {short}
+                    {shortEn ? <FixedLabel fr={short} en={shortEn} /> : short}
                   </Link>
                 </li>
               );
