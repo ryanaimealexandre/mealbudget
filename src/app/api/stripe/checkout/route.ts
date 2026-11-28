@@ -73,7 +73,9 @@ export async function POST(request: Request) {
         message: WAIVER_REMINDER[locale],
       },
     },
-    allow_promotion_codes: true,
+    // Codes promo réservés à l'offre mensuelle : une remise « 1 mois » s'appliquerait sinon
+    // à toute la première facture annuelle (un an offert ou à -50 %).
+    allow_promotion_codes: body.data.offer === "monthly",
     locale,
     // Pas de carte demandée quand rien n'est à payer (code promo à 100 % pour les bêta-testeurs).
     // À la fin de la remise, sans moyen de paiement, l'abonnement passe en impayé et Premium s'arrête.
