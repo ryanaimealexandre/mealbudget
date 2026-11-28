@@ -68,6 +68,9 @@ export async function POST(request: Request) {
       },
     },
     allow_promotion_codes: true,
+    // Pas de carte demandée quand rien n'est à payer (code promo à 100 % pour les bêta-testeurs).
+    // À la fin de la remise, sans moyen de paiement, l'abonnement passe en impayé et Premium s'arrête.
+    payment_method_collection: "if_required",
     success_url: `${absoluteUrl("/profil")}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: absoluteUrl("/tarifs?checkout=cancel"),
   });
