@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { RECIPES } from "@/lib/catalog";
 import { RECIPES_EN } from "@/lib/i18n/en/catalog-en";
 import { GUIDES } from "@/lib/seo/guides";
+import { enGuideForFrSlug } from "@/lib/seo/guides-en";
 import { MENU_PAGES } from "@/lib/seo/menu-pages";
 import { enPageForFrSlug } from "@/lib/seo/menu-pages-en";
 import { absoluteUrl } from "@/lib/site";
@@ -23,11 +24,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/generateur", priority: 0.8, changeFrequency: "monthly" },
     { path: "/tarifs", priority: 0.7, changeFrequency: "monthly" },
     { path: "/etudiant", priority: 0.8, changeFrequency: "weekly" },
-    { path: "/mentions-legales", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/confidentialite", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/cgu", priority: 0.2, changeFrequency: "yearly" },
   ];
   return [
+    ...pair("/mentions-legales", "/en/legal-notice", 0.2, "yearly"),
+    ...pair("/confidentialite", "/en/privacy", 0.2, "yearly"),
+    ...pair("/cgu", "/en/terms", 0.2, "yearly"),
     ...pair("/", "/en", 1, "weekly"),
     ...pair("/menus", "/en/meal-plans", 0.9, "weekly"),
     ...pair("/recettes", "/en/recipes", 0.8, "weekly"),
@@ -38,7 +39,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ? pair(`/menus/${p.slug}`, `/en/meal-plans/${en.slug}`, 0.85, "monthly")
         : [{ url: absoluteUrl(`/menus/${p.slug}`), priority: 0.85, changeFrequency: "monthly" as const }];
     }),
-    ...GUIDES.map((g) => ({ url: absoluteUrl(`/guides/${g.slug}`), priority: 0.9, changeFrequency: "monthly" as const })),
+    { url: absoluteUrl("/en/guides"), priority: 0.7, changeFrequency: "monthly" as const },
+    ...GUIDES.flatMap((g) => {
+      const en = enGuideForFrSlug(g.slug);
+      return en
+        ? pair(`/guides/${g.slug}`, `/en/guides/${en.slug}`, 0.9, "monthly")
+        : [{ url: absoluteUrl(`/guides/${g.slug}`), priority: 0.9, changeFrequency: "monthly" as const }];
+    }),
     ...RECIPES.flatMap((r) =>
       RECIPES_EN[r.id]
         ? pair(`/recettes/${r.slug}`, `/en/recipes/${RECIPES_EN[r.id].slug}`, 0.6, "monthly")

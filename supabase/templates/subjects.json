@@ -1,8 +1,8 @@
 {
-  "confirmation": "Confirme ton adresse e-mail · MealBudget",
-  "recovery": "Réinitialise ton mot de passe · MealBudget",
-  "email_change": "Confirme ta nouvelle adresse e-mail · MealBudget",
-  "magic_link": "Ton lien de connexion · MealBudget",
-  "invite": "Tu es invité sur MealBudget",
-  "reauthentication": "Ton code de vérification · MealBudget"
+  "confirmation": "Confirme ton adresse e-mail / Confirm your e-mail · MealBudget",
+  "recovery": "Réinitialise ton mot de passe / Reset your password · MealBudget",
+  "email_change": "Confirme ta nouvelle adresse / Confirm your new e-mail · MealBudget",
+  "magic_link": "Ton lien de connexion / Your sign-in link · MealBudget",
+  "invite": "Tu es invité sur MealBudget / You're invited to MealBudget",
+  "reauthentication": "Ton code de vérification / Your verification code · MealBudget"
 }

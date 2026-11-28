@@ -84,6 +84,26 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Nom du site et logo affichés par Google dans les résultats. */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: SITE.name,
+          alternateName: "MealBudget.eu",
+          url: absoluteUrl("/"),
+          inLanguage: "fr-FR",
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: SITE.name,
+          url: absoluteUrl("/"),
+          logo: absoluteUrl("/icons/icon-512.png"),
+        }}
+      />
       <JsonLd
         data={{
           "@context": "https://schema.org",

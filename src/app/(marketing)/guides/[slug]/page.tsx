@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getGuide, GUIDES, guideRecipes } from "@/lib/seo/guides";
+import { enGuideForFrSlug } from "@/lib/seo/guides-en";
 import { MENU_PAGES } from "@/lib/seo/menu-pages";
 import { absoluteUrl } from "@/lib/site";
 
@@ -21,10 +22,16 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
   const { slug } = await params;
   const guide = getGuide(slug);
   if (!guide) return {};
+  const en = enGuideForFrSlug(guide.slug);
   return {
     title: guide.metaTitle,
     description: guide.metaDescription,
-    alternates: { canonical: `/guides/${guide.slug}` },
+    alternates: {
+      canonical: `/guides/${guide.slug}`,
+      languages: en
+        ? { fr: `/guides/${guide.slug}`, en: `/en/guides/${en.slug}`, "x-default": `/guides/${guide.slug}` }
+        : undefined,
+    },
     openGraph: { title: guide.metaTitle, description: guide.metaDescription, type: "article" },
   };
 }

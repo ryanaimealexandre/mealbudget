@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContactEmail, LegalPage, LegalValue } from "@/components/legal/legal-page";
 import { HOSTING, LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Politique de confidentialité", alternates: { canonical: "/confidentialite" } };
+export const metadata: Metadata = { title: "Politique de confidentialité", alternates: { canonical: "/confidentialite", languages: { fr: "/confidentialite", en: "/en/privacy", "x-default": "/confidentialite" } } };
 
 export default function PrivacyPage() {
   return (
@@ -25,7 +25,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Avec un compte.</strong> Adresse e-mail et mot de passe (chiffré par notre prestataire d&apos;authentification),
-            profil alimentaire, menus, listes de courses, prix personnalisés et compteurs d&apos;utilisation de l&apos;offre gratuite.
+            profil alimentaire, menus, listes de courses, prix personnalisés, recettes favorites et compteurs d&apos;utilisation
+            de l&apos;offre gratuite.
             Finalité : te fournir le service et retrouver tes données sur tous tes appareils.
           </li>
           <li>

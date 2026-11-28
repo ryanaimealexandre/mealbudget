@@ -19,6 +19,9 @@ export function SiteHeaderEn({ frHref = "/" }: { frHref?: string }) {
           <Link href="/en/recipes" className="rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground">
             Recipes
           </Link>
+          <Link href="/en/guides" className="rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground">
+            Guides
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
           <Link
@@ -85,6 +88,11 @@ export function SiteFooterEn() {
               </Link>
             </li>
             <li>
+              <Link href="/en/guides" className="text-sm text-muted-foreground hover:text-foreground">
+                Guides
+              </Link>
+            </li>
+            <li>
               <Link href="/onboarding" className="text-sm text-muted-foreground hover:text-foreground">
                 Plan my week (app in French, one-click English)
               </Link>
@@ -95,13 +103,18 @@ export function SiteFooterEn() {
               </Link>
             </li>
             <li>
-              <Link href="/mentions-legales" className="text-sm text-muted-foreground hover:text-foreground" hrefLang="fr">
-                Legal notice (in French)
+              <Link href="/en/legal-notice" className="text-sm text-muted-foreground hover:text-foreground">
+                Legal notice
               </Link>
             </li>
             <li>
-              <Link href="/confidentialite" className="text-sm text-muted-foreground hover:text-foreground" hrefLang="fr">
-                Privacy policy (in French)
+              <Link href="/en/privacy" className="text-sm text-muted-foreground hover:text-foreground">
+                Privacy policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/en/terms" className="text-sm text-muted-foreground hover:text-foreground">
+                Terms of use and sale
               </Link>
             </li>
           </ul>

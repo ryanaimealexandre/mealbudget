@@ -7,7 +7,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Conditions générales d'utilisation et de vente",
-  alternates: { canonical: "/cgu" },
+  alternates: { canonical: "/cgu", languages: { fr: "/cgu", en: "/en/terms", "x-default": "/cgu" } },
 };
 
 export default function TermsPage() {

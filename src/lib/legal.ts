@@ -22,12 +22,21 @@ export const LEGAL = {
   mediator: null as string | null,
   /** Date de dernière mise à jour des documents. */
   updatedAt: "28 novembre 2026",
+  /** Même date, pour les traductions anglaises (à mettre à jour en même temps). */
+  updatedAtEn: "28 November 2026",
 } as const;
 
 export const HOSTING = {
   site: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com",
   data: "Supabase Inc. — base de données hébergée dans l'Union européenne (région Paris, France)",
   payments: "Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Dublin 2, Irlande — stripe.com",
+} as const;
+
+/** Hébergeurs, version anglaise (pages légales traduites). */
+export const HOSTING_EN = {
+  site: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States — vercel.com",
+  data: "Supabase Inc. — database hosted in the European Union (Paris region, France)",
+  payments: "Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Dublin 2, Ireland — stripe.com",
 } as const;
 
 /** Champs encore manquants (affichés dans le README et utiles avant la mise en production). */

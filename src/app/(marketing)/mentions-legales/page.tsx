@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ContactEmail, LegalPage, LegalValue } from "@/components/legal/legal-page";
 import { HOSTING, LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Mentions légales", alternates: { canonical: "/mentions-legales" } };
+export const metadata: Metadata = { title: "Mentions légales", alternates: { canonical: "/mentions-legales", languages: { fr: "/mentions-legales", en: "/en/legal-notice", "x-default": "/mentions-legales" } } };
 
 export default function LegalNoticePage() {
   return (
