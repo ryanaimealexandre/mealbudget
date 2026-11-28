@@ -2,6 +2,7 @@
 
 import { Clock, Flame, RefreshCw } from "lucide-react";
 import Link from "next/link";
+import { FavoriteButton } from "@/components/recipe/favorite-button";
 import { RecipeVisual } from "@/components/recipe/recipe-visual";
 import { Button } from "@/components/ui/button";
 import { DIFFICULTY_LABELS, getRecipe } from "@/lib/catalog";
@@ -32,6 +33,7 @@ export function MealCard({
             </Link>
           </h3>
         </div>
+        <FavoriteButton recipeId={recipe.id} recipeName={recipe.name} className="size-8 shrink-0 shadow-none" />
       </div>
       <dl className="grid grid-cols-3 gap-2 text-xs">
         <div className="rounded-lg bg-muted/70 px-2 py-1.5">

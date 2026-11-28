@@ -45,6 +45,34 @@ export async function pullRemoteData(): Promise<void> {
       await pushPreferences(store.profile, store.priceOverrides);
     }
   }
+  await pullFavorites();
+}
+
+/**
+ * Favoris : union des favoris locaux et de ceux du compte (rien n'est perdu en
+ * se connectant sur un nouvel appareil), puis renvoi au serveur si besoin.
+ */
+async function pullFavorites(): Promise<void> {
+  const res = await call("/api/favorites");
+  if (!res) return;
+  const { favorites: remote } = (await res.json()) as { favorites: string[] };
+  const store = useAppStore.getState();
+  const merged = [...new Set([...store.favorites, ...remote])];
+  store.setFavorites(merged);
+  if (merged.length !== remote.length) await pushFavorites(merged);
+}
+
+export async function pushFavorites(favorites: string[]): Promise<void> {
+  await call("/api/favorites", { method: "PUT", body: JSON.stringify({ favorites }) });
+}
+
+let favoritesTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Envoie les favoris 800 ms après le dernier clic (plusieurs clics rapides = un seul envoi). */
+export function pushFavoritesDebounced(): void {
+  if (!isSupabaseConfigured()) return;
+  clearTimeout(favoritesTimer);
+  favoritesTimer = setTimeout(() => void pushFavorites(useAppStore.getState().favorites), 800);
 }
 
 export async function pushPreferences(profile: GeneratorInput, priceOverrides: PriceOverrides): Promise<void> {

@@ -2,7 +2,7 @@ import { recipeFacts } from "../catalog";
 import type { GeneratorInput, PlannedMeal, PriceOverrides } from "../domain/types";
 import { buildContext, SLOT_KIND } from "./context";
 import { mealCost } from "./costing";
-import { PlanState } from "./state";
+import { PlanState, wantsCold } from "./state";
 
 export type ReplacementReason = "moins-chere" | "plus-rapide" | "plus-simple";
 
@@ -18,7 +18,7 @@ export type ReplacementOption = {
   kcalPerPortion: number;
 };
 
-type Scored = Omit<ReplacementOption, "reason"> & { simplicity: number };
+type Scored = Omit<ReplacementOption, "reason"> & { simplicity: number; matchesTemperature: boolean };
 
 /**
  * Propose jusqu'à 3 alternatives pour le repas `mealIndex` :
@@ -39,6 +39,7 @@ export function suggestReplacements(
   const baseCost = state.shoppingCost;
   const current = state.assignment[mealIndex];
   const kind = SLOT_KIND[target.slot];
+  const cold = wantsCold(input, target.slot);
 
   const scored: Scored[] = [];
   for (const c of ctx.pools[kind]) {
@@ -57,18 +58,24 @@ export function suggestReplacements(
       costPerPortion: cost.costPerPortion,
       kcalPerPortion: cost.kcalPerPortion,
       simplicity: facts.ingredientCount + recipe.difficulty * 2 + recipe.steps.length * 0.5,
+      matchesTemperature: cold === null || kind !== "plat" || Boolean(recipe.cold) === cold,
     });
   }
   state.set(mealIndex, current);
 
+  // On propose en priorité des plats qui respectent la préférence chaud / froid.
+  const matching = scored.filter((s) => s.matchesTemperature);
+  const pool = matching.length >= 3 ? matching : scored;
+
   const picked = new Set<string>();
   const options: ReplacementOption[] = [];
   const take = (reason: ReplacementReason, compare: (a: Scored, b: Scored) => number) => {
-    const best = scored.filter((s) => !picked.has(s.recipeId)).sort(compare)[0];
+    const best = pool.filter((s) => !picked.has(s.recipeId)).sort(compare)[0];
     if (!best) return;
     picked.add(best.recipeId);
-    const { simplicity: _simplicity, ...rest } = best;
+    const { simplicity: _simplicity, matchesTemperature: _matches, ...rest } = best;
     void _simplicity;
+    void _matches;
     options.push({ reason, ...rest });
   };
 

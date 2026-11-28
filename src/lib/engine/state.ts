@@ -1,4 +1,4 @@
-import type { MealSlot, PlannedMeal } from "../domain/types";
+import type { GeneratorInput, MealSlot, PlannedMeal } from "../domain/types";
 import { candidateIndex, SLOT_KIND, type EngineContext } from "./context";
 
 /**
@@ -28,7 +28,27 @@ export const WEIGHTS = {
   sameBase: 0.55,
   /** Pénalité par kcal manquante (par personne et par jour) sous l'objectif. */
   kcalDeficit: 0.004,
+  /**
+   * Pénalité par plat principal qui ne respecte pas la préférence chaud / froid.
+   * Forte, mais pas absolue : si le budget ne permet pas autrement, le moteur
+   * peut encore placer un plat « hors préférence » plutôt que dépasser le budget.
+   */
+  temperature: 1.6,
 } as const;
+
+/** Le créneau attend-il un plat froid ? `null` = aucune préférence. */
+export function wantsCold(input: GeneratorInput, slot: MealSlot): boolean | null {
+  switch (input.temperature ?? "indifferent") {
+    case "chaud":
+      return false;
+    case "froid":
+      return true;
+    case "froid-midi":
+      return slot === "dejeuner";
+    default:
+      return null;
+  }
+}
 
 const KCAL_TARGET: Record<MealSlot, number> = {
   "petit-dejeuner": 350,
@@ -51,6 +71,7 @@ export class PlanState {
   wasteValue = 0;
   variety = 0;
   kcalPenalty = 0;
+  temperaturePenalty = 0;
 
   constructor(ctx: EngineContext, slots: Slot[], servings: number) {
     this.ctx = ctx;
@@ -109,6 +130,13 @@ export class PlanState {
     return Math.max(0, k - 3) * WEIGHTS.repeatBreakfast;
   }
 
+  private temperatureMismatch(slotIndex: number, c: { kind: string; recipe: { cold?: boolean } }): number {
+    if (c.kind !== "plat") return 0;
+    const cold = wantsCold(this.ctx.input, this.slots[slotIndex].slot);
+    if (cold === null) return 0;
+    return Boolean(c.recipe.cold) === cold ? 0 : WEIGHTS.temperature;
+  }
+
   private dayPenalty(d: number): number {
     const perPerson = this.dayKcal[d] / this.servings;
     return Math.max(0, this.dayTarget[d] - perPerson) * WEIGHTS.kcalDeficit;
@@ -148,6 +176,8 @@ export class PlanState {
       this.baseCount[c.base] = nb;
     }
 
+    this.temperaturePenalty += sign * this.temperatureMismatch(slotIndex, c);
+
     const d = this.slots[slotIndex].day;
     this.kcalPenalty -= this.dayPenalty(d);
     this.dayKcal[d] += sign * c.kcalPerPortion * this.servings;
@@ -165,7 +195,8 @@ export class PlanState {
       over * WEIGHTS.overBudget +
       this.wasteValue * WEIGHTS.waste +
       this.variety +
-      this.kcalPenalty
+      this.kcalPenalty +
+      this.temperaturePenalty
     );
   }
 

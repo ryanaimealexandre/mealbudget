@@ -1,0 +1,73 @@
+"use client";
+
+import { Heart } from "lucide-react";
+import { toast } from "sonner";
+import { useAccount } from "@/lib/account/account-provider";
+import { useAppStore, useHydrated } from "@/lib/store/app-store";
+import { pushFavoritesDebounced } from "@/lib/sync/cloud";
+import { cn } from "@/lib/utils";
+
+/** Bouton cœur : ajoute ou retire une recette des favoris (local + compte si connecté). */
+export function FavoriteButton({
+  recipeId,
+  recipeName,
+  variant = "icon",
+  className,
+}: {
+  recipeId: string;
+  recipeName: string;
+  variant?: "icon" | "label";
+  className?: string;
+}) {
+  const hydrated = useHydrated();
+  const isFavorite = useAppStore((s) => s.favorites.includes(recipeId));
+  const toggleFavorite = useAppStore((s) => s.toggleFavorite);
+  const { user } = useAccount();
+  const active = hydrated && isFavorite;
+
+  const onClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(recipeId);
+    if (user) pushFavoritesDebounced();
+    toast.success(active ? "Retirée de tes favoris" : "Ajoutée à tes favoris", { duration: 1800 });
+  };
+
+  const label = active ? `Retirer ${recipeName} des favoris` : `Ajouter ${recipeName} aux favoris`;
+
+  if (variant === "label") {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        aria-label={label}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+          active ? "border-rose-200 bg-rose-50 text-rose-700" : "border-border bg-card hover:bg-muted",
+          className,
+        )}
+      >
+        <Heart className={cn("size-4", active && "fill-current")} aria-hidden="true" />
+        {active ? "Dans mes favoris" : "Ajouter aux favoris"}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={label}
+      title={active ? "Retirer des favoris" : "Ajouter aux favoris"}
+      className={cn(
+        "inline-flex size-9 items-center justify-center rounded-full bg-card/90 shadow-sm ring-1 ring-border backdrop-blur transition hover:scale-105",
+        active ? "text-rose-600" : "text-muted-foreground hover:text-rose-600",
+        className,
+      )}
+    >
+      <Heart className={cn("size-[18px]", active && "fill-current")} aria-hidden="true" />
+    </button>
+  );
+}

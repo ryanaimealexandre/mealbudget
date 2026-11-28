@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FavoriteButton } from "@/components/recipe/favorite-button";
 import { RecipeCard } from "@/components/recipe/recipe-card";
 import { RecipeIngredients } from "@/components/recipe/recipe-ingredients";
 import { RecipeVisual } from "@/components/recipe/recipe-visual";
@@ -90,7 +91,10 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
         <div className="space-y-6">
           <RecipeVisual recipe={recipe} size="lg" />
           <header className="space-y-3">
-            <h1 className="text-3xl font-semibold sm:text-4xl">{recipe.name}</h1>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <h1 className="text-3xl font-semibold sm:text-4xl">{recipe.name}</h1>
+              <FavoriteButton recipeId={recipe.id} recipeName={recipe.name} variant="label" />
+            </div>
             <p className="text-lg text-muted-foreground">{recipe.description}</p>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
@@ -113,6 +117,11 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
                 <Utensils className="size-3" />
                 {recipe.equipment.length === 0 ? "Sans cuisson" : recipe.equipment.map((e) => EQUIPMENT_LABELS[e]).join(" ou ")}
               </span>
+              {recipe.kind === "plat" && (
+                <span className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
+                  {recipe.cold ? "🥗 Se mange froid, facile à emporter" : "🔥 Plat chaud"}
+                </span>
+              )}
               {recipe.mealPrep && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
                   <Snowflake className="size-3" />

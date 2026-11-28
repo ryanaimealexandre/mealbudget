@@ -5,7 +5,7 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { ALLERGEN_LABELS, DIET_LABELS, EQUIPMENT_LABELS, INGREDIENTS, STORES } from "@/lib/catalog";
 import { BUDGET_PRESETS, PREP_TIME_PRESETS } from "@/lib/domain/schemas";
-import type { Allergen, Diet, Equipment, GeneratorInput, MealSlot } from "@/lib/domain/types";
+import type { Allergen, Diet, Equipment, GeneratorInput, MealSlot, MealTemperature } from "@/lib/domain/types";
 import { SLOT_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ export type PreferencesSection =
   | "people"
   | "slots"
   | "equipment"
+  | "temperature"
   | "time"
   | "diet"
   | "allergens"
@@ -26,6 +27,7 @@ export const ALL_SECTIONS: PreferencesSection[] = [
   "people",
   "slots",
   "equipment",
+  "temperature",
   "time",
   "diet",
   "allergens",
@@ -84,6 +86,17 @@ function Field({ title, hint, children, id }: { title: string; hint?: ReactNode;
     </fieldset>
   );
 }
+
+const TEMPERATURE_OPTIONS: { id: MealTemperature; label: string; hint: string }[] = [
+  { id: "chaud", label: "🔥 Plats chauds", hint: "Des plats chauds midi et soir : idéal en hiver." },
+  {
+    id: "froid-midi",
+    label: "🥪 Froid le midi, chaud le soir",
+    hint: "Salades, wraps et sandwichs à emporter le midi (sans micro-ondes sur place), un plat chaud le soir.",
+  },
+  { id: "froid", label: "🥗 Plats froids", hint: "Surtout des salades, wraps et sandwichs : idéal quand il fait chaud." },
+  { id: "indifferent", label: "Peu importe", hint: "Chaud ou froid, on choisit ce qui est le plus économique." },
+];
 
 function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
@@ -212,6 +225,21 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
             <Chip selected={value.equipment.length === 0} onClick={() => set("equipment", [])}>
               Aucun équipement
             </Chip>
+          </div>
+        </Field>
+      )}
+
+      {show("temperature") && (
+        <Field
+          title="Plats chauds ou froids ?"
+          hint={TEMPERATURE_OPTIONS.find((o) => o.id === (value.temperature ?? "indifferent"))?.hint}
+        >
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Plats chauds ou froids">
+            {TEMPERATURE_OPTIONS.map((o) => (
+              <Chip key={o.id} selected={(value.temperature ?? "indifferent") === o.id} onClick={() => set("temperature", o.id)}>
+                {o.label}
+              </Chip>
+            ))}
           </div>
         </Field>
       )}

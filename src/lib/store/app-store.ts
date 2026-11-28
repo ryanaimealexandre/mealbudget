@@ -31,6 +31,8 @@ export type AppState = {
   usage: Usage;
   /** Profils alimentaires enregistrés (fonction Premium). */
   savedProfiles: SavedProfile[];
+  /** Recettes favorites (identifiants du catalogue). */
+  favorites: string[];
 
   setProfile: (profile: GeneratorInput) => void;
   completeOnboarding: () => void;
@@ -53,6 +55,8 @@ export type AppState = {
   recordReplacement: () => void;
   saveProfileAs: (name: string, input: GeneratorInput) => void;
   deleteSavedProfile: (id: string) => void;
+  toggleFavorite: (recipeId: string) => void;
+  setFavorites: (recipeIds: string[]) => void;
   resetAll: () => void;
 };
 
@@ -67,6 +71,7 @@ const initial = {
   priceOverrides: {} as PriceOverrides,
   usage: { generations: {}, replacements: {} } as Usage,
   savedProfiles: [] as SavedProfile[],
+  favorites: [] as string[],
 };
 
 function updateShopping(
@@ -185,6 +190,14 @@ export const useAppStore = create<AppState>()(
         })),
       deleteSavedProfile: (id) => set((s) => ({ savedProfiles: s.savedProfiles.filter((p) => p.id !== id) })),
 
+      toggleFavorite: (recipeId) =>
+        set((s) => ({
+          favorites: s.favorites.includes(recipeId)
+            ? s.favorites.filter((id) => id !== recipeId)
+            : [recipeId, ...s.favorites].slice(0, 200),
+        })),
+      setFavorites: (recipeIds) => set({ favorites: [...new Set(recipeIds)].slice(0, 200) }),
+
       resetAll: () => set({ ...initial }),
     }),
     {
@@ -200,6 +213,7 @@ export const useAppStore = create<AppState>()(
         priceOverrides: s.priceOverrides,
         usage: s.usage,
         savedProfiles: s.savedProfiles,
+        favorites: s.favorites,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;

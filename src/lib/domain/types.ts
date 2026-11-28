@@ -103,8 +103,19 @@ export type Recipe = {
   steps: string[];
   /** Se conserve 2-3 jours au frais : adapté au meal prep. */
   mealPrep?: boolean;
+  /** Plat principal qui se mange froid (salade, sandwich, wrap…), facile à emporter sans micro-ondes. */
+  cold?: boolean;
   tips?: string;
 };
+
+/**
+ * Préférence chaud / froid pour les plats principaux (déjeuner et dîner) :
+ *  - "chaud" : plats chauds de préférence (hiver) ;
+ *  - "froid-midi" : froid à emporter le midi, chaud le soir ;
+ *  - "froid" : plats froids de préférence (été) ;
+ *  - "indifferent" : aucune préférence.
+ */
+export type MealTemperature = "chaud" | "froid-midi" | "froid" | "indifferent";
 
 export type GeneratorInput = {
   budget: number;
@@ -124,6 +135,8 @@ export type GeneratorInput = {
    * ils ne sont pas ajoutés au panier. Par défaut : huile, sel, poivre, sucre.
    */
   pantry: string[];
+  /** Préférence chaud / froid. Absente (anciens profils) = aucune préférence. */
+  temperature?: MealTemperature;
 };
 
 export type PlannedMeal = {

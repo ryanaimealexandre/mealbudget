@@ -367,7 +367,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "salade-riz-thon", slug: "salade-riz-thon-mais", name: "Salade de riz, thon & maïs", kind: "plat",
     description: "La lunchbox idéale, se garde 2 jours au frais.", emoji: "🥗", hue: 75,
-    prepMinutes: 20, difficulty: 1, equipment: ["plaques", "micro-ondes"], mealPrep: true,
+    prepMinutes: 20, difficulty: 1, equipment: ["plaques", "micro-ondes"], cold: true, mealPrep: true,
     ingredients: [ { id: "riz", qty: 70 }, { id: "thon", qty: 52 }, { id: "mais", qty: 50 }, { id: "tomates", qty: 80 }, { id: "huile", qty: 10 }, { id: "moutarde", qty: 5, optional: true }, { id: "sel", qty: 1 } ],
     steps: [
       "Fais cuire le riz, rince-le à l'eau froide et égoutte.",
@@ -378,7 +378,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "salade-lentilles", slug: "salade-lentilles-oeuf", name: "Salade de lentilles & œuf dur", kind: "plat",
     description: "Complète et économique, se prépare à l'avance.", emoji: "🥚", hue: 90,
-    prepMinutes: 30, difficulty: 1, equipment: ["plaques"], mealPrep: true,
+    prepMinutes: 30, difficulty: 1, equipment: ["plaques"], cold: true, mealPrep: true,
     ingredients: [ { id: "lentilles-vertes", qty: 70 }, { id: "carottes", qty: 50 }, { id: "oignon", qty: 15 }, { id: "oeufs", qty: 1 }, { id: "moutarde", qty: 5 }, { id: "huile", qty: 10 }, { id: "sel", qty: 1 } ],
     steps: [
       "Fais cuire les lentilles 20-25 minutes dans l'eau non salée, puis égoutte.",
@@ -390,7 +390,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "taboule", slug: "taboule-pois-chiches", name: "Taboulé aux pois chiches", kind: "plat",
     description: "Frais, vegan, idéal en lunchbox.", emoji: "🌿", hue: 100,
-    prepMinutes: 15, difficulty: 1, equipment: ["micro-ondes", "plaques"], mealPrep: true,
+    prepMinutes: 15, difficulty: 1, equipment: ["micro-ondes", "plaques"], cold: true, mealPrep: true,
     ingredients: [ { id: "semoule", qty: 70 }, { id: "pois-chiches", qty: 60 }, { id: "tomates", qty: 80 }, { id: "concombre", qty: 60 }, { id: "oignon", qty: 15 }, { id: "citron", qty: 0.25, optional: true }, { id: "huile", qty: 10 }, { id: "sel", qty: 1 } ],
     steps: [
       "Verse la semoule dans un saladier, couvre du même volume d'eau bouillante salée (bouilloire, casserole ou micro-ondes) et laisse gonfler 5 minutes.",
@@ -735,7 +735,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "salade-pois-chiches-thon", slug: "salade-pois-chiches-thon", name: "Salade pois chiches & thon", kind: "plat",
     description: "Aucune cuisson : tout vient de conserves et de crudités.", emoji: "🥗", hue: 85,
-    prepMinutes: 10, difficulty: 1, equipment: [],
+    prepMinutes: 10, difficulty: 1, equipment: [], cold: true,
     ingredients: [ { id: "pois-chiches", qty: 130 }, { id: "thon", qty: 52 }, { id: "tomates", qty: 80 }, { id: "concombre", qty: 60 }, { id: "oignon", qty: 15 }, { id: "huile", qty: 10 }, { id: "pain-mie", qty: 50 }, { id: "sel", qty: 1 } ],
     steps: [
       "Rince et égoutte les pois chiches.",
@@ -746,7 +746,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "salade-mexicaine", slug: "salade-mexicaine-haricots-mais", name: "Salade mexicaine haricots & maïs", kind: "plat",
     description: "100 % végétale et sans cuisson.", emoji: "🌽", hue: 55,
-    prepMinutes: 10, difficulty: 1, equipment: [],
+    prepMinutes: 10, difficulty: 1, equipment: [], cold: true,
     ingredients: [ { id: "haricots-rouges", qty: 120 }, { id: "mais", qty: 60 }, { id: "tomates", qty: 80 }, { id: "poivrons", qty: 40 }, { id: "oignon", qty: 15 }, { id: "huile", qty: 10 }, { id: "cumin", qty: 1, optional: true }, { id: "pain-mie", qty: 50 }, { id: "sel", qty: 1 } ],
     steps: [
       "Rince et égoutte les haricots rouges et le maïs.",
@@ -757,7 +757,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "wrap-froid-thon", slug: "wrap-froid-thon-crudites", name: "Wrap froid thon & crudités", kind: "plat",
     description: "Le déjeuner à emporter, sans aucune cuisson.", emoji: "🌯", hue: 190,
-    prepMinutes: 8, difficulty: 1, equipment: [],
+    prepMinutes: 8, difficulty: 1, equipment: [], cold: true,
     ingredients: [ { id: "tortillas", qty: 2 }, { id: "thon", qty: 52 }, { id: "fromage-blanc", qty: 40 }, { id: "tomates", qty: 50 }, { id: "concombre", qty: 40 }, { id: "mais", qty: 30 } ],
     steps: [
       "Mélange le thon émietté avec le fromage blanc.",
@@ -768,7 +768,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "sandwich-jambon", slug: "sandwich-jambon-emmental-crudites", name: "Sandwich jambon, emmental & crudités", kind: "plat",
     description: "Le sandwich maison, deux fois moins cher qu'acheté.", emoji: "🥪", hue: 20,
-    prepMinutes: 5, difficulty: 1, equipment: [],
+    prepMinutes: 5, difficulty: 1, equipment: [], cold: true,
     ingredients: [ { id: "pain-mie", qty: 100 }, { id: "jambon", qty: 40 }, { id: "emmental", qty: 20 }, { id: "tomates", qty: 50 }, { id: "beurre", qty: 8 }, { id: "pommes", qty: 1 } ],
     steps: [
       "Beurre le pain de mie.",
@@ -779,7 +779,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "tartines-sardines", slug: "tartines-sardines-crudites", name: "Tartines de sardines & crudités", kind: "plat",
     description: "Riche en oméga-3, prêt en 5 minutes.", emoji: "🐟", hue: 210,
-    prepMinutes: 5, difficulty: 1, equipment: [],
+    prepMinutes: 5, difficulty: 1, equipment: [], cold: true,
     ingredients: [ { id: "pain-mie", qty: 100 }, { id: "sardines", qty: 65 }, { id: "tomates", qty: 60 }, { id: "concombre", qty: 60 }, { id: "citron", qty: 0.25, optional: true } ],
     steps: [
       "Écrase les sardines égouttées à la fourchette avec le jus de citron.",

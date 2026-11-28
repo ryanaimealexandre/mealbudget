@@ -1,12 +1,17 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Heart, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Chip } from "@/components/planner/preferences-form";
 import { Input } from "@/components/ui/input";
 import { RECIPES, recipeFacts } from "@/lib/catalog";
 import { STUDENT_FILTERS } from "@/lib/catalog/student-filters";
+import { useAppStore, useHydrated } from "@/lib/store/app-store";
 import { RecipeCard } from "./recipe-card";
+
+/** Filtres spéciaux (en plus des filtres « mode étudiant »). */
+const FAVORITES = "favoris";
+const COLD = "froid";
 
 const KIND_FILTERS = [
   { id: "tous", label: "Tout" },
@@ -19,10 +24,14 @@ export function RecipeExplorer({ defaultFilter }: { defaultFilter?: string }) {
   const [active, setActive] = useState<string | null>(defaultFilter ?? null);
   const [kind, setKind] = useState<(typeof KIND_FILTERS)[number]["id"]>("tous");
   const [query, setQuery] = useState("");
+  const hydrated = useHydrated();
+  const favorites = useAppStore((s) => s.favorites);
 
   const withFacts = useMemo(() => RECIPES.map((r) => ({ r, f: recipeFacts(r) })), []);
   const current = filters.find((f) => f.id === active);
   const results = withFacts
+    .filter(({ r }) => active !== FAVORITES || favorites.includes(r.id))
+    .filter(({ r }) => active !== COLD || Boolean(r.cold))
     .filter(({ r, f }) => (current ? current.test(r, f) : true))
     .filter(({ r }) => kind === "tous" || r.kind === kind)
     .filter(({ r }) => {
@@ -54,6 +63,13 @@ export function RecipeExplorer({ defaultFilter }: { defaultFilter?: string }) {
           <Chip selected={active === null} onClick={() => setActive(null)} className="min-h-9 px-3">
             Toutes
           </Chip>
+          <Chip selected={active === FAVORITES} onClick={() => setActive(FAVORITES)} className="min-h-9 px-3">
+            <Heart className="size-3.5 fill-current text-rose-500" aria-hidden="true" />
+            Mes favoris{hydrated && favorites.length > 0 ? ` (${favorites.length})` : ""}
+          </Chip>
+          <Chip selected={active === COLD} onClick={() => setActive(COLD)} className="min-h-9 px-3">
+            🥗 À emporter (froid)
+          </Chip>
           {filters.map((f) => (
             <Chip key={f.id} selected={active === f.id} onClick={() => setActive(f.id)} className="min-h-9 px-3">
               {f.label}
@@ -66,7 +82,11 @@ export function RecipeExplorer({ defaultFilter }: { defaultFilter?: string }) {
         {results.length} recette{results.length > 1 ? "s" : ""} · triées du moins cher au plus cher
       </p>
       {results.length === 0 ? (
-        <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">Aucune recette ne correspond à ces filtres.</p>
+        <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          {active === FAVORITES
+            ? "Aucun favori pour l'instant : touche le cœur d'une recette pour la retrouver ici."
+            : "Aucune recette ne correspond à ces filtres."}
+        </p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {results.map(({ r }) => (

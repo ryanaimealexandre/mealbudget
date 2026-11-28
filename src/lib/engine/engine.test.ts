@@ -83,6 +83,49 @@ describe("générateur", () => {
     expect(res.ok && res.summary.shoppingTotal).toBeLessThanOrEqual(25);
   });
 
+  describe("préférence chaud / froid", () => {
+    const coldCount = (meals: { recipeId: string; slot: string }[], slot: string) =>
+      meals.filter((m) => m.slot === slot && RECIPES.find((r) => r.id === m.recipeId)!.cold).length;
+    const seeds = [1, 7, 42, 99, 2024];
+
+    it("« chaud » : presque uniquement des plats chauds, dans le budget", () => {
+      for (const seed of seeds) {
+        const res = generatePlan(input({ budget: 25, temperature: "chaud" }), { seed });
+        expect(res.ok).toBe(true);
+        if (!res.ok) continue;
+        expect(res.summary.shoppingTotal).toBeLessThanOrEqual(25);
+        expect(coldCount(res.meals, "dejeuner") + coldCount(res.meals, "diner"), `graine ${seed}`).toBeLessThanOrEqual(1);
+      }
+    });
+
+    it("« froid le midi » : froid à midi, chaud le soir", () => {
+      for (const seed of seeds) {
+        const res = generatePlan(input({ budget: 30, temperature: "froid-midi" }), { seed });
+        expect(res.ok).toBe(true);
+        if (!res.ok) continue;
+        expect(coldCount(res.meals, "dejeuner"), `graine ${seed}`).toBeGreaterThanOrEqual(6);
+        expect(coldCount(res.meals, "diner"), `graine ${seed}`).toBeLessThanOrEqual(1);
+      }
+    });
+
+    it("« froid » : plats froids en majorité", () => {
+      const res = generatePlan(input({ budget: 30, temperature: "froid" }), { seed: 42 });
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+      expect(coldCount(res.meals, "dejeuner") + coldCount(res.meals, "diner")).toBeGreaterThanOrEqual(11);
+    });
+
+    it("les remplacements respectent la préférence", () => {
+      const i = input({ temperature: "chaud" });
+      const res = generatePlan(i, { seed: 42 });
+      if (!res.ok) throw new Error("plan attendu");
+      const idx = res.meals.findIndex((m) => m.slot === "diner");
+      for (const o of suggestReplacements(res.meals, idx, i)) {
+        expect(RECIPES.find((r) => r.id === o.recipeId)!.cold ?? false).toBe(false);
+      }
+    });
+  });
+
   it("est déterministe pour une même graine", () => {
     const a = generatePlan(input(), { seed: 123 });
     const b = generatePlan(input(), { seed: 123 });

@@ -24,6 +24,8 @@ export const allergenSchema = z.enum([
   "celeri",
 ]);
 
+export const temperatureSchema = z.enum(["chaud", "froid-midi", "froid", "indifferent"]);
+
 export const generatorInputSchema = z.object({
   budget: z.number().min(5, "Budget minimum : 5 €").max(500, "Budget maximum : 500 €"),
   people: z.number().int().min(1).max(8),
@@ -39,6 +41,7 @@ export const generatorInputSchema = z.object({
   pantry: z
     .array(z.string().refine((id) => ingredientIds.has(id), "Ingrédient inconnu"))
     .max(80),
+  temperature: temperatureSchema.optional(),
 }) satisfies z.ZodType<GeneratorInput>;
 
 export const plannedMealSchema = z.object({
@@ -77,6 +80,7 @@ export const DEFAULT_INPUT: GeneratorInput = {
   excludedIngredients: [],
   stores: [],
   pantry: DEFAULT_PANTRY,
+  temperature: "chaud",
 };
 
 export const BUDGET_PRESETS = [15, 20, 25, 30, 40, 50] as const;

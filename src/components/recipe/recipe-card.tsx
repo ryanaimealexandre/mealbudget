@@ -3,15 +3,18 @@ import Link from "next/link";
 import { DIFFICULTY_LABELS, recipeFacts } from "@/lib/catalog";
 import type { Recipe } from "@/lib/domain/types";
 import { euro, formatMinutes } from "@/lib/format";
+import { FavoriteButton } from "./favorite-button";
 import { RecipeVisual } from "./recipe-visual";
 
 /** Carte de recette (catalogue, mode étudiant, pages SEO). */
 export function RecipeCard({ recipe }: { recipe: Recipe }) {
   const facts = recipeFacts(recipe);
   return (
+    <div className="relative">
+      <FavoriteButton recipeId={recipe.id} recipeName={recipe.name} className="absolute top-5 right-5 z-10" />
     <Link
       href={`/recettes/${recipe.slug}`}
-      className="group flex flex-col gap-3 rounded-2xl bg-card p-3 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-3 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <RecipeVisual recipe={recipe} />
       <div className="space-y-1.5 px-1 pb-1">
@@ -32,5 +35,6 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
         </div>
       </div>
     </Link>
+    </div>
   );
 }
