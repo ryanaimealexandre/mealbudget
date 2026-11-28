@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getGuide, GUIDES, guideRecipes } from "@/lib/seo/guides";
+import { MENU_PAGES } from "@/lib/seo/menu-pages";
 import { absoluteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -138,7 +139,25 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
         </Button>
       </aside>
 
-      <nav aria-label="Autres guides" className="mt-14">
+      <nav aria-label="Menus types" className="mt-14">
+        <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Menus types avec liste de courses</h2>
+        <ul className="flex flex-wrap gap-2">
+          {MENU_PAGES.filter((p) => p.group === "budget" || p.group === "foyer").slice(0, 8).map((p) => (
+            <li key={p.slug}>
+              <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+                Menu {p.navLabel}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/menus" className="inline-block rounded-full px-4 py-2 text-sm font-medium text-brand-500 hover:underline">
+              Tous les menus →
+            </Link>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Autres guides" className="mt-10">
         <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Autres guides</h2>
         <ul className="flex flex-wrap gap-2">
           {GUIDES.filter((g) => g.slug !== guide.slug).map((g) => (

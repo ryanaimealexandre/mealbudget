@@ -20,6 +20,7 @@ import {
   recipeFacts,
 } from "@/lib/catalog";
 import { euro, formatMinutes, formatQty } from "@/lib/format";
+import { menuPagesWithRecipe } from "@/lib/seo/menu-plan";
 import { absoluteUrl, PRICE_DISCLAIMER } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -58,6 +59,7 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
     .sort((a, b) => b.shared - a.shared)
     .slice(0, 4)
     .map((x) => x.r);
+  const menus = menuPagesWithRecipe(recipe.id);
 
   return (
     <article className="container-page py-6 sm:py-8">
@@ -185,6 +187,23 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
             ))}
           </div>
         </section>
+      )}
+
+      {menus.length > 0 && (
+        <nav className="mt-12" aria-labelledby="menus-types">
+          <h2 id="menus-types" className="mb-4 text-xl font-semibold">
+            Cette recette fait partie de ces menus types
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {menus.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+                  Menu {p.navLabel}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
     </article>
   );

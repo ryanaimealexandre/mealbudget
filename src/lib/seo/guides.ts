@@ -46,7 +46,8 @@ export const GUIDES: Guide[] = [
     ],
     example: {
       input: { ...base, budget: 20, slots: ["dejeuner", "diner"] },
-      seed: 20,
+      // Graine choisie pour un panier sous 20 € (vérifié par menu-pages.test.ts).
+      seed: 16,
       caption: "Exemple généré pour 1 personne, déjeuner et dîner, plaques + micro-ondes, 30 minutes maximum.",
     },
     faq: [
@@ -115,9 +116,10 @@ export const GUIDES: Guide[] = [
       { title: "Le micro-ondes suffit souvent", body: "Pommes de terre, pâtes, œufs brouillés ou bols de nouilles se font très bien au micro-ondes." },
     ],
     example: {
-      input: { ...base, budget: 25, maxPrepMinutes: 20 },
-      seed: 7,
-      caption: "Exemple généré pour 1 étudiant, 3 repas par jour, plaques + micro-ondes, 20 minutes maximum.",
+      // 25 € n'est pas tenable avec 20 minutes max : l'exemple autorise 30 minutes (vérifié par menu-pages.test.ts).
+      input: { ...base, budget: 25, maxPrepMinutes: 30 },
+      seed: 1,
+      caption: "Exemple généré pour 1 étudiant, 3 repas par jour, plaques + micro-ondes, 30 minutes maximum.",
     },
     recipes: (r) => r.kind === "plat" && recipeFacts(r).ingredientCount <= 5 && r.prepMinutes <= 20,
     recipesTitle: "Recettes rapides avec 5 ingrédients maximum",

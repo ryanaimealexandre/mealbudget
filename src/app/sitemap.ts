@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { RECIPES } from "@/lib/catalog";
 import { GUIDES } from "@/lib/seo/guides";
+import { MENU_PAGES } from "@/lib/seo/menu-pages";
 import { absoluteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -17,6 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   return [
     ...pages.map((p) => ({ url: absoluteUrl(p.path), priority: p.priority, changeFrequency: p.changeFrequency })),
+    { url: absoluteUrl("/menus"), priority: 0.9, changeFrequency: "weekly" as const },
+    ...MENU_PAGES.map((p) => ({ url: absoluteUrl(`/menus/${p.slug}`), priority: 0.85, changeFrequency: "monthly" as const })),
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/guides/${g.slug}`), priority: 0.9, changeFrequency: "monthly" as const })),
     ...RECIPES.map((r) => ({ url: absoluteUrl(`/recettes/${r.slug}`), priority: 0.6, changeFrequency: "monthly" as const })),
   ];

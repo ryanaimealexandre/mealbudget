@@ -1,11 +1,22 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { GUIDES } from "@/lib/seo/guides";
+import { MENU_PAGES } from "@/lib/seo/menu-pages";
+
+/** Menus mis en avant dans le pied de page (les recherches les plus courantes). */
+const FOOTER_MENUS = [
+  "menu-20-euros-semaine-midi-et-soir",
+  "menu-25-euros-semaine-1-personne",
+  "menu-40-euros-semaine-2-personnes",
+  "menu-60-euros-semaine-famille-4-personnes",
+  "menu-vegetarien-pas-cher-semaine",
+  "menu-micro-ondes-uniquement",
+];
 
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-border/70 bg-card/60">
-      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="space-y-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">
@@ -19,6 +30,16 @@ export function SiteFooter() {
             { href: "/recettes", label: "Recettes" },
             { href: "/etudiant", label: "Mode étudiant" },
             { href: "/tarifs", label: "Tarifs" },
+          ]}
+        />
+        <FooterCol
+          title="Menus types"
+          links={[
+            ...FOOTER_MENUS.map((slug) => {
+              const p = MENU_PAGES.find((m) => m.slug === slug)!;
+              return { href: `/menus/${p.slug}`, label: `Menu ${p.navLabel}` };
+            }),
+            { href: "/menus", label: "Tous les menus types" },
           ]}
         />
         <FooterCol title="Guides" links={GUIDES.map((g) => ({ href: `/guides/${g.slug}`, label: g.navLabel }))} />

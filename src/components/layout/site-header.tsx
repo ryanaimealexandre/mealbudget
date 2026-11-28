@@ -7,10 +7,13 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAccount } from "@/lib/account/account-provider";
+import { cn } from "@/lib/utils";
 import { TranslateButton } from "./translate-button";
 
-const NAV = [
-  { href: "/#fonctionnement", label: "Comment ça marche" },
+// wideOnly : masqué sur les écrans moyens pour que l'en-tête tienne sur une ligne.
+const NAV: { href: string; label: string; wideOnly?: boolean }[] = [
+  { href: "/#fonctionnement", label: "Comment ça marche", wideOnly: true },
+  { href: "/menus", label: "Menus types" },
   { href: "/recettes", label: "Recettes" },
   { href: "/etudiant", label: "Mode étudiant" },
   { href: "/tarifs", label: "Tarifs" },
@@ -24,18 +27,21 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-lg">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Logo />
-        <nav aria-label="Navigation principale" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className={cn(
+                "rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                item.wideOnly && "hidden xl:inline-block",
+              )}
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <TranslateButton />
           {user ? (
             <Button asChild variant="ghost">
@@ -55,7 +61,7 @@ export function SiteHeader() {
           </Button>
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <TranslateButton className="px-2" />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>

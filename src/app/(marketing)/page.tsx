@@ -24,6 +24,7 @@ import { DEFAULT_INPUT } from "@/lib/domain/schemas";
 import type { GeneratorInput } from "@/lib/domain/types";
 import { generatePlan } from "@/lib/engine";
 import { euro } from "@/lib/format";
+import { MENU_PAGES } from "@/lib/seo/menu-pages";
 import { absoluteUrl, SITE } from "@/lib/site";
 import { isStripeConfigured } from "@/lib/stripe/config";
 
@@ -32,6 +33,16 @@ export const metadata: Metadata = {
   description: SITE.description,
   alternates: { canonical: "/" },
 };
+
+/** Menus types mis en avant sous l'exemple (maillage interne). */
+const HOME_MENUS = [
+  "menu-20-euros-semaine-midi-et-soir",
+  "menu-35-euros-semaine-2-personnes",
+  "menu-60-euros-semaine-famille-4-personnes",
+  "menu-vegetarien-pas-cher-semaine",
+  "menu-micro-ondes-uniquement",
+  "menu-lunchbox-froid-le-midi",
+];
 
 const FAQ = [
   {
@@ -221,6 +232,26 @@ export default function HomePage() {
               caption="Exemple généré pour 1 personne, 3 repas par jour, plaques + micro-ondes."
             />
           </div>
+          <nav aria-label="Menus types" className="mt-8">
+            <p className="mb-3 text-sm font-semibold">D&apos;autres menus types, avec leur liste de courses :</p>
+            <ul className="flex flex-wrap gap-2">
+              {HOME_MENUS.map((slug) => {
+                const p = MENU_PAGES.find((m) => m.slug === slug)!;
+                return (
+                  <li key={slug}>
+                    <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+                      {p.navLabel}
+                    </Link>
+                  </li>
+                );
+              })}
+              <li>
+                <Link href="/menus" className="inline-block rounded-full px-4 py-2 text-sm font-medium text-brand-500 hover:underline">
+                  Tous les menus types →
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </div>
       </section>
 
