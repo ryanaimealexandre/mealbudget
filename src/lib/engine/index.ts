@@ -17,5 +17,7 @@ export {
 } from "./shopping";
 export { suggestReplacements, replaceMeal, type ReplacementOption, type ReplacementReason } from "./replace";
 export { suggestSavings, type SavingSuggestion } from "./savings";
+export { leftoversEnabled, leftoverSourceIndex, leftoverTargetIndex } from "./leftovers";
 export { recipeMatchesInput, SLOT_ORDER } from "./context";
 export { randomSeed } from "./rng";
+export { batchCookingPlan, BATCH_LAST_DAY, type BatchPlan, type BatchDish } from "./batch";

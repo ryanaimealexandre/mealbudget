@@ -40,6 +40,7 @@ export type AppState = {
   setCurrentPlan: (id: string) => void;
   updateMeals: (planId: string, meals: PlannedMeal[]) => void;
   setRemoteId: (planId: string, remoteId: string) => void;
+  setActualSpent: (planId: string, amount: number | null) => void;
   deletePlan: (planId: string) => void;
   mergeRemotePlans: (plans: (WeeklyPlan & { shopping?: ShoppingUserState })[]) => void;
 
@@ -111,6 +112,9 @@ export const useAppStore = create<AppState>()(
       setRemoteId: (planId, remoteId) =>
         set((s) => ({ plans: s.plans.map((p) => (p.id === planId ? { ...p, remoteId } : p)) })),
 
+      setActualSpent: (planId, amount) =>
+        set((s) => ({ plans: s.plans.map((p) => (p.id === planId ? { ...p, actualSpent: amount } : p)) })),
+
       deletePlan: (planId) =>
         set((s) => {
           const plans = s.plans.filter((p) => p.id !== planId);
@@ -126,10 +130,17 @@ export const useAppStore = create<AppState>()(
       mergeRemotePlans: (remote) =>
         set((s) => {
           const byRemote = new Map(s.plans.filter((p) => p.remoteId).map((p) => [p.remoteId!, p]));
+          const remoteById = new Map(remote.filter((r) => r.remoteId).map((r) => [r.remoteId!, r]));
           const additions = remote.filter((r) => r.remoteId && !byRemote.has(r.remoteId));
-          if (additions.length === 0) return {};
+          // Montant payé saisi sur un autre appareil : repris s'il manque ici.
+          const existing = s.plans.map((p) => {
+            const r = p.remoteId ? remoteById.get(p.remoteId) : undefined;
+            return r && p.actualSpent == null && r.actualSpent != null ? { ...p, actualSpent: r.actualSpent } : p;
+          });
+          const changed = existing.some((p, i) => p !== s.plans[i]);
+          if (additions.length === 0) return changed ? { plans: existing } : {};
           const shopping = { ...s.shopping };
-          const plans = [...s.plans, ...additions.map(({ shopping: remoteShopping, ...plan }) => {
+          const plans = [...existing, ...additions.map(({ shopping: remoteShopping, ...plan }) => {
             if (remoteShopping && !shopping[plan.id]) shopping[plan.id] = remoteShopping;
             return plan;
           })]

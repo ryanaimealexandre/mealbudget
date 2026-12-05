@@ -143,6 +143,11 @@ export type GeneratorInput = {
    * en priorité ; seule la quantité manquante est ajoutée aux courses.
    */
   stock?: StockItem[];
+  /**
+   * Restes du lendemain : chaque dîner est cuisiné en double et la 2e moitié
+   * sert de déjeuner le lendemain (rien à cuisiner le midi).
+   */
+  leftovers?: boolean;
 };
 
 export type StockItem = { id: string; qty: number };
@@ -178,6 +183,8 @@ export type WeeklyPlan = {
   summary: PlanSummary;
   /** Identifiant distant (Supabase) si le plan est synchronisé. */
   remoteId?: string;
+  /** Montant réellement payé en caisse (saisi après les courses). */
+  actualSpent?: number | null;
 };
 
 /** Prix personnalisés par l'utilisateur : prix d'un conditionnement, par id d'ingrédient. */

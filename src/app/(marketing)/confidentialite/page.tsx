@@ -101,6 +101,11 @@ export default function PrivacyPage() {
           Il ne contient que la langue choisie, n&apos;est transmis à aucun tiers et sert uniquement à afficher le site dans ta
           langue : il ne nécessite pas de consentement.
         </p>
+        <p>
+          Hors ligne : pour que l&apos;application reste utilisable sans réseau (liste de courses au magasin), ton navigateur
+          garde une copie des pages et fichiers du site déjà consultés. Cette copie ne contient aucune donnée de ton compte et
+          reste sur ton appareil ; tu peux l&apos;effacer depuis les réglages de ton navigateur.
+        </p>
       </section>
 
       <section>

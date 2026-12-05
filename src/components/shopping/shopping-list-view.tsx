@@ -17,6 +17,7 @@ import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store"
 import { useAccount } from "@/lib/account/account-provider";
 import { pushPreferences, pushShoppingChange } from "@/lib/sync/cloud";
 import { ShareListButton, useSharedList } from "@/components/shopping/share-list";
+import { SpentInput } from "@/components/spending/spent-input";
 import { cn } from "@/lib/utils";
 import { useFmt } from "@/lib/i18n/use-fmt";
 import { useT } from "@/lib/i18n/use-locale";
@@ -218,6 +219,7 @@ function ShoppingContent() {
               <Progress value={totals.progress * 100} className="h-2 bg-white/15 [&>[data-slot=progress-indicator]]:bg-brand-300" aria-label={t("Progression des courses")} />
             </div>
           </section>
+          <SpentInput plan={plan} />
           <p className="text-xs text-muted-foreground">{t(PRICE_DISCLAIMER)}</p>
         </aside>
       </div>

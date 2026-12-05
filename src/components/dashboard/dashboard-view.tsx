@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronRight, Gift, PiggyBank, Refrigerator, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, CookingPot, Gift, PiggyBank, Refrigerator, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { InstallPrompt } from "@/components/pwa/pwa";
 import { useAccount } from "@/lib/account/account-provider";
 import { LIMITS } from "@/lib/billing/plans";
 import { getRecipe } from "@/lib/catalog";
@@ -71,6 +72,7 @@ function Dashboard() {
           action={onboarded ? { href: "/generateur", label: t("Générer mon menu") } : { href: "/onboarding", label: t("Configurer mon profil") }}
         />
       )}
+      <InstallPrompt />
       <QuickLinks />
       <UsageAndHistory />
     </div>
@@ -88,6 +90,12 @@ function QuickLinks() {
       text: t("Des recettes avec ce qu'il te reste, sans courses ou presque."),
     },
     {
+      href: "/batch-cooking",
+      icon: CookingPot,
+      title: t("Batch cooking du dimanche"),
+      text: t("Cuisine en une fois les plats du début de semaine."),
+    },
+    {
       href: "/parrainage",
       icon: Gift,
       title: t("Parrainer un ami"),
@@ -95,7 +103,7 @@ function QuickLinks() {
     },
   ];
   return (
-    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
       {links.map(({ href, icon: Icon, title, text }) => (
         <Link
           key={href}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Flame, RefreshCw } from "lucide-react";
+import { Clock, CookingPot, Flame, RefreshCw, Repeat2 } from "lucide-react";
 import Link from "next/link";
 import { FavoriteButton } from "@/components/recipe/favorite-button";
 import { RecipeVisual } from "@/components/recipe/recipe-visual";
@@ -15,16 +15,21 @@ export function MealCard({
   meal,
   cost,
   onReplace,
+  leftover,
 }: {
   meal: PlannedMeal;
   cost: MealCost;
   onReplace: () => void;
+  /** « cook » : dîner cuisiné en double pour le lendemain ; « eat » : déjeuner = restes de la veille. */
+  leftover?: "cook" | "eat";
 }) {
   const recipe = getRecipe(meal.recipeId);
   const t = useT();
   const f = useFmt();
   const locale = useLocale();
-  const href = locale === "en" ? f.recipeHref(recipe) : `/recettes/${recipe.slug}${meal.servings > 1 ? `?portions=${meal.servings}` : ""}`;
+  // Le dîner « en double » se cuisine pour 2 repas : la recette s'ouvre avec le double de portions.
+  const portions = leftover === "cook" ? meal.servings * 2 : meal.servings;
+  const href = locale === "en" ? f.recipeHref(recipe) : `/recettes/${recipe.slug}${portions > 1 ? `?portions=${portions}` : ""}`;
   return (
     <article className="group flex flex-col gap-3 rounded-2xl bg-card p-3 ring-1 ring-border transition hover:shadow-md">
       <div className="flex items-start gap-3">
@@ -36,6 +41,18 @@ export function MealCard({
               {f.recipeName(recipe)}
             </Link>
           </h3>
+          {leftover === "eat" && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+              <Repeat2 className="size-3" aria-hidden="true" />
+              {t("Restes d'hier soir")}
+            </p>
+          )}
+          {leftover === "cook" && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+              <CookingPot className="size-3" aria-hidden="true" />
+              {t("Cuisine x2 : la moitié pour demain midi")}
+            </p>
+          )}
         </div>
         <FavoriteButton recipeId={recipe.id} recipeName={f.recipeName(recipe)} className="size-8 shrink-0 shadow-none" />
       </div>
@@ -48,9 +65,9 @@ export function MealCard({
           <dt className="sr-only">{t("Temps")}</dt>
           <dd className="flex items-center gap-1 font-medium">
             <Clock className="size-3" />
-            {f.minutes(recipe.prepMinutes)}
+            {leftover === "eat" ? t("2 min") : f.minutes(recipe.prepMinutes)}
           </dd>
-          <dd className="text-muted-foreground">{f.difficulty(recipe.difficulty)}</dd>
+          <dd className="text-muted-foreground">{leftover === "eat" ? t("à réchauffer") : f.difficulty(recipe.difficulty)}</dd>
         </div>
         <div className="rounded-lg bg-muted/70 px-2 py-1.5">
           <dt className="sr-only">Calories</dt>

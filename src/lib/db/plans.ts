@@ -21,6 +21,7 @@ type PlanRow = {
   budget: number;
   shopping_total: number;
   meals_total: number;
+  actual_spent: number | null;
   planned_meals: { day: number; slot: PlannedMeal["slot"]; recipe_id: string; servings: number }[];
   shopping_lists:
     | { shopping_list_items: { ingredient_id: string; checked: boolean; removed: boolean; packs_override: number | null }[] }[]
@@ -202,7 +203,7 @@ export async function listPlans(supabase: SupabaseClient, limit: number): Promis
   const { data } = await supabase
     .from("weekly_plans")
     .select(
-      "id, created_at, week_start, input, seed, budget, shopping_total, meals_total, planned_meals(day, slot, recipe_id, servings), shopping_lists(shopping_list_items(ingredient_id, checked, removed, packs_override))",
+      "id, created_at, week_start, input, seed, budget, shopping_total, meals_total, actual_spent, planned_meals(day, slot, recipe_id, servings), shopping_lists(shopping_list_items(ingredient_id, checked, removed, packs_override))",
     )
     .order("created_at", { ascending: false })
     .limit(Number.isFinite(limit) ? limit : 520);
@@ -224,6 +225,7 @@ export async function listPlans(supabase: SupabaseClient, limit: number): Promis
       shopping,
       id: `remote-${row.id}`,
       remoteId: row.id,
+      actualSpent: row.actual_spent === null ? null : Number(row.actual_spent),
       createdAt: row.created_at,
       weekStart: row.week_start,
       input: row.input,

@@ -1,5 +1,6 @@
 import type { GeneratorInput, MealSlot, PlannedMeal } from "../domain/types";
-import { candidateIndex, SLOT_KIND, type EngineContext } from "./context";
+import { candidateIndex, SLOT_KIND, SLOT_ORDER, type EngineContext } from "./context";
+import { leftoverSourceIndex, leftoversEnabled } from "./leftovers";
 
 /**
  * État incrémental d'un plan de repas.
@@ -10,7 +11,11 @@ import { candidateIndex, SLOT_KIND, type EngineContext } from "./context";
  * repas : la 2e et la 3e utilisation d'une boîte déjà achetée sont "gratuites".
  */
 
-export type Slot = { day: number; slot: MealSlot };
+/**
+ * Créneau à remplir. `leftoverDay` : le plat est cuisiné en double et ses restes
+ * sont mangés au déjeuner de ce jour-là (mode « restes du lendemain »).
+ */
+export type Slot = { day: number; slot: MealSlot; leftoverDay?: number };
 
 /** Poids de l'objectif (en euros "équivalents"). */
 export const WEIGHTS = {
@@ -92,12 +97,16 @@ export class PlanState {
     this.dayKcal = new Float64Array(7);
     this.dayTarget = new Float64Array(7);
     this.baseCount = new Int32Array(32);
-    for (const s of slots) this.dayTarget[s.day] += KCAL_TARGET[s.slot];
+    for (const s of slots) {
+      this.dayTarget[s.day] += KCAL_TARGET[s.slot];
+      if (s.leftoverDay !== undefined) this.dayTarget[s.leftoverDay] += KCAL_TARGET.dejeuner;
+    }
     for (let d = 0; d < 7; d++) this.kcalPenalty += this.dayPenalty(d);
     // Au départ, rien n'est utilisé : tout le stock est « inutilisé ».
     for (let i = 0; i < ctx.owned.length; i++) this.stockUnused += this.ingredientStockUnused(i, 0);
 
-    const count = (kind: "petit-dejeuner" | "plat") => slots.filter((s) => SLOT_KIND[s.slot] === kind).length;
+    const count = (kind: "petit-dejeuner" | "plat") =>
+      slots.reduce((n, s) => n + (SLOT_KIND[s.slot] === kind ? (s.leftoverDay !== undefined ? 2 : 1) : 0), 0);
     const pool = (kind: "petit-dejeuner" | "plat") => Math.max(ctx.pools[kind].length, 1);
     // Si le choix de recettes est très restreint, on autorise plus de répétitions.
     this.minMaxUses = {
@@ -107,6 +116,16 @@ export class PlanState {
   }
 
   private readonly minMaxUses: Record<"petit-dejeuner" | "plat", number>;
+
+  /** Index du repas (dans le menu d'origine) correspondant à chaque créneau, si construit par `fromMeals`. */
+  slotMeal: number[] = [];
+  /** Créneau correspondant à chaque repas du menu d'origine (un reste pointe vers son dîner). */
+  mealSlot: number[] = [];
+
+  /** Nombre de repas couverts par un créneau : 2 si le plat est cuisiné en double pour le lendemain. */
+  weight(slotIndex: number): number {
+    return this.slots[slotIndex].leftoverDay !== undefined ? 2 : 1;
+  }
 
   /**
    * Nombre maximal d'occurrences d'une recette dans la semaine :
@@ -188,26 +207,29 @@ export class PlanState {
 
   private apply(slotIndex: number, candidate: number, sign: 1 | -1) {
     const c = this.ctx.candidates[candidate];
-    for (const { i, q } of c.ings) this.changeNeed(i, sign * q * this.servings);
+    const w = this.weight(slotIndex);
+    for (const { i, q } of c.ings) this.changeNeed(i, sign * q * this.servings * w);
 
     const k = this.uses[candidate];
-    const nk = k + sign;
+    const nk = k + sign * w;
     this.variety += this.varietyOf(c.kind, nk) - this.varietyOf(c.kind, k);
     this.uses[candidate] = nk;
 
     if (c.kind === "plat" && c.base >= 0) {
       const b = this.baseCount[c.base];
-      const nb = b + sign;
+      const nb = b + sign * w;
       this.variety += (Math.max(0, nb - 4) - Math.max(0, b - 4)) * WEIGHTS.sameBase;
       this.baseCount[c.base] = nb;
     }
 
     this.temperaturePenalty += sign * this.temperatureMismatch(slotIndex, c);
 
-    const d = this.slots[slotIndex].day;
-    this.kcalPenalty -= this.dayPenalty(d);
-    this.dayKcal[d] += sign * c.kcalPerPortion * this.servings;
-    this.kcalPenalty += this.dayPenalty(d);
+    const s = this.slots[slotIndex];
+    for (const d of s.leftoverDay !== undefined ? [s.day, s.leftoverDay] : [s.day]) {
+      this.kcalPenalty -= this.dayPenalty(d);
+      this.dayKcal[d] += sign * c.kcalPerPortion * this.servings;
+      this.kcalPenalty += this.dayPenalty(d);
+    }
   }
 
   // ───────── Objectif & contraintes ─────────
@@ -233,29 +255,55 @@ export class PlanState {
     const s = this.slots[slotIndex];
     if (c.kind !== SLOT_KIND[s.slot]) return false;
     const current = this.assignment[slotIndex];
-    const uses = this.uses[candidate] - (current === candidate ? 1 : 0);
-    if (uses >= this.maxUsesOf(candidate)) return false;
-    // Pas deux fois le même plat le même jour.
+    const w = this.weight(slotIndex);
+    const uses = this.uses[candidate] - (current === candidate ? w : 0);
+    if (uses + w > this.maxUsesOf(candidate)) return false;
+    // Pas deux fois le même plat le même jour (restes du lendemain compris).
+    const days = s.leftoverDay !== undefined ? [s.day, s.leftoverDay] : [s.day];
     for (let j = 0; j < this.slots.length; j++) {
-      if (j !== slotIndex && this.slots[j].day === s.day && this.assignment[j] === candidate) return false;
+      if (j === slotIndex || this.assignment[j] !== candidate) continue;
+      const o = this.slots[j];
+      if (days.includes(o.day) || (o.leftoverDay !== undefined && days.includes(o.leftoverDay))) return false;
     }
     return true;
   }
 
+  /** Menu de la semaine (les restes du lendemain deviennent des déjeuners), trié par jour puis repas. */
   toMeals(): PlannedMeal[] {
-    return this.slots.map((s, j) => ({
-      day: s.day,
-      slot: s.slot,
-      recipeId: this.ctx.candidates[this.assignment[j]].recipe.id,
-      servings: this.servings,
-    }));
+    const meals: PlannedMeal[] = [];
+    this.slots.forEach((s, j) => {
+      const recipeId = this.ctx.candidates[this.assignment[j]].recipe.id;
+      meals.push({ day: s.day, slot: s.slot, recipeId, servings: this.servings });
+      if (s.leftoverDay !== undefined) meals.push({ day: s.leftoverDay, slot: "dejeuner", recipeId, servings: this.servings });
+    });
+    return meals.sort((a, b) => a.day - b.day || SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
   }
 
-  /** Reconstruit un état à partir de repas existants. */
+  /**
+   * Reconstruit un état à partir de repas existants. En mode restes, le déjeuner
+   * identique au dîner de la veille est rattaché à ce dîner (un seul créneau).
+   */
   static fromMeals(ctx: EngineContext, meals: PlannedMeal[], servings: number): PlanState {
+    const leftovers = leftoversEnabled(ctx.input);
+    const sourceOf = meals.map((_, i) => (leftovers ? leftoverSourceIndex(meals, i, ctx.input) : -1));
+    const slots: Slot[] = [];
+    const slotMeal: number[] = [];
+    const mealSlot = new Array<number>(meals.length).fill(-1);
+    meals.forEach((m, i) => {
+      if (sourceOf[i] >= 0) return;
+      const target = sourceOf.indexOf(i);
+      mealSlot[i] = slots.length;
+      slotMeal.push(i);
+      slots.push(target >= 0 ? { day: m.day, slot: m.slot, leftoverDay: meals[target].day } : { day: m.day, slot: m.slot });
+    });
+    sourceOf.forEach((src, i) => {
+      if (src >= 0) mealSlot[i] = mealSlot[src];
+    });
     // Ajoute d'abord les recettes inconnues du contexte pour dimensionner `uses`.
-    const idxs = meals.map((m) => candidateIndex(ctx, m.recipeId));
-    const state = new PlanState(ctx, meals.map((m) => ({ day: m.day, slot: m.slot })), servings);
+    const idxs = slotMeal.map((i) => candidateIndex(ctx, meals[i].recipeId));
+    const state = new PlanState(ctx, slots, servings);
+    state.slotMeal = slotMeal;
+    state.mealSlot = mealSlot;
     idxs.forEach((c, j) => state.set(j, c));
     return state;
   }

@@ -1,6 +1,7 @@
 import type { GeneratorInput, PlannedMeal, PlanSummary, PriceOverrides } from "../domain/types";
 import { buildContext, SLOT_KIND, SLOT_ORDER, type EngineContext } from "./context";
 import { computePlanCosts } from "./costing";
+import { leftoversEnabled } from "./leftovers";
 import { createRng, shuffle, type Rng } from "./rng";
 import { PlanState, type Slot } from "./state";
 
@@ -20,7 +21,14 @@ export type GenerateResult =
 function buildSlots(input: GeneratorInput): Slot[] {
   const slots: Slot[] = [];
   const chosen = SLOT_ORDER.filter((s) => input.slots.includes(s));
-  for (let day = 0; day < 7; day++) for (const slot of chosen) slots.push({ day, slot });
+  const leftovers = leftoversEnabled(input);
+  for (let day = 0; day < 7; day++) {
+    for (const slot of chosen) {
+      // Restes : le déjeuner (sauf lundi) reprend le dîner de la veille, cuisiné en double.
+      if (leftovers && slot === "dejeuner" && day > 0) continue;
+      slots.push(leftovers && slot === "diner" && day < 6 ? { day, slot, leftoverDay: day + 1 } : { day, slot });
+    }
+  }
   return slots;
 }
 
@@ -88,11 +96,12 @@ function swapRecipes(state: PlanState) {
   for (const from of used) {
     const slotsOf = state.slots.map((_, j) => j).filter((j) => state.assignment[j] === from);
     if (slotsOf.length === 0) continue;
+    const weight = slotsOf.reduce((n, j) => n + state.weight(j), 0);
     const kind = state.ctx.candidates[from].kind;
     let best = from;
     let bestV = state.objective();
     for (const to of state.ctx.pools[kind]) {
-      if (to === from || state.uses[to] + slotsOf.length > state.maxUsesOf(to)) continue;
+      if (to === from || state.uses[to] + weight > state.maxUsesOf(to)) continue;
       let ok = true;
       for (const j of slotsOf) {
         if (!state.allowed(j, to)) {

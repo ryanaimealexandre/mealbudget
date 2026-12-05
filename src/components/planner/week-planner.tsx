@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarDays, ShoppingBasket, Sparkles } from "lucide-react";
+import { AlertTriangle, CalendarDays, CookingPot, ShoppingBasket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -13,7 +13,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMealReplacement } from "@/lib/actions/use-replace";
 import { formatWeekRange, todayIndex } from "@/lib/dates";
 import type { PlannedMeal } from "@/lib/domain/types";
-import { buildShoppingList, computePlanCosts, shoppingTotals, suggestSavings, EMPTY_SHOPPING_STATE } from "@/lib/engine";
+import {
+  buildShoppingList,
+  computePlanCosts,
+  EMPTY_SHOPPING_STATE,
+  leftoverSourceIndex,
+  leftoverTargetIndex,
+  shoppingTotals,
+  suggestSavings,
+} from "@/lib/engine";
 import { useFmt } from "@/lib/i18n/use-fmt";
 import { useLocale, useT } from "@/lib/i18n/use-locale";
 import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store";
@@ -112,6 +120,12 @@ function PlannerContent() {
                 {t("Nouveau menu")}
               </Link>
             </Button>
+            <Button asChild variant="outline">
+              <Link href="/batch-cooking">
+                <CookingPot />
+                {t("Batch cooking")}
+              </Link>
+            </Button>
             <Button asChild>
               <Link href="/courses">
                 <ShoppingBasket />
@@ -181,6 +195,13 @@ function PlannerContent() {
                       key={`${index}-${meal.recipeId}`}
                       meal={meal}
                       cost={costs.perMeal[index]}
+                      leftover={
+                        leftoverSourceIndex(plan.meals, index, plan.input) >= 0
+                          ? "eat"
+                          : leftoverTargetIndex(plan.meals, index, plan.input) >= 0
+                            ? "cook"
+                            : undefined
+                      }
                       onReplace={() => {
                         if (guestLimitReached()) setLimitOpen(true);
                         else setReplacing({ ...meal, index });

@@ -215,6 +215,22 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
             ))}
           </div>
           {value.slots.length === 0 && <p className="text-sm text-destructive">{t("Choisis au moins un repas.")}</p>}
+          {value.slots.includes("dejeuner") && value.slots.includes("diner") && (
+            <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl bg-muted/50 p-3 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-[var(--brand-500)]"
+                checked={Boolean(value.leftovers)}
+                onChange={(e) => set("leftovers", e.target.checked)}
+              />
+              <span>
+                <span className="block font-medium">{t("Restes du lendemain")}</span>
+                <span className="text-muted-foreground">
+                  {t("Le dîner est cuisiné en double : la moitié fait ton déjeuner du lendemain. Tu cuisines une seule fois par jour.")}
+                </span>
+              </span>
+            </label>
+          )}
         </Field>
       )}
 

@@ -52,7 +52,7 @@ export function useMealReplacement(plan: WeeklyPlan | null) {
     async (mealIndex: number, recipeId: string) => {
       if (!plan) return;
       const store = useAppStore.getState();
-      const meals = replaceMeal(plan.meals, mealIndex, recipeId);
+      const meals = replaceMeal(plan.meals, mealIndex, recipeId, plan.input);
       store.updateMeals(plan.id, meals);
       store.recordReplacement();
       const updated = useAppStore.getState().plans.find((p) => p.id === plan.id);

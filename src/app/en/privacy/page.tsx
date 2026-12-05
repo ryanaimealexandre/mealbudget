@@ -100,6 +100,11 @@ export default function PrivacyPageEn() {
           only contains the chosen language, is not shared with any third party and is only used to show the website in your
           language: it does not require consent.
         </p>
+        <p>
+          Offline use: so the app keeps working without signal (shopping list in the shop), your browser keeps a copy of the
+          pages and files of the website you have already visited. This copy contains no account data and stays on your device;
+          you can clear it from your browser settings.
+        </p>
       </section>
 
       <section>

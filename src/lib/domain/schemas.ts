@@ -51,6 +51,7 @@ export const generatorInputSchema = z.object({
     )
     .max(80)
     .optional(),
+  leftovers: z.boolean().optional(),
 }) satisfies z.ZodType<GeneratorInput>;
 
 export const plannedMealSchema = z.object({

@@ -88,6 +88,12 @@ export async function pushPlanMeals(plan: WeeklyPlan): Promise<void> {
   });
 }
 
+/** Enregistre le montant réellement payé pour un menu. */
+export async function pushActualSpent(remoteId: string | undefined, actualSpent: number | null): Promise<void> {
+  if (!remoteId) return;
+  await call(`/api/plans/${remoteId}`, { method: "PATCH", body: JSON.stringify({ actualSpent }) });
+}
+
 export async function deleteRemotePlan(remoteId: string): Promise<void> {
   await call(`/api/plans/${remoteId}`, { method: "DELETE" });
 }

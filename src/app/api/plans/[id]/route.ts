@@ -31,6 +31,22 @@ export async function PUT(request: NextRequest, ctx: RouteContext<"/api/plans/[i
   return ok ? NextResponse.json({ ok: true }) : jsonError(404, "Menu introuvable.", "not_found");
 }
 
+const spentSchema = z.object({ actualSpent: z.number().min(0).max(10_000).nullable() });
+
+/** PATCH /api/plans/:id : enregistre le montant réellement payé en caisse (null = effacé). */
+export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/plans/[id]">) {
+  const { id } = await ctx.params;
+  if (!idSchema.safeParse(id).success) return jsonError(400, "Identifiant invalide.", "invalid_id");
+  const session = await getCurrentUser();
+  if (!session) return jsonError(401, "Connexion requise.", "unauthorized");
+  const body = await parseBody(request, spentSchema);
+  if (!body.ok) return body.response;
+  const value = body.data.actualSpent === null ? null : Math.round(body.data.actualSpent * 100) / 100;
+  const { data, error } = await session.supabase.from("weekly_plans").update({ actual_spent: value }).eq("id", id).select("id");
+  if (error) return jsonError(500, "Impossible d'enregistrer le montant.", "db_error");
+  return data && data.length > 0 ? NextResponse.json({ ok: true }) : jsonError(404, "Menu introuvable.", "not_found");
+}
+
 /** DELETE /api/plans/:id : supprime un menu de l'historique. */
 export async function DELETE(_request: NextRequest, ctx: RouteContext<"/api/plans/[id]">) {
   const { id } = await ctx.params;

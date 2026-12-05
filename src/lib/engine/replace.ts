@@ -1,6 +1,7 @@
 import { recipeFacts } from "../catalog";
 import type { GeneratorInput, PlannedMeal, PriceOverrides } from "../domain/types";
 import { buildContext, SLOT_KIND } from "./context";
+import { replaceMealLinked } from "./leftovers";
 import { mealCost } from "./costing";
 import { PlanState, wantsCold } from "./state";
 
@@ -37,14 +38,16 @@ export function suggestReplacements(
   const ctx = buildContext(input, overrides);
   const state = PlanState.fromMeals(ctx, meals, input.people);
   const baseCost = state.shoppingCost;
-  const current = state.assignment[mealIndex];
+  // Un déjeuner « restes » se remplace en changeant le dîner de la veille.
+  const slotIndex = state.mealSlot[mealIndex] ?? mealIndex;
+  const current = state.assignment[slotIndex];
   const kind = SLOT_KIND[target.slot];
   const cold = wantsCold(input, target.slot);
 
   const scored: Scored[] = [];
   for (const c of ctx.pools[kind]) {
-    if (c === current || !state.allowed(mealIndex, c)) continue;
-    state.set(mealIndex, c);
+    if (c === current || !state.allowed(slotIndex, c)) continue;
+    state.set(slotIndex, c);
     const recipe = ctx.candidates[c].recipe;
     const facts = recipeFacts(recipe, overrides);
     // Coût par portion hors produits que l'utilisateur possède déjà (cohérent avec le planning).
@@ -61,7 +64,7 @@ export function suggestReplacements(
       matchesTemperature: cold === null || kind !== "plat" || Boolean(recipe.cold) === cold,
     });
   }
-  state.set(mealIndex, current);
+  state.set(slotIndex, current);
 
   // On propose en priorité des plats qui respectent la préférence chaud / froid.
   const matching = scored.filter((s) => s.matchesTemperature);
@@ -85,6 +88,12 @@ export function suggestReplacements(
   return options;
 }
 
-export function replaceMeal(meals: PlannedMeal[], mealIndex: number, recipeId: string): PlannedMeal[] {
-  return meals.map((m, i) => (i === mealIndex ? { ...m, recipeId } : m));
+/** Remplace un repas (et ses restes du lendemain, ou le dîner dont il est le reste). */
+export function replaceMeal(
+  meals: PlannedMeal[],
+  mealIndex: number,
+  recipeId: string,
+  input?: Pick<GeneratorInput, "leftovers" | "slots">,
+): PlannedMeal[] {
+  return replaceMealLinked(meals, mealIndex, recipeId, input);
 }

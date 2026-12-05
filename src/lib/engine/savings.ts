@@ -48,7 +48,7 @@ export function suggestSavings(
     state.set(best.j, best.c);
     touched.add(best.j);
     suggestions.push({
-      mealIndex: best.j,
+      mealIndex: state.slotMeal[best.j] ?? best.j,
       fromRecipeId: from,
       toRecipeId: ctx.candidates[best.c].recipe.id,
       saving: Math.round(best.saving * 100) / 100,
