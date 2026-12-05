@@ -148,9 +148,27 @@ export type GeneratorInput = {
    * sert de déjeuner le lendemain (rien à cuisiner le midi).
    */
   leftovers?: boolean;
+  /** Recettes aimées (favoris) : le générateur les propose plus souvent. */
+  likedRecipes?: string[];
+  /** Recettes refusées : jamais proposées. */
+  dislikedRecipes?: string[];
+  /** Nombre de jours du menu (mode « fin de mois ») ; absent = 7. */
+  days?: number;
+  /** Composition du foyer (mode famille) : fixe les portions et cumule les allergies. */
+  members?: HouseholdMember[];
 };
 
 export type StockItem = { id: string; qty: number };
+
+/**
+ * Membre du foyer (mode famille). Pas de prénom : seulement la tranche d'âge,
+ * qui fixe la taille de portion, et ses allergies.
+ *  - "adulte" et "ado" : 1 portion ;
+ *  - "enfant" (6-11 ans) : 3/4 de portion ;
+ *  - "petit" (3-5 ans) : 1/2 portion.
+ */
+export type MemberKind = "adulte" | "ado" | "enfant" | "petit";
+export type HouseholdMember = { kind: MemberKind; allergens: Allergen[] };
 
 export type PlannedMeal = {
   /** 0 = lundi … 6 = dimanche */

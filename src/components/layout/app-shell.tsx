@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, CookingPot, Gift, GraduationCap, LayoutDashboard, Refrigerator, ShoppingBasket, Sparkles, UserRound, Wallet } from "lucide-react";
+import { BookOpen, CalendarClock, CalendarDays, CookingPot, Gift, GraduationCap, LayoutDashboard, Refrigerator, ShoppingBasket, Sparkles, Trophy, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -27,8 +27,10 @@ const NAV: {
   { href: "/generateur", label: "Générer un menu", short: "Générer", icon: Sparkles, primary: true },
   { href: "/courses", label: "Liste de courses", short: "Courses", icon: ShoppingBasket },
   { href: "/frigo", label: "Vider mon frigo", short: "Frigo", icon: Refrigerator, desktopOnly: true },
+  { href: "/fin-de-mois", label: "Mode fin de mois", short: "Fin de mois", icon: CalendarClock, desktopOnly: true },
   { href: "/batch-cooking", label: "Batch cooking", short: "Batch", icon: CookingPot, desktopOnly: true },
   { href: "/depenses", label: "Mes dépenses", short: "Dépenses", icon: Wallet, desktopOnly: true },
+  { href: "/defis", label: "Défis", short: "Défis", icon: Trophy, desktopOnly: true },
   { href: "/recettes", hrefEn: "/en/recipes", label: "Recettes", short: "Recettes", icon: BookOpen, desktopOnly: true },
   { href: "/etudiant", label: "Mode étudiant", short: "Étudiant", icon: GraduationCap, desktopOnly: true },
   { href: "/parrainage", label: "Parrainage", short: "Parrainage", icon: Gift, desktopOnly: true },

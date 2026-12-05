@@ -15,6 +15,16 @@ type GenerateResponse = {
   remoteId: string | null;
 };
 
+/** Ajoute les goûts de l'utilisateur (favoris, plats refusés) aux critères du menu. */
+export function withTastes(input: GeneratorInput): GeneratorInput {
+  const { favorites, profile } = useAppStore.getState();
+  return {
+    ...input,
+    likedRecipes: favorites.slice(0, 300),
+    dislikedRecipes: (profile.dislikedRecipes ?? input.dislikedRecipes ?? []).slice(0, 300),
+  };
+}
+
 function newId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
@@ -52,7 +62,7 @@ export function useGeneratePlan() {
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ input, overrides: store.priceOverrides }),
+          body: JSON.stringify({ input: withTastes(input), overrides: store.priceOverrides }),
         });
         const data = (await res.json().catch(() => ({}))) as Partial<GenerateResponse> & { error?: string; code?: string };
         if (res.status === 402) {
@@ -67,7 +77,7 @@ export function useGeneratePlan() {
           id: newId(),
           createdAt: new Date().toISOString(),
           weekStart: data.weekStart ?? "",
-          input,
+          input: withTastes(input),
           meals: data.meals,
           seed: data.seed ?? 0,
           summary: data.summary,

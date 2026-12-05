@@ -28,8 +28,9 @@ export function spendingHistory(plans: WeeklyPlan[], maxWeeks = 12): SpendingSta
   for (const p of [...plans].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
     const key = p.weekStart || p.createdAt.slice(0, 10);
     const kept = byWeek.get(key);
-    // Pour une même semaine : le menu avec un montant saisi, sinon le plus récent.
-    if (!kept || (kept.actualSpent == null && p.actualSpent != null)) byWeek.set(key, p);
+    // Pour une même semaine : le menu avec un montant saisi, puis un menu de 7 jours
+    // (plutôt qu'un menu « fin de mois »), sinon le plus récent.
+    if (!kept || priority(p) > priority(kept)) byWeek.set(key, p);
   }
   const weeks = [...byWeek.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
@@ -51,6 +52,10 @@ export function spendingHistory(plans: WeeklyPlan[], maxWeeks = 12): SpendingSta
     savedVsBudget: round2(tracked.reduce((s, w) => s + w.budget - (w.actual ?? 0), 0)),
     averageSpent: tracked.length ? round2(totalSpent / tracked.length) : 0,
   };
+}
+
+function priority(p: WeeklyPlan): number {
+  return (p.actualSpent != null ? 2 : 0) + ((p.input.days ?? 7) >= 7 ? 1 : 0);
 }
 
 function round2(n: number) {

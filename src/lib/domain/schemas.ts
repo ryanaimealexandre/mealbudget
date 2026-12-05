@@ -52,6 +52,13 @@ export const generatorInputSchema = z.object({
     .max(80)
     .optional(),
   leftovers: z.boolean().optional(),
+  likedRecipes: z.array(z.string().refine((id) => recipeIds.has(id), "Recette inconnue")).max(300).optional(),
+  dislikedRecipes: z.array(z.string().refine((id) => recipeIds.has(id), "Recette inconnue")).max(300).optional(),
+  days: z.number().int().min(2).max(7).optional(),
+  members: z
+    .array(z.object({ kind: z.enum(["adulte", "ado", "enfant", "petit"]), allergens: z.array(allergenSchema).max(10) }))
+    .max(8)
+    .optional(),
 }) satisfies z.ZodType<GeneratorInput>;
 
 export const plannedMealSchema = z.object({

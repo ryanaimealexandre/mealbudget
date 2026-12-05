@@ -5,7 +5,7 @@
  * (génération, remplacement) et côté client (recalcul instantané des coûts,
  * liste de courses, économies).
  */
-export { generatePlan, type GenerateResult, type GenerateOptions } from "./generator";
+export { generatePlan, planDays, type GenerateResult, type GenerateOptions } from "./generator";
 export { computePlanCosts, mealCost, round2, type PlanCosts, type MealCost } from "./costing";
 export {
   buildShoppingList,
@@ -18,6 +18,6 @@ export {
 export { suggestReplacements, replaceMeal, type ReplacementOption, type ReplacementReason } from "./replace";
 export { suggestSavings, type SavingSuggestion } from "./savings";
 export { leftoversEnabled, leftoverSourceIndex, leftoverTargetIndex } from "./leftovers";
-export { recipeMatchesInput, SLOT_ORDER } from "./context";
+export { effectiveAllergens, recipeMatchesInput, SLOT_ORDER } from "./context";
 export { randomSeed } from "./rng";
 export { batchCookingPlan, BATCH_LAST_DAY, type BatchPlan, type BatchDish } from "./batch";

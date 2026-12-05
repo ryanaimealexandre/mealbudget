@@ -5,9 +5,10 @@
  *   au supermarché sans réseau ; les données sont dans le stockage du navigateur).
  * - Fichiers /_next/static : immuables, servis depuis le cache.
  * - Jamais mis en cache : API, authentification, listes partagées (données en direct).
+ * - Notifications push : uniquement si l'utilisateur s'y est inscrit dans son profil.
  */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `mb-pages-${VERSION}`;
 const STATIC = `mb-static-${VERSION}`;
 const OFFLINE_URL = "/hors-ligne";
@@ -111,4 +112,40 @@ self.addEventListener("fetch", (event) => {
   if (request.headers.get("RSC") === "1" || url.searchParams.has("_rsc")) {
     event.respondWith(networkFirst(request, { navigation: false }));
   }
+});
+
+/** Notification reçue (rappel « menu » ou « ticket »). */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === "string" ? data.title : "MealBudget";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof data.body === "string" ? data.body : "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: typeof data.tag === "string" ? data.tag : "mealbudget",
+      data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/tableau-de-bord" },
+    }),
+  );
+});
+
+/** Clic sur la notification : ouvre (ou réutilise) une fenêtre de l'application. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/tableau-de-bord", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          return client.navigate(url).then((c) => (c || client).focus());
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
 });

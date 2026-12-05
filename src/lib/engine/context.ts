@@ -29,6 +29,8 @@ export type Candidate = {
   base: number;
   /** Respecte les contraintes de l'utilisateur (sinon : présent uniquement car déjà dans un plan). */
   eligible: boolean;
+  /** Recette aimée par l'utilisateur : légèrement favorisée. */
+  liked: boolean;
 };
 
 export type EngineContext = {
@@ -69,12 +71,21 @@ export const STARCH_BASES = [
   "haricots-rouges",
 ];
 
+type Constraints = Pick<GeneratorInput, "diet" | "allergens" | "excludedIngredients" | "members">;
+
+/** Allergies à respecter : celles du profil et celles de chaque membre du foyer. */
+export function effectiveAllergens(input: Pick<GeneratorInput, "allergens" | "members">) {
+  if (!input.members?.length) return input.allergens;
+  return [...new Set([...input.allergens, ...input.members.flatMap((m) => m.allergens)])];
+}
+
 /** Un ingrédient est-il compatible avec le régime, les allergies et les exclusions ? */
-export function ingredientAllowed(ingredientId: string, input: Pick<GeneratorInput, "diet" | "allergens" | "excludedIngredients">): boolean {
+export function ingredientAllowed(ingredientId: string, input: Constraints): boolean {
   const ing = getIngredient(ingredientId);
+  const allergens = effectiveAllergens(input);
   return (
     ingredientFitsDiet(ing, input.diet) &&
-    !ing.allergens.some((a) => input.allergens.includes(a)) &&
+    !ing.allergens.some((a) => allergens.includes(a)) &&
     !input.excludedIngredients.includes(ing.id)
   );
 }
@@ -86,6 +97,7 @@ export function ingredientAllowed(ingredientId: string, input: Pick<GeneratorInp
  */
 export function recipeMatchesInput(recipe: Recipe, input: GeneratorInput): boolean {
   if (recipe.prepMinutes > input.maxPrepMinutes) return false;
+  if (input.dislikedRecipes?.includes(recipe.id)) return false;
   if (!recipeFitsEquipment(recipe, input.equipment)) return false;
   return recipe.ingredients.every((ri) => ri.optional || ingredientAllowed(ri.id, input));
 }
@@ -96,7 +108,7 @@ export function recipeMatchesInput(recipe: Recipe, input: GeneratorInput): boole
  */
 export function recipeIngredientsFor(
   recipe: Recipe,
-  input?: Pick<GeneratorInput, "diet" | "allergens" | "excludedIngredients">,
+  input?: Constraints,
 ) {
   if (!input) return recipe.ingredients;
   return recipe.ingredients.filter((ri) => !ri.optional || ingredientAllowed(ri.id, input));
@@ -122,7 +134,8 @@ function makeCandidate(ctx: EngineContext, recipe: Recipe, eligible: boolean): n
       baseQty = ri.qty;
     }
   });
-  ctx.candidates.push({ idx, recipe, kind: recipe.kind, ings, kcalPerPortion: kcal, base, eligible });
+  const liked = Boolean(ctx.input.likedRecipes?.includes(recipe.id));
+  ctx.candidates.push({ idx, recipe, kind: recipe.kind, ings, kcalPerPortion: kcal, base, eligible, liked });
   ctx.candidateByRecipe.set(recipe.id, idx);
   if (eligible) ctx.pools[recipe.kind].push(idx);
   return idx;

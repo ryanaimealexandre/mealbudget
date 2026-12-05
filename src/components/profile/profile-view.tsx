@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { PushSettings } from "@/components/push/push-settings";
 import { PageHeader, usePricingHref } from "@/components/layout/app-shell";
 import { PreferencesForm, preferencesErrors } from "@/components/planner/preferences-form";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +44,7 @@ export function ProfileView() {
         </div>
         <div className="space-y-6">
           <AccountCard />
+          <PushSettings />
           <SavedProfiles />
           <LocalData />
         </div>

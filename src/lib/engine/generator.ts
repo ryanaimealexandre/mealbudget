@@ -18,15 +18,21 @@ export type GenerateResult =
   | { ok: true; meals: PlannedMeal[]; summary: PlanSummary; warnings: string[]; seed: number }
   | { ok: false; error: string };
 
+/** Nombre de jours du menu (7 par défaut, moins en mode « fin de mois »). */
+export function planDays(input: Pick<GeneratorInput, "days">): number {
+  return Math.min(7, Math.max(1, Math.round(input.days ?? 7)));
+}
+
 function buildSlots(input: GeneratorInput): Slot[] {
   const slots: Slot[] = [];
   const chosen = SLOT_ORDER.filter((s) => input.slots.includes(s));
   const leftovers = leftoversEnabled(input);
-  for (let day = 0; day < 7; day++) {
+  const days = planDays(input);
+  for (let day = 0; day < days; day++) {
     for (const slot of chosen) {
       // Restes : le déjeuner (sauf lundi) reprend le dîner de la veille, cuisiné en double.
       if (leftovers && slot === "dejeuner" && day > 0) continue;
-      slots.push(leftovers && slot === "diner" && day < 6 ? { day, slot, leftoverDay: day + 1 } : { day, slot });
+      slots.push(leftovers && slot === "diner" && day < days - 1 ? { day, slot, leftoverDay: day + 1 } : { day, slot });
     }
   }
   return slots;

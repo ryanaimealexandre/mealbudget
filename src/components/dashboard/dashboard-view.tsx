@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronRight, CookingPot, Gift, PiggyBank, Refrigerator, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet } from "lucide-react";
+import { CalendarClock, CalendarDays, ChevronRight, CookingPot, Gift, PiggyBank, Refrigerator, ShoppingBasket, Sparkles, Trash2, Trophy, Utensils, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -90,6 +90,18 @@ function QuickLinks() {
       text: t("Des recettes avec ce qu'il te reste, sans courses ou presque."),
     },
     {
+      href: "/fin-de-mois",
+      icon: CalendarClock,
+      title: t("Mode fin de mois"),
+      text: t("Quelques jours de repas avec ce qu'il reste, pour presque rien."),
+    },
+    {
+      href: "/defis",
+      icon: Trophy,
+      title: t("Défis"),
+      text: t("Séries sous le budget et badges à débloquer."),
+    },
+    {
       href: "/batch-cooking",
       icon: CookingPot,
       title: t("Batch cooking du dimanche"),
@@ -103,7 +115,7 @@ function QuickLinks() {
     },
   ];
   return (
-    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {links.map(({ href, icon: Icon, title, text }) => (
         <Link
           key={href}

@@ -40,6 +40,8 @@ export function fmtFor(locale: Locale) {
     euroRound: en ? euroRoundEn : euroRound,
     euroDelta: en ? euroDeltaEn : euroDelta,
     minutes: en ? formatMinutesEn : formatMinutes,
+    /** Nombre décimal court (ex. « 2,75 » / « 2.75 »). */
+    number: (n: number) => new Intl.NumberFormat(en ? "en-GB" : "fr-FR", { maximumFractionDigits: 2 }).format(n),
     qty: (qty: number, ing: Ingredient) => (en ? formatQtyEn(qty, ing) : formatQty(qty, ing)),
     recipeName: (r: Recipe) => (en ? recipeEn(r).name : r.name),
     recipeDescription: (r: Recipe) => (en ? recipeEn(r).description : r.description),

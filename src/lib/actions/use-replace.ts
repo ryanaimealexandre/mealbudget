@@ -7,6 +7,7 @@ import type { WeeklyPlan } from "../domain/types";
 import { replaceMeal, type ReplacementOption } from "../engine";
 import { useAppStore, weeklyUsage } from "../store/app-store";
 import { pushPlanMeals } from "../sync/cloud";
+import { withTastes } from "./use-generate";
 
 export type FetchOptionsResult =
   | { ok: true; options: ReplacementOption[] }
@@ -31,7 +32,7 @@ export function useMealReplacement(plan: WeeklyPlan | null) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            input: plan.input,
+            input: withTastes(plan.input),
             meals: plan.meals,
             mealIndex,
             overrides: useAppStore.getState().priceOverrides,

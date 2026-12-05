@@ -1,14 +1,16 @@
 "use client";
 
-import { Check, Minus, Plus, Search } from "lucide-react";
+import { Check, Minus, Plus, Search, Users, X } from "lucide-react";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
-import { ALLERGEN_LABELS, DIET_LABELS, EQUIPMENT_LABELS, INGREDIENTS, STORES } from "@/lib/catalog";
+import { ALLERGEN_LABELS, DIET_LABELS, EQUIPMENT_LABELS, getRecipe, INGREDIENTS, STORES } from "@/lib/catalog";
+import { householdServings } from "@/lib/domain/household";
 import { BUDGET_PRESETS, PREP_TIME_PRESETS } from "@/lib/domain/schemas";
 import type { Allergen, Diet, Equipment, GeneratorInput, MealSlot, MealTemperature } from "@/lib/domain/types";
 import { useFmt } from "@/lib/i18n/use-fmt";
 import { useT } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
+import { HouseholdEditor } from "./household-editor";
 import { StockEditor } from "./stock-editor";
 
 export type PreferencesSection =
@@ -22,6 +24,7 @@ export type PreferencesSection =
   | "diet"
   | "allergens"
   | "excluded"
+  | "dislikes"
   | "pantry"
   | "stores";
 
@@ -36,6 +39,7 @@ export const ALL_SECTIONS: PreferencesSection[] = [
   "diet",
   "allergens",
   "excluded",
+  "dislikes",
   "pantry",
   "stores",
 ];
@@ -176,7 +180,24 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
         </Field>
       )}
 
-      {show("people") && (
+      {show("people") && value.members?.length ? (
+        <Field
+          title={t("Ton foyer")}
+          hint={t("Les portions s'adaptent à l'âge de chacun.")}
+        >
+          <HouseholdEditor
+            value={value.members}
+            onChange={(members) => onChange({ ...value, members, people: householdServings(members) })}
+          />
+          <button
+            type="button"
+            onClick={() => onChange({ ...value, members: undefined })}
+            className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            {t("Revenir à un simple nombre de personnes")}
+          </button>
+        </Field>
+      ) : show("people") && (
         <Field title={t("Nombre de personnes")}>
           <div className="flex items-center gap-3">
             <button
@@ -202,6 +223,16 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
             </button>
             <span className="text-sm text-muted-foreground">{value.people > 1 ? t("personnes") : t("personne")}</span>
           </div>
+          <button
+            type="button"
+            onClick={() =>
+              onChange({ ...value, members: Array.from({ length: value.people }, () => ({ kind: "adulte" as const, allergens: [] })) })
+            }
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-500 hover:underline"
+          >
+            <Users className="size-4" aria-hidden="true" />
+            {t("Mode famille : détailler (enfants, allergies de chacun)")}
+          </button>
         </Field>
       )}
 
@@ -343,6 +374,28 @@ export function PreferencesForm({ value, onChange, sections = ALL_SECTIONS }: Pr
               </Chip>
             ))}
             {filteredExcludable.length === 0 && <p className="text-sm text-muted-foreground">{t("Aucun aliment trouvé.")}</p>}
+          </div>
+        </Field>
+      )}
+
+      {show("dislikes") && (value.dislikedRecipes?.length ?? 0) > 0 && (
+        <Field
+          title={t("Plats que tu ne veux plus voir")}
+          hint={t("Ajoutés avec le bouton « Je n'aime pas » du planning. Retire-les pour qu'ils puissent revenir.")}
+        >
+          <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1">
+            {value.dislikedRecipes!.map((rid) => (
+              <button
+                key={rid}
+                type="button"
+                onClick={() => set("dislikedRecipes", value.dislikedRecipes!.filter((x) => x !== rid))}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-card px-3 text-sm hover:bg-muted"
+                aria-label={t("Ne plus refuser {name}", { name: f.recipeName(getRecipe(rid)) })}
+              >
+                {f.recipeName(getRecipe(rid))}
+                <X className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              </button>
+            ))}
           </div>
         </Field>
       )}

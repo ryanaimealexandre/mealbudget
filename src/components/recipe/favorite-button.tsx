@@ -3,6 +3,7 @@
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/lib/account/account-provider";
+import { useUpdateProfile } from "@/lib/actions/use-update-profile";
 import { useT } from "@/lib/i18n/use-locale";
 import { useAppStore, useHydrated } from "@/lib/store/app-store";
 import { pushFavoritesDebounced } from "@/lib/sync/cloud";
@@ -24,6 +25,7 @@ export function FavoriteButton({
   const isFavorite = useAppStore((s) => s.favorites.includes(recipeId));
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const { user } = useAccount();
+  const updateProfile = useUpdateProfile();
   const active = hydrated && isFavorite;
   const t = useT();
 
@@ -32,6 +34,10 @@ export function FavoriteButton({
     e.stopPropagation();
     toggleFavorite(recipeId);
     if (user) pushFavoritesDebounced();
+    // Aimer un plat annule un éventuel « je n'aime pas ».
+    if (!active && useAppStore.getState().profile.dislikedRecipes?.includes(recipeId)) {
+      updateProfile((p) => ({ ...p, dislikedRecipes: (p.dislikedRecipes ?? []).filter((id) => id !== recipeId) }));
+    }
     toast.success(active ? t("Retirée de tes favoris") : t("Ajoutée à tes favoris"), { duration: 1800 });
   };
 

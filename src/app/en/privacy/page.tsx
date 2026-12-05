@@ -105,6 +105,13 @@ export default function PrivacyPageEn() {
           pages and files of the website you have already visited. This copy contains no account data and stays on your device;
           you can clear it from your browser settings.
         </p>
+        <p>
+          Notifications: only if you turn them on in Profile › Notifications (consent). We then store the technical
+          subscription address provided by your browser, the reminders you chose, your language and, if you are signed in, the
+          link to your account. Notifications are delivered by your browser&apos;s service (Google, Apple, Mozilla or Microsoft)
+          and contain no personal data. You can turn them off at any time from your profile or your device settings: the
+          subscription is then deleted.
+        </p>
       </section>
 
       <section>

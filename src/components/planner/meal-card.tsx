@@ -2,6 +2,7 @@
 
 import { Clock, CookingPot, Flame, RefreshCw, Repeat2 } from "lucide-react";
 import Link from "next/link";
+import { DislikeButton } from "@/components/recipe/dislike-button";
 import { FavoriteButton } from "@/components/recipe/favorite-button";
 import { RecipeVisual } from "@/components/recipe/recipe-visual";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,10 @@ export function MealCard({
             </p>
           )}
         </div>
-        <FavoriteButton recipeId={recipe.id} recipeName={f.recipeName(recipe)} className="size-8 shrink-0 shadow-none" />
+        <div className="flex shrink-0 flex-col gap-1.5">
+          <FavoriteButton recipeId={recipe.id} recipeName={f.recipeName(recipe)} className="size-8 shadow-none" />
+          <DislikeButton recipeId={recipe.id} recipeName={f.recipeName(recipe)} onDisliked={onReplace} className="size-8 shadow-none" />
+        </div>
       </div>
       <dl className="grid grid-cols-3 gap-2 text-xs">
         <div className="rounded-lg bg-muted/70 px-2 py-1.5">

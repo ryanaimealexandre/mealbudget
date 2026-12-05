@@ -46,6 +46,11 @@ export const WEIGHTS = {
    */
   stockUnused: 1.5,
   stockUnusedNonPerishable: 0.25,
+  /**
+   * Bonus (en euros équivalents) par repas d'une recette aimée. Inférieur à la
+   * pénalité de répétition : un favori revient plus souvent, sans tourner en boucle.
+   */
+  liked: 0.35,
 } as const;
 
 /** Le créneau attend-il un plat froid ? `null` = aucune préférence. */
@@ -86,6 +91,8 @@ export class PlanState {
   temperaturePenalty = 0;
   /** Valeur (pondérée) du stock de l'utilisateur non utilisée par le plan. */
   stockUnused = 0;
+  /** Bonus des recettes aimées (valeur négative). */
+  preference = 0;
 
   constructor(ctx: EngineContext, slots: Slot[], servings: number) {
     this.ctx = ctx;
@@ -108,6 +115,8 @@ export class PlanState {
     const count = (kind: "petit-dejeuner" | "plat") =>
       slots.reduce((n, s) => n + (SLOT_KIND[s.slot] === kind ? (s.leftoverDay !== undefined ? 2 : 1) : 0), 0);
     const pool = (kind: "petit-dejeuner" | "plat") => Math.max(ctx.pools[kind].length, 1);
+    const dayCount = new Set(slots.flatMap((s) => (s.leftoverDay !== undefined ? [s.day, s.leftoverDay] : [s.day]))).size;
+    this.baseLimit = Math.max(2, Math.round((4 * dayCount) / 7));
     // Si le choix de recettes est très restreint, on autorise plus de répétitions.
     this.minMaxUses = {
       plat: Math.ceil(count("plat") / pool("plat")),
@@ -116,6 +125,8 @@ export class PlanState {
   }
 
   private readonly minMaxUses: Record<"petit-dejeuner" | "plat", number>;
+  /** Repas avec le même féculent tolérés avant pénalité : 4 sur 7 jours, moins pour un menu plus court. */
+  private baseLimit = 4;
 
   /** Index du repas (dans le menu d'origine) correspondant à chaque créneau, si construit par `fromMeals`. */
   slotMeal: number[] = [];
@@ -218,11 +229,12 @@ export class PlanState {
     if (c.kind === "plat" && c.base >= 0) {
       const b = this.baseCount[c.base];
       const nb = b + sign * w;
-      this.variety += (Math.max(0, nb - 4) - Math.max(0, b - 4)) * WEIGHTS.sameBase;
+      this.variety += (Math.max(0, nb - this.baseLimit) - Math.max(0, b - this.baseLimit)) * WEIGHTS.sameBase;
       this.baseCount[c.base] = nb;
     }
 
     this.temperaturePenalty += sign * this.temperatureMismatch(slotIndex, c);
+    if (c.liked) this.preference -= sign * WEIGHTS.liked * w;
 
     const s = this.slots[slotIndex];
     for (const d of s.leftoverDay !== undefined ? [s.day, s.leftoverDay] : [s.day]) {
@@ -245,7 +257,8 @@ export class PlanState {
       this.variety +
       this.kcalPenalty +
       this.temperaturePenalty +
-      this.stockUnused
+      this.stockUnused +
+      this.preference
     );
   }
 

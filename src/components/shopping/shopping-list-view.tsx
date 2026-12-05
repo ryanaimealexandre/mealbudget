@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ClipboardCopy, Minus, Pencil, Plus, Printer, RotateCcw, ShoppingBasket, Trash2, Undo2, X } from "lucide-react";
+import { Check, ClipboardCopy, House, Minus, Pencil, Plus, Printer, RotateCcw, ShoppingBasket, Trash2, Undo2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
@@ -15,6 +15,7 @@ import { buildShoppingList, EMPTY_SHOPPING_STATE, shoppingTotals, type ShoppingI
 import { PRICE_DISCLAIMER } from "@/lib/site";
 import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store";
 import { useAccount } from "@/lib/account/account-provider";
+import { useUpdateProfile } from "@/lib/actions/use-update-profile";
 import { pushPreferences, pushShoppingChange } from "@/lib/sync/cloud";
 import { ShareListButton, useSharedList } from "@/components/shopping/share-list";
 import { SpentInput } from "@/components/spending/spent-input";
@@ -58,6 +59,25 @@ function ShoppingContent() {
   const { user } = useAccount();
   const t = useT();
   const f = useFmt();
+  const updateProfile = useUpdateProfile();
+  const pantry = useAppStore((s) => s.profile.pantry);
+
+  /** « Toujours chez moi » : l'ingrédient rejoint les basiques du placard et quitte la liste. */
+  const alwaysHave = (id: string) => {
+    const name = f.ingredientName(id);
+    updateProfile((p) => ({ ...p, pantry: [...new Set([...p.pantry, id])] }));
+    act(() => actions.removeItem(plan.id, id));
+    toast(t("{name} ne sera plus ajouté à tes listes : il est rangé dans tes basiques de placard.", { name }), {
+      duration: 6000,
+      action: {
+        label: t("Annuler"),
+        onClick: () => {
+          updateProfile((p) => ({ ...p, pantry: p.pantry.filter((x) => x !== id) }));
+          act(() => actions.restoreItem(plan.id, id));
+        },
+      },
+    });
+  };
 
   const list = useMemo(() => buildShoppingList(plan.meals, plan.input, overrides), [plan.meals, plan.input, overrides]);
   const totals = shoppingTotals(list, state);
@@ -150,6 +170,11 @@ function ShoppingContent() {
                         action: { label: t("Annuler"), onClick: () => act(() => actions.restoreItem(plan.id, item.ingredientId)) },
                       });
                     }}
+                    onAlwaysHave={
+                      getIngredient(item.ingredientId).storage === "placard" && !pantry.includes(item.ingredientId)
+                        ? () => alwaysHave(item.ingredientId)
+                        : undefined
+                    }
                     onPrice={(price) => {
                       actions.setPriceOverride(item.ingredientId, price);
                       const s = useAppStore.getState();
@@ -235,6 +260,7 @@ function ShoppingRow({
   onPacks,
   onRemove,
   onPrice,
+  onAlwaysHave,
 }: {
   item: ShoppingItem;
   checked: boolean;
@@ -243,6 +269,8 @@ function ShoppingRow({
   onPacks: (n: number) => void;
   onRemove: () => void;
   onPrice: (price: number | null) => void;
+  /** Absent si l'ingrédient ne se garde pas au placard ou y est déjà. */
+  onAlwaysHave?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [priceDraft, setPriceDraft] = useState(String(item.packPrice));
@@ -356,6 +384,17 @@ function ShoppingRow({
             >
               {t("prix perso")}
             </button>
+          )}
+          {onAlwaysHave && (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              onClick={onAlwaysHave}
+              aria-label={t("J'ai toujours {name} chez moi", { name })}
+              title={t("Toujours chez moi : ne plus l'ajouter à mes listes")}
+            >
+              <House />
+            </Button>
           )}
           <Button size="icon-sm" variant="ghost" onClick={onRemove} aria-label={t("Supprimer {name} de la liste", { name })}>
             <Trash2 />

@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { UpgradeDialog } from "@/components/billing/upgrade-dialog";
 import { EmptyState } from "@/components/empty-state";
+import { ShareMenuButton } from "@/components/share/share-menu-button";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import {
   EMPTY_SHOPPING_STATE,
   leftoverSourceIndex,
   leftoverTargetIndex,
+  planDays,
   shoppingTotals,
   suggestSavings,
 } from "@/lib/engine";
@@ -67,7 +69,7 @@ function PlannerContent() {
   const plan = useCurrentPlan()!;
   const overrides = useAppStore((s) => s.priceOverrides);
   const shoppingState = useAppStore((s) => s.shopping[plan.id] ?? EMPTY_SHOPPING_STATE);
-  const [selectedDay, setSelectedDay] = useState(() => todayIndex());
+  const [selectedDay, setSelectedDay] = useState(() => planDays(plan.input) < 7 ? 0 : todayIndex());
   const [replacing, setReplacing] = useState<(PlannedMeal & { index: number }) | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
   const { fetchOptions, apply, guestLimitReached } = useMealReplacement(plan);
@@ -80,13 +82,19 @@ function PlannerContent() {
     () => shoppingTotals(buildShoppingList(plan.meals, plan.input, overrides), shoppingState).total,
     [plan.meals, plan.input, overrides, shoppingState],
   );
-  const savings = useMemo(() => suggestSavings(plan.meals, plan.input, overrides), [plan.meals, plan.input, overrides]);
+  // Les plats refusés depuis la génération ne sont pas proposés comme économies.
+  const disliked = useAppStore((s) => s.profile.dislikedRecipes);
+  const savings = useMemo(
+    () => suggestSavings(plan.meals, { ...plan.input, dislikedRecipes: disliked ?? plan.input.dislikedRecipes }, overrides),
+    [plan.meals, plan.input, overrides, disliked],
+  );
+  const dayCount = planDays(plan.input);
 
   const days = useMemo(() => {
-    const byDay: { meal: PlannedMeal; index: number }[][] = Array.from({ length: 7 }, () => []);
-    plan.meals.forEach((meal, index) => byDay[meal.day].push({ meal, index }));
+    const byDay: { meal: PlannedMeal; index: number }[][] = Array.from({ length: planDays(plan.input) }, () => []);
+    plan.meals.forEach((meal, index) => byDay[meal.day]?.push({ meal, index }));
     return byDay;
-  }, [plan.meals]);
+  }, [plan.meals, plan.input]);
 
   const closeReplace = useCallback(() => setReplacing(null), []);
   const openLimit = useCallback(() => setLimitOpen(true), []);
@@ -110,6 +118,7 @@ function PlannerContent() {
           <span>
             {plan.weekStart && `${t("Semaine du {range}", { range: formatWeekRange(plan.weekStart, locale) })} · `}
             {t(plan.input.people > 1 ? "{meals} repas · {people} personnes" : "{meals} repas · {people} personne", { meals: plan.meals.length, people: plan.input.people })}
+            {dayCount < 7 && ` · ${t("menu fin de mois sur {days} jours", { days: dayCount })}`}
           </span>
         }
         actions={
@@ -120,6 +129,7 @@ function PlannerContent() {
                 {t("Nouveau menu")}
               </Link>
             </Button>
+            <ShareMenuButton plan={plan} />
             <Button asChild variant="outline">
               <Link href="/batch-cooking">
                 <CookingPot />
@@ -151,7 +161,7 @@ function PlannerContent() {
           {/* Sélecteur de jour (mobile) */}
           <div className="-mx-4 mb-4 overflow-x-auto px-4 md:hidden" role="tablist" aria-label={t("Jours de la semaine")}>
             <div className="flex w-max gap-2">
-              {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              {Array.from({ length: dayCount }, (_, i) => i).map((i) => (
                 <button
                   key={i}
                   role="tab"
@@ -162,7 +172,7 @@ function PlannerContent() {
                     selectedDay === i ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
                   )}
                 >
-                  <span className="font-semibold">{f.dayShort(i)}</span>
+                  <span className="font-semibold">{dayCount < 7 ? t("J{n}", { n: i + 1 }) : f.dayShort(i)}</span>
                   <span className={cn("tabular", selectedDay === i ? "text-primary-foreground/75" : "text-muted-foreground")}>
                     {f.euro(costs.perDay[i])}
                   </span>
@@ -180,8 +190,8 @@ function PlannerContent() {
               >
                 <div className="mb-3 flex items-baseline justify-between">
                   <h2 id={`day-${day}`} className="text-lg font-semibold">
-                    {f.dayName(day)}
-                    {day === todayIndex() && (
+                    {dayCount < 7 ? t("Jour {n}", { n: day + 1 }) : f.dayName(day)}
+                    {dayCount === 7 && day === todayIndex() && (
                       <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 align-middle text-xs font-medium text-secondary-foreground">
                         {t("Aujourd'hui")}
                       </span>

@@ -106,6 +106,13 @@ export default function PrivacyPage() {
           garde une copie des pages et fichiers du site déjà consultés. Cette copie ne contient aucune donnée de ton compte et
           reste sur ton appareil ; tu peux l&apos;effacer depuis les réglages de ton navigateur.
         </p>
+        <p>
+          Notifications : uniquement si tu les actives dans Profil › Notifications (consentement). Nous enregistrons alors
+          l&apos;adresse technique d&apos;abonnement fournie par ton navigateur, les rappels choisis, la langue et, si tu es
+          connecté, le lien avec ton compte. Les notifications sont acheminées par le service de ton navigateur (Google, Apple,
+          Mozilla ou Microsoft) et ne contiennent aucune donnée personnelle. Tu peux les désactiver à tout moment depuis ton
+          profil ou les réglages de ton appareil : l&apos;abonnement est alors supprimé.
+        </p>
       </section>
 
       <section>
