@@ -4,6 +4,7 @@ import type { GeneratorInput, PriceOverrides, WeeklyPlan } from "../domain/types
 import type { ShoppingUserState } from "../engine/shopping";
 import { useAppStore } from "../store/app-store";
 import { isSupabaseConfigured } from "../supabase/config";
+import { diffShopping, type ShoppingChange } from "./shopping-merge";
 
 /**
  * Synchronisation avec le serveur (Supabase) pour les utilisateurs connectés.
@@ -92,15 +93,32 @@ export async function deleteRemotePlan(remoteId: string): Promise<void> {
 }
 
 const shoppingTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const pendingPatches = new Map<string, Record<string, ShoppingChange>>();
 
-/** Envoie l'état de la liste de courses (regroupé : 1,5 s après la dernière modification). */
-export function pushShoppingDebounced(remoteId: string | undefined, state: ShoppingUserState): void {
+/** Produits modifiés localement et pas encore envoyés (à ne pas écraser lors d'un rafraîchissement). */
+export function pendingShoppingIds(remoteId: string | undefined): Set<string> {
+  return new Set(remoteId ? Object.keys(pendingPatches.get(remoteId) ?? {}) : []);
+}
+
+/**
+ * Envoie uniquement les changements de la liste de courses (regroupés : 800 ms après
+ * la dernière modification). Les coches faites en même temps par un proche sur le
+ * lien partagé ne sont donc pas écrasées.
+ */
+export function pushShoppingChange(remoteId: string | undefined, prev: ShoppingUserState, next: ShoppingUserState): void {
   if (!remoteId || !isSupabaseConfigured()) return;
+  const diff = diffShopping(prev, next);
+  if (Object.keys(diff).length === 0) return;
+  const pending = pendingPatches.get(remoteId) ?? {};
+  for (const [id, change] of Object.entries(diff)) pending[id] = { ...pending[id], ...change };
+  pendingPatches.set(remoteId, pending);
   clearTimeout(shoppingTimers.get(remoteId));
   shoppingTimers.set(
     remoteId,
     setTimeout(() => {
-      void call(`/api/plans/${remoteId}/shopping`, { method: "PUT", body: JSON.stringify(state) });
-    }, 1500),
+      const body = pendingPatches.get(remoteId);
+      pendingPatches.delete(remoteId);
+      if (body) void call(`/api/plans/${remoteId}/shopping`, { method: "PATCH", body: JSON.stringify(body) });
+    }, 800),
   );
 }

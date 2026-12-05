@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronRight, PiggyBank, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, Gift, PiggyBank, Refrigerator, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ReminderPrompt } from "@/components/reminders/reminder-toggle";
 import { useAccount } from "@/lib/account/account-provider";
 import { LIMITS } from "@/lib/billing/plans";
 import { getRecipe } from "@/lib/catalog";
@@ -71,7 +72,48 @@ function Dashboard() {
           action={onboarded ? { href: "/generateur", label: t("Générer mon menu") } : { href: "/onboarding", label: t("Configurer mon profil") }}
         />
       )}
+      <ReminderPrompt />
+      <QuickLinks />
       <UsageAndHistory />
+    </div>
+  );
+}
+
+/** Raccourcis vers les fonctions secondaires (aussi accessibles sur mobile, où elles ne sont pas dans la barre). */
+function QuickLinks() {
+  const t = useT();
+  const links = [
+    {
+      href: "/frigo",
+      icon: Refrigerator,
+      title: t("Vider mon frigo"),
+      text: t("Des recettes avec ce qu'il te reste, sans courses ou presque."),
+    },
+    {
+      href: "/parrainage",
+      icon: Gift,
+      title: t("Parrainer un ami"),
+      text: t("Offre 1 mois de Premium à un ami et gagne 1 mois."),
+    },
+  ];
+  return (
+    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {links.map(({ href, icon: Icon, title, text }) => (
+        <Link
+          key={href}
+          href={href}
+          className="group flex items-center gap-3 rounded-2xl bg-card p-4 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium group-hover:text-brand-500">{title}</span>
+            <span className="block text-sm text-muted-foreground">{text}</span>
+          </span>
+          <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      ))}
     </div>
   );
 }

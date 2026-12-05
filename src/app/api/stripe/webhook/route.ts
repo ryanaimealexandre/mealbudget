@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { jsonError } from "@/lib/api";
 import { getStripe } from "@/lib/stripe/server";
+import { rewardReferrerOnPayment, settleEarnedRewards } from "@/lib/referral/server";
 import { upsertSubscription } from "@/lib/stripe/subscriptions";
 import { getAdminSupabase } from "@/lib/supabase/server";
 
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
         const subId = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
         const sub = await stripe.subscriptions.retrieve(subId);
         await upsertSubscription(admin, sub, session.client_reference_id);
+        // Mois gagnés en parrainant avant d'avoir un compte de paiement : crédités maintenant.
+        const userId = sub.metadata?.user_id || session.client_reference_id;
+        if (userId) await settleEarnedRewards(admin, stripe, userId);
       }
       break;
     }
@@ -43,6 +47,10 @@ export async function POST(request: Request) {
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
       await upsertSubscription(admin, event.data.object);
+      break;
+    case "invoice.paid":
+      // Première vraie facture d'un filleul : le parrain gagne 1 mois.
+      await rewardReferrerOnPayment(admin, stripe, event.data.object);
       break;
     default:
       break;

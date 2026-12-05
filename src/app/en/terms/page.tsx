@@ -92,6 +92,22 @@ export default function TermsPageEn() {
       </section>
 
       <section>
+        <h2>7a. Referral program</h2>
+        <p>
+          Each account has a personal referral link (Referral page). A person who creates an account with this link (the
+          &quot;referee&quot;) and has never subscribed before gets the first month of the monthly Premium plan free; a payment
+          method is required and the subscription then renews at the normal price unless cancelled before the free month ends.
+        </p>
+        <p>
+          When the referee pays their first paid invoice, the referrer receives a credit worth one month of the monthly plan
+          (€3.99), deducted from their next invoices. If the referrer is not subscribed, the credit is kept and applied as soon as
+          they subscribe. The credit is neither refundable nor exchangeable for cash. Rewards are limited to 12 months per year
+          per referrer. Self-referral, fake accounts or any abuse will cancel the benefits. MealBudget may change or end the
+          program at any time, without affecting benefits already earned.
+        </p>
+      </section>
+
+      <section>
         <h2>8. Availability and liability</h2>
         <p>
           The publisher strives to keep the service available at all times but cannot guarantee it will be uninterrupted

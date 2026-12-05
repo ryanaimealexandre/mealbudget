@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError, parseBody } from "@/lib/api";
+import { REFERRAL_COUPON, referredDiscountEligible } from "@/lib/referral/server";
 import { absoluteUrl } from "@/lib/site";
 import { stripePriceId } from "@/lib/stripe/config";
 import { getStripe } from "@/lib/stripe/server";
@@ -27,7 +28,8 @@ export async function POST(request: Request) {
   if (!stripe) {
     return jsonError(503, "Les paiements ne sont pas encore activés sur ce site.", "payments_disabled");
   }
-  if (!getAdminSupabase()) {
+  const admin = getAdminSupabase();
+  if (!admin) {
     return jsonError(503, "Configuration incomplète : l'abonnement ne pourrait pas être activé.", "payments_disabled");
   }
   const session = await getCurrentUser();
@@ -55,6 +57,9 @@ export async function POST(request: Request) {
     }
   }
 
+  // Filleul jamais abonné : 1er mois offert sur l'offre mensuelle (carte demandée pour la suite).
+  const referral = body.data.offer === "monthly" && (await referredDiscountEligible(admin, session.user.id));
+
   const waiverAt = new Date().toISOString();
   const locale = body.data.locale ?? "fr";
   const checkout = await stripe.checkout.sessions.create({
@@ -75,11 +80,12 @@ export async function POST(request: Request) {
     },
     // Codes promo réservés à l'offre mensuelle : une remise « 1 mois » s'appliquerait sinon
     // à toute la première facture annuelle (un an offert ou à -50 %).
-    allow_promotion_codes: body.data.offer === "monthly",
+    // (Stripe n'accepte pas à la fois une remise appliquée et la saisie d'un code.)
+    ...(referral ? { discounts: [{ coupon: REFERRAL_COUPON }] } : { allow_promotion_codes: body.data.offer === "monthly" }),
     locale,
     // Pas de carte demandée quand rien n'est à payer (code promo à 100 % pour les bêta-testeurs).
     // À la fin de la remise, sans moyen de paiement, l'abonnement passe en impayé et Premium s'arrête.
-    payment_method_collection: "if_required",
+    payment_method_collection: referral ? "always" : "if_required",
     success_url: `${absoluteUrl("/profil")}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: absoluteUrl(locale === "en" ? "/en/pricing?checkout=cancel" : "/tarifs?checkout=cancel"),
   });

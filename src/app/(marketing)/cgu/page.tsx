@@ -97,6 +97,24 @@ export default function TermsPage() {
       </section>
 
       <section>
+        <h2>7 bis. Parrainage</h2>
+        <p>
+          Chaque compte dispose d&apos;un lien de parrainage personnel (page Parrainage). Une personne qui crée son compte avec ce
+          lien (le « filleul ») bénéficie, si elle n&apos;a jamais été abonnée, du premier mois de l&apos;offre Premium mensuelle
+          offert ; un moyen de paiement lui est demandé et l&apos;abonnement se renouvelle ensuite au prix normal, sauf résiliation
+          avant la fin du mois offert.
+        </p>
+        <p>
+          Lorsque le filleul règle sa première facture payante, le parrain reçoit un crédit d&apos;un mois de l&apos;offre mensuelle
+          (3,99 €) déduit de ses prochaines factures. Si le parrain n&apos;est pas abonné, ce crédit est conservé et appliqué dès
+          qu&apos;il souscrit. Le crédit n&apos;est ni remboursable ni convertible en argent. Les récompenses sont limitées à 12
+          mois par an et par parrain. Le parrainage de soi-même, la création de comptes fictifs ou toute utilisation abusive
+          entraînent l&apos;annulation des avantages. MealBudget peut modifier ou arrêter le programme à tout moment, sans effet sur
+          les avantages déjà acquis.
+        </p>
+      </section>
+
+      <section>
         <h2>8. Disponibilité et responsabilité</h2>
         <p>
           L&apos;éditeur s&apos;efforce d&apos;assurer l&apos;accès au service en continu mais ne peut garantir l&apos;absence

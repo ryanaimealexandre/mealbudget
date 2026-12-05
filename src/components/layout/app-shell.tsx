@@ -3,8 +3,10 @@
 import {
   BookOpen,
   CalendarDays,
+  Gift,
   GraduationCap,
   LayoutDashboard,
+  Refrigerator,
   ShoppingBasket,
   Sparkles,
   UserRound,
@@ -34,8 +36,10 @@ const NAV: {
   { href: "/planning", label: "Planning", short: "Planning", icon: CalendarDays },
   { href: "/generateur", label: "Générer un menu", short: "Générer", icon: Sparkles, primary: true },
   { href: "/courses", label: "Liste de courses", short: "Courses", icon: ShoppingBasket },
+  { href: "/frigo", label: "Vider mon frigo", short: "Frigo", icon: Refrigerator, desktopOnly: true },
   { href: "/recettes", hrefEn: "/en/recipes", label: "Recettes", short: "Recettes", icon: BookOpen, desktopOnly: true },
   { href: "/etudiant", label: "Mode étudiant", short: "Étudiant", icon: GraduationCap, desktopOnly: true },
+  { href: "/parrainage", label: "Parrainage", short: "Parrainage", icon: Gift, desktopOnly: true },
   { href: "/profil", label: "Profil & réglages", short: "Profil", icon: UserRound },
 ];
 

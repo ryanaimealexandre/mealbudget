@@ -15,7 +15,8 @@ import { buildShoppingList, EMPTY_SHOPPING_STATE, shoppingTotals, type ShoppingI
 import { PRICE_DISCLAIMER } from "@/lib/site";
 import { useAppStore, useCurrentPlan, useHydrated } from "@/lib/store/app-store";
 import { useAccount } from "@/lib/account/account-provider";
-import { pushPreferences, pushShoppingDebounced } from "@/lib/sync/cloud";
+import { pushPreferences, pushShoppingChange } from "@/lib/sync/cloud";
+import { ShareListButton, useSharedList } from "@/components/shopping/share-list";
 import { cn } from "@/lib/utils";
 import { useFmt } from "@/lib/i18n/use-fmt";
 import { useT } from "@/lib/i18n/use-locale";
@@ -60,10 +61,12 @@ function ShoppingContent() {
   const list = useMemo(() => buildShoppingList(plan.meals, plan.input, overrides), [plan.meals, plan.input, overrides]);
   const totals = shoppingTotals(list, state);
 
-  const sync = () => pushShoppingDebounced(plan.remoteId, useAppStore.getState().shopping[plan.id] ?? EMPTY_SHOPPING_STATE);
+  const shared = useSharedList(plan);
+  const current = () => useAppStore.getState().shopping[plan.id] ?? EMPTY_SHOPPING_STATE;
   const act = (fn: () => void) => {
+    const prev = current();
     fn();
-    sync();
+    pushShoppingChange(plan.remoteId, prev, current());
   };
 
   const active = list.items.filter((i) => !state.removed[i.ingredientId]);
@@ -101,6 +104,7 @@ function ShoppingContent() {
         description={t("{count} produits · regroupés par rayon", { count: totals.count })}
         actions={
           <>
+            <ShareListButton plan={plan} shared={shared} />
             <Button variant="outline" onClick={copyList}>
               <ClipboardCopy />
               {t("Copier")}

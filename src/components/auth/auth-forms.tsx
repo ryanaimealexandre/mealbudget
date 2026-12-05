@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Loader2, MailCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Gift, Loader2, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -176,6 +176,9 @@ export function SignupForm() {
   const disabled = !isSupabaseConfigured();
   const t = useT();
   const locale = useLocale();
+  // Lien de parrainage : /inscription?ref=CODE (1er mois Premium offert au filleul).
+  const rawRef = (useSearchParams().get("ref") ?? "").trim().toUpperCase();
+  const referralCode = /^[A-Z0-9]{6,12}$/.test(rawRef) ? rawRef : null;
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -195,7 +198,7 @@ export function SignupForm() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`, data: { locale } },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`, data: referralCode ? { locale, referral_code: referralCode } : { locale } },
     });
     setLoading(false);
     if (error) return setError(frenchError(error.message));
@@ -233,6 +236,12 @@ export function SignupForm() {
         </>
       }
     >
+      {referralCode && (
+        <p className="mb-4 flex items-start gap-2 rounded-xl bg-brand-50 p-3 text-sm ring-1 ring-brand-100">
+          <Gift className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden="true" />
+          {t("Tu as été invité par un ami : ton premier mois Premium (offre mensuelle) est offert.")}
+        </p>
+      )}
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="email">E-mail</Label>
