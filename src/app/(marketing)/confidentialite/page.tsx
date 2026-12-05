@@ -38,11 +38,6 @@ export default function PrivacyPage() {
             souscrite, l&apos;état et l&apos;échéance de l&apos;abonnement. Nous ne voyons ni ne stockons jamais tes données bancaires.
           </li>
           <li>
-            <strong>Rappel du dimanche.</strong> Si tu l&apos;actives dans ton profil, ton adresse e-mail et ta langue servent à
-            t&apos;envoyer un e-mail par semaine. Tu peux l&apos;arrêter à tout moment, depuis ton profil ou en un clic depuis
-            l&apos;e-mail.
-          </li>
-          <li>
             <strong>Liste de courses partagée.</strong> Si tu crées un lien de partage, toute personne qui a ce lien peut voir la
             liste (produits, quantités, prix indicatifs) et cocher des produits, sans voir ton adresse e-mail. Tu peux désactiver le
             lien à tout moment.
@@ -58,7 +53,7 @@ export default function PrivacyPage() {
         <h2>Bases légales</h2>
         <ul>
           <li>Exécution du contrat : création du compte, fourniture du service, gestion de l&apos;abonnement.</li>
-          <li>Consentement : informations d&apos;allergies et de régime, que tu renseignes volontairement ; rappel du dimanche par e-mail.</li>
+          <li>Consentement : informations d&apos;allergies et de régime, que tu renseignes volontairement.</li>
           <li>Obligation légale : conservation des données de facturation.</li>
           <li>Intérêt légitime : sécurité du service et prévention des abus (limitation du nombre de requêtes).</li>
         </ul>
@@ -70,7 +65,6 @@ export default function PrivacyPage() {
           <li>{HOSTING.data} : comptes et données de l&apos;application.</li>
           <li>{HOSTING.site} : hébergement du site et mesure d&apos;audience (Vercel Web Analytics).</li>
           <li>{HOSTING.payments} : paiements, en tant que responsable de traitement pour ses propres obligations.</li>
-          <li>{HOSTING.email} : envoi du rappel du dimanche, si tu l&apos;as activé.</li>
         </ul>
         <p>
           Certains prestataires sont établis hors de l&apos;Union européenne ; les transferts éventuels sont encadrés par les

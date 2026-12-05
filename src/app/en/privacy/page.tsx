@@ -40,10 +40,6 @@ export default function PrivacyPageEn() {
             and the status and end date of the subscription. We never see or store your bank details.
           </li>
           <li>
-            <strong>Sunday reminder.</strong> If you turn it on in your profile, your e-mail address and language are used to send
-            you one e-mail per week. You can stop it at any time, from your profile or in one click from the e-mail.
-          </li>
-          <li>
             <strong>Shared shopping list.</strong> If you create a share link, anyone with the link can see the list (products,
             quantities, estimated prices) and tick items, without seeing your e-mail address. You can turn the link off at any time.
           </li>
@@ -58,7 +54,7 @@ export default function PrivacyPageEn() {
         <h2>Legal bases</h2>
         <ul>
           <li>Performance of the contract: account creation, provision of the service, subscription management.</li>
-          <li>Consent: allergy and diet information, which you enter voluntarily; the Sunday reminder e-mail.</li>
+          <li>Consent: allergy and diet information, which you enter voluntarily.</li>
           <li>Legal obligation: retention of billing data.</li>
           <li>Legitimate interest: security of the service and abuse prevention (rate limiting).</li>
         </ul>
@@ -70,7 +66,6 @@ export default function PrivacyPageEn() {
           <li>{HOSTING_EN.data}: accounts and application data.</li>
           <li>{HOSTING_EN.site}: website hosting and audience measurement (Vercel Web Analytics).</li>
           <li>{HOSTING_EN.payments}: payments, as data controller for its own obligations.</li>
-          <li>{HOSTING_EN.email}: sending the Sunday reminder, if you turned it on.</li>
         </ul>
         <p>
           Some providers are established outside the European Union; any transfers are covered by the safeguards provided by the

@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader, usePricingHref } from "@/components/layout/app-shell";
 import { PreferencesForm, preferencesErrors } from "@/components/planner/preferences-form";
-import { ReminderSettings } from "@/components/reminders/reminder-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -44,7 +43,6 @@ export function ProfileView() {
         </div>
         <div className="space-y-6">
           <AccountCard />
-          <ReminderSettings />
           <SavedProfiles />
           <LocalData />
         </div>

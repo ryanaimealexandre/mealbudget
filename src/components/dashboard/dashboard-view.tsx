@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ReminderPrompt } from "@/components/reminders/reminder-toggle";
 import { useAccount } from "@/lib/account/account-provider";
 import { LIMITS } from "@/lib/billing/plans";
 import { getRecipe } from "@/lib/catalog";
@@ -72,7 +71,6 @@ function Dashboard() {
           action={onboarded ? { href: "/generateur", label: t("Générer mon menu") } : { href: "/onboarding", label: t("Configurer mon profil") }}
         />
       )}
-      <ReminderPrompt />
       <QuickLinks />
       <UsageAndHistory />
     </div>
