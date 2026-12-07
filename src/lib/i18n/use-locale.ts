@@ -12,15 +12,18 @@ function readCookie(): Locale | null {
 }
 
 /**
- * Langue active : cookie, sinon langue du navigateur (anglais si ce n'est pas du
- * français). Un ancien choix « English » via Google Traduction est repris.
+ * Langue active : le choix de l'utilisateur (cookie), sinon l'anglais sur les pages /en,
+ * sinon le français. On ne se fie pas à la langue du navigateur : beaucoup de
+ * francophones ont un téléphone ou une appli (Reddit, Instagram…) réglés en anglais,
+ * et le site passait alors du français (pages publiques) à l'anglais (application).
+ * Un ancien choix « English » via Google Traduction est repris.
  */
 function currentLocale(): Locale {
   const fromCookie = readCookie();
   if (fromCookie) return fromCookie;
   if (/(?:^|;\s*)googtrans=\/fr\/en/.test(document.cookie)) return "en";
-  const nav = navigator.language?.toLowerCase() ?? "fr";
-  return nav.startsWith("fr") ? "fr" : "en";
+  const path = window.location.pathname;
+  return path === "/en" || path.startsWith("/en/") ? "en" : "fr";
 }
 
 function subscribe(onChange: () => void) {

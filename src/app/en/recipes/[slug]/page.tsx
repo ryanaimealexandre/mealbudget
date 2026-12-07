@@ -21,6 +21,7 @@ import {
 } from "@/lib/i18n/en/format-en";
 import { enPageForFrSlug } from "@/lib/seo/menu-pages-en";
 import { menuPagesWithRecipe } from "@/lib/seo/menu-plan";
+import { recipeCost } from "@/lib/recipe-cost";
 import { absoluteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -63,6 +64,7 @@ async function RecipeContentEn({ params }: { params: Promise<{ slug: string }> }
     const ing = getIngredient(ri.id);
     return { id: ri.id, qty: formatQtyEn(ri.qty, ing), name: ingredientNameEn(ri.id), optional: Boolean(ri.optional) };
   });
+  const cost = recipeCost(recipe, 1);
   const similar = RECIPES.filter((r) => r.kind === recipe.kind && r.id !== recipe.id)
     .map((r) => ({ r, shared: r.ingredients.filter((i) => recipe.ingredients.some((j) => j.id === i.id)).length }))
     .sort((a, b) => b.shared - a.shared)
@@ -187,11 +189,32 @@ async function RecipeContentEn({ params }: { params: Promise<{ slug: string }> }
                   <span>
                     {i.name}
                     {i.optional && <span className="ml-1 text-xs text-muted-foreground">(optional)</span>}
+                    <span className="sr-only">: </span>
                   </span>
                   <span className="tabular shrink-0 text-muted-foreground">{i.qty}</span>
                 </li>
               ))}
             </ul>
+            <dl className="mt-3 space-y-2 border-t pt-3 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Cost of the quantities used (1 portion)</dt>
+                <dd>
+                  <span className="tabular font-semibold">{euroEn(cost.prorata)}</span>
+                  <span className="text-muted-foreground">: true when the rest of each pack goes into other meals.</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Shopping to cook only this recipe</dt>
+                <dd>
+                  <span className="tabular font-semibold">{euroEn(cost.basket)}</span>
+                  <span className="text-muted-foreground">
+                    : whole cans and bags
+                    {cost.pantryUsed.length > 0 && ` (${cost.pantryUsed.map((id) => ingredientNameEn(id).toLowerCase()).join(", ")} assumed already in your cupboard)`}.
+                    {" "}The planner reuses the leftovers in your other meals of the week.
+                  </span>
+                </dd>
+              </div>
+            </dl>
           </section>
           <div className="rounded-2xl bg-muted/50 p-4 text-xs leading-relaxed text-muted-foreground">
             <p>
