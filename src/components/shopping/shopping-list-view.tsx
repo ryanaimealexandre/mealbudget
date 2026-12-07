@@ -231,7 +231,7 @@ function ShoppingContent() {
           <section className="rounded-[1.75rem] bg-ink p-5 text-paper shadow-hard-lg shadow-tomato">
             <h2 className="text-sm text-primary-foreground/70">{t("Total du panier")}</h2>
             <p className="tabular mt-1 font-heading text-3xl font-black">{f.euro(totals.total)}</p>
-            <p className={cn("mt-1 text-sm", over ? "text-[#ffd8a8]" : "text-primary-foreground/75")}>
+            <p className={cn("mt-1 text-sm", over ? "text-mustard" : "text-primary-foreground/75")}>
               {over
                 ? t("Dépasse ton budget de {amount}", { amount: f.euro(totals.total - plan.input.budget) })
                 : t("Budget : {amount}", { amount: f.euro(plan.input.budget) })}

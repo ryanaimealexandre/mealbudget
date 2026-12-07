@@ -127,7 +127,7 @@ function FridgeCard({ match, people }: { match: FridgeMatch; people: number }) {
   return (
     <Link
       href={href}
-      className="group flex h-full gap-3 rounded-2xl bg-card p-3 ring-[1.5px] ring-ink transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex h-full gap-3 rounded-2xl bg-card p-3 ring-[1.5px] ring-ink press hover:shadow-hard"
     >
       <RecipeVisual recipe={recipe} size="sm" className="size-14 shrink-0" />
       <div className="min-w-0 flex-1 space-y-1.5">

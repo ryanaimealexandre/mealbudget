@@ -68,7 +68,7 @@ export function StockEditor({ value, onChange }: { value: StockItem[]; onChange:
   return (
     <div className="space-y-4">
       {value.length > 0 && (
-        <ul className="divide-y rounded-2xl border bg-card" aria-label={t("Produits déjà disponibles")}>
+        <ul className="divide-y rounded-2xl border-[1.5px] border-ink bg-card" aria-label={t("Produits déjà disponibles")}>
           {value.map((s) => {
             const ing = getIngredient(s.id);
             const step = ing.unit === "pc" ? 1 : ing.pack.size >= 500 ? 50 : 10;

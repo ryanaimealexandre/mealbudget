@@ -73,8 +73,8 @@ export function PricingCards({ paymentsEnabled, locale: forced }: { paymentsEnab
           <div
             key={key}
             className={cn(
-              "relative flex flex-col rounded-3xl p-6 ring-1",
-              highlight ? "bg-brand-700 text-primary-foreground ring-brand-700" : "bg-card ring-border",
+              "relative flex flex-col rounded-3xl p-6 ring-2 ring-ink",
+              highlight ? "bg-ink text-primary-foreground shadow-hard-lg shadow-tomato" : "bg-card",
             )}
           >
             {highlight && (

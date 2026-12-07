@@ -152,7 +152,7 @@ function BadgeCard({ badge }: { badge: Badge }) {
   const { value, goal } = badge.progress;
   const fmt = (n: number) => (info.euros ? f.euroRound(n) : String(n));
   return (
-    <div className={cn("flex h-full gap-3 rounded-2xl p-4 ring-1", badge.earned ? "bg-card ring-ink shadow-hard" : "bg-card/60 ring-border")}>
+    <div className={cn("flex h-full gap-3 rounded-2xl p-4 ring-[1.5px]", badge.earned ? "bg-card ring-ink shadow-hard" : "bg-card/60 ring-border")}>
       <BadgeIcon id={badge.id} earned={badge.earned} />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t(info.title)}</p>

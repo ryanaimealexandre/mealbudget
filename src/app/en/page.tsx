@@ -148,7 +148,7 @@ export default function EnglishHomePage() {
               <li key={slug}>
                 <Link
                   href={`/en/meal-plans/${slug}`}
-                  className="flex h-full flex-col rounded-2xl bg-card p-5 ring-[1.5px] ring-ink transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="flex h-full flex-col rounded-2xl bg-card p-5 ring-[1.5px] ring-ink press hover:shadow-hard"
                 >
                   <span className="font-medium">{p.h1}</span>
                 </Link>

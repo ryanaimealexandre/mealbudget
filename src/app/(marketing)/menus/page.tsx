@@ -63,7 +63,7 @@ export default function MenusIndexPage() {
                   <li key={p.slug}>
                     <Link
                       href={`/menus/${p.slug}`}
-                      className="group flex h-full flex-col gap-2 rounded-2xl bg-card p-5 ring-[1.5px] ring-ink transition hover:-translate-y-0.5 hover:shadow-md"
+                      className="group flex h-full flex-col gap-2 rounded-2xl bg-card p-5 ring-[1.5px] ring-ink press hover:shadow-hard"
                     >
                       <span className="font-medium leading-snug group-hover:text-brand-500">{p.h1}</span>
                       {plan && (
