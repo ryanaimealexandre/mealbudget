@@ -99,7 +99,7 @@ function Wizard() {
         <p className="text-muted-foreground">{t(current.subtitle)}</p>
       </div>
 
-      <div key={`form-${step}`} className="animate-fade-up rounded-2xl bg-card p-5 ring-1 ring-border sm:p-7">
+      <div key={`form-${step}`} className="animate-fade-up rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-7">
         <PreferencesForm value={draft} onChange={setDraft} sections={current.sections} />
       </div>
 

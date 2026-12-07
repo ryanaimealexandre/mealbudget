@@ -153,9 +153,9 @@ async function MealPlanContent({ params }: { params: Promise<{ slug: string }> }
 
       <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {facts.map((f) => (
-          <div key={f.label} className="rounded-2xl bg-card p-4 ring-1 ring-border">
+          <div key={f.label} className="rounded-2xl bg-card p-4 ring-[1.5px] ring-ink">
             <dt className="text-xs text-muted-foreground">{f.label}</dt>
-            <dd className="tabular mt-1 text-2xl font-semibold">{f.value}</dd>
+            <dd className="tabular mt-1 font-heading text-2xl font-black">{f.value}</dd>
             {f.hint && <dd className="text-xs text-muted-foreground">{f.hint}</dd>}
           </div>
         ))}
@@ -199,7 +199,7 @@ async function MealPlanContent({ params }: { params: Promise<{ slug: string }> }
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {page.tips.map((t) => (
-            <div key={t.title} className="rounded-2xl bg-card p-5 ring-1 ring-border">
+            <div key={t.title} className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
               <h3 className="font-semibold">{t.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{t.body}</p>
             </div>
@@ -229,7 +229,7 @@ async function MealPlanContent({ params }: { params: Promise<{ slug: string }> }
         <ul className="flex flex-wrap gap-2">
           {related.map((p) => (
             <li key={p.slug}>
-              <Link href={`/en/meal-plans/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+              <Link href={`/en/meal-plans/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-[1.5px] ring-ink hover:bg-muted">
                 {p.navLabel}
               </Link>
             </li>

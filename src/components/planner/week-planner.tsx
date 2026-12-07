@@ -147,7 +147,7 @@ function PlannerContent() {
       />
 
       {over && (
-        <Alert className="mb-6 rounded-2xl border-warning/30 bg-warning-soft text-warning">
+        <Alert className="mb-6 rounded-3xl border-2 border-ink bg-warning-soft text-warning">
           <AlertTriangle />
           <AlertTitle>{t("Budget dépassé de {amount}", { amount: f.euro(basketTotal - plan.input.budget) })}</AlertTitle>
           <AlertDescription className="text-warning/90">
@@ -168,11 +168,11 @@ function PlannerContent() {
                   aria-selected={selectedDay === i}
                   onClick={() => setSelectedDay(i)}
                   className={cn(
-                    "flex min-w-14 flex-col items-center rounded-xl border px-3 py-2 text-xs transition",
-                    selectedDay === i ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
+                    "flex min-w-14 flex-col items-center rounded-2xl border-2 px-3 py-2 text-xs transition",
+                    selectedDay === i ? "border-ink bg-primary text-primary-foreground shadow-hard-sm" : "border-ink/25 bg-card",
                   )}
                 >
-                  <span className="font-semibold">{dayCount < 7 ? t("J{n}", { n: i + 1 }) : f.dayShort(i)}</span>
+                  <span className="font-heading text-base font-black">{dayCount < 7 ? t("J{n}", { n: i + 1 }) : f.dayShort(i)}</span>
                   <span className={cn("tabular", selectedDay === i ? "text-primary-foreground/75" : "text-muted-foreground")}>
                     {f.euro(costs.perDay[i])}
                   </span>
@@ -189,10 +189,10 @@ function PlannerContent() {
                 className={cn("animate-fade-up", day !== selectedDay && "hidden md:block")}
               >
                 <div className="mb-3 flex items-baseline justify-between">
-                  <h2 id={`day-${day}`} className="text-lg font-semibold">
+                  <h2 id={`day-${day}`} className="text-2xl font-black">
                     {dayCount < 7 ? t("Jour {n}", { n: day + 1 }) : f.dayName(day)}
                     {dayCount === 7 && day === todayIndex() && (
-                      <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 align-middle text-xs font-medium text-secondary-foreground">
+                      <span className="sticker ml-2 inline-block rotate-2 bg-mustard px-2.5 py-0.5 align-middle font-sans text-xs font-bold text-ink">
                         {t("Aujourd'hui")}
                       </span>
                     )}

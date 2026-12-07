@@ -124,20 +124,17 @@ export default function HomePage() {
 
       {/* ───────── Hero ───────── */}
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-40 h-[480px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--brand-100),transparent)]"
-        />
         <div className="container-page relative grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_1fr] lg:py-24">
           <div className="animate-fade-up space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-xs font-medium ring-1 ring-border">
-              <Leaf className="size-3.5 text-brand-500" />
+            <p className="sticker inline-flex items-center gap-2 bg-paper px-3 py-1 text-xs font-semibold">
+              <Leaf className="size-3.5 text-basil" />
               Planificateur de repas pour petits budgets
             </p>
-            <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl lg:text-6xl">
-              Mange toute la semaine avec seulement <span className="text-brand-500">25 €</span>.
+            <h1 className="text-[2.75rem] leading-[1.02] font-black sm:text-6xl lg:text-7xl">
+              Mange <em className="text-primary">toute la semaine</em> avec seulement{" "}
+              <span className="inline-block -rotate-3 rounded-2xl border-[3px] border-ink bg-mustard px-3 not-italic shadow-hard">25 €</span>.
             </h1>
-            <p className="max-w-xl text-lg text-muted-foreground">
+            <p className="max-w-xl text-lg text-foreground/80">
               Des repas économiques, des menus personnalisés et ta liste de courses générée automatiquement.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -172,9 +169,9 @@ export default function HomePage() {
       </section>
 
       {/* ───────── Comment ça marche ───────── */}
-      <section id="fonctionnement" className="scroll-mt-20 border-y border-border/70 bg-card/50 py-16 sm:py-20">
+      <section id="fonctionnement" className="scroll-mt-20 border-y-2 border-ink bg-paper py-16 sm:py-20">
         <div className="container-page">
-          <h2 className="max-w-2xl text-3xl font-semibold sm:text-4xl">Ton menu de la semaine en 3 étapes</h2>
+          <h2 className="max-w-2xl text-3xl font-black sm:text-5xl">Ton menu de la semaine en 3 étapes</h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               {
@@ -193,14 +190,19 @@ export default function HomePage() {
                 body: "Une liste regroupée par rayon, avec les quantités, les prix indicatifs et des cases à cocher.",
               },
             ].map((step, i) => (
-              <li key={step.title} className="rounded-2xl bg-background p-6 ring-1 ring-border">
+              <li key={step.title} className="rounded-3xl bg-background p-6 shadow-hard ring-2 ring-ink">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                    <step.icon className="size-5" />
+                  <span
+                    className={[
+                      "flex size-12 items-center justify-center rounded-2xl font-heading text-2xl font-black ring-2 ring-ink",
+                      ["bg-tomato text-white", "bg-mustard text-ink", "bg-basil text-white"][i],
+                    ].join(" ")}
+                  >
+                    {i + 1}
                   </span>
-                  <span className="text-sm font-medium text-muted-foreground">Étape {i + 1}</span>
+                  <step.icon className="size-5 text-muted-foreground" />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
+                <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{step.body}</p>
               </li>
             ))}
@@ -211,16 +213,16 @@ export default function HomePage() {
       {/* ───────── Exemples de budgets ───────── */}
       <section className="py-16 sm:py-20">
         <div className="container-page">
-          <h2 className="text-3xl font-semibold sm:text-4xl">Ce que donne ton budget</h2>
+          <h2 className="text-3xl font-black sm:text-5xl">Ce que donne ton budget</h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Résultats calculés par notre moteur avec des prix indicatifs, pour des menus réalisables avec plaques et micro-ondes en
             30 minutes maximum.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {scenarios.map(({ label, input, result }) => (
-              <div key={label} className="rounded-2xl bg-card p-5 ring-1 ring-border">
+              <div key={label} className="rounded-3xl bg-card p-5 ring-[1.5px] ring-ink">
                 <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="tabular mt-2 text-3xl font-semibold">{euro(input.budget)}</p>
+                <p className="tabular mt-2 font-heading text-4xl font-black">{euro(input.budget)}</p>
                 {result.ok && (
                   <>
                     <p className="mt-3 text-sm">
@@ -241,7 +243,7 @@ export default function HomePage() {
       {/* ───────── Exemple de menu ───────── */}
       <section id="exemple" className="scroll-mt-20 pb-16 sm:pb-20">
         <div className="container-page">
-          <h2 className="text-3xl font-semibold sm:text-4xl">Un exemple de semaine à 25 €</h2>
+          <h2 className="text-3xl font-black sm:text-5xl">Un exemple de semaine à 25 €</h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Chaque plat est cliquable : ingrédients, quantités et étapes de préparation.
           </p>
@@ -259,7 +261,7 @@ export default function HomePage() {
                 const p = MENU_PAGES.find((m) => m.slug === slug)!;
                 return (
                   <li key={slug}>
-                    <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+                    <Link href={`/menus/${p.slug}`} className="sticker inline-block bg-card px-4 py-2 text-sm font-medium hover:bg-secondary">
                       {p.navLabel}
                     </Link>
                   </li>
@@ -276,9 +278,9 @@ export default function HomePage() {
       </section>
 
       {/* ───────── Avantages ───────── */}
-      <section className="border-y border-border/70 bg-brand-700 py-16 text-primary-foreground sm:py-20">
+      <section className="bg-ink py-16 text-paper sm:py-20">
         <div className="container-page">
-          <h2 className="max-w-2xl text-3xl font-semibold sm:text-4xl">Pensé pour les petits budgets, pas pour les chefs</h2>
+          <h2 className="max-w-2xl text-3xl font-black sm:text-5xl">Pensé pour les petits budgets, pas pour les chefs</h2>
           <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { icon: PiggyBank, title: "Le vrai prix du panier", body: "Calculé en paquets entiers, comme en caisse, avec alerte si ton budget est dépassé." },
@@ -291,11 +293,11 @@ export default function HomePage() {
               <div key={f.title}>
                 <f.icon className="size-6 text-brand-300" />
                 <h3 className="mt-3 text-lg font-semibold">{f.title}</h3>
-                <p className="mt-1.5 text-sm text-primary-foreground/75">{f.body}</p>
+                <p className="mt-1.5 text-sm text-paper/75">{f.body}</p>
               </div>
             ))}
           </div>
-          <p className="mt-12 text-sm text-primary-foreground/70">
+          <p className="mt-12 text-sm text-paper/70">
             {RECIPES.length} recettes économiques vérifiées, calculées à partir de leurs ingrédients.
           </p>
         </div>
@@ -305,7 +307,7 @@ export default function HomePage() {
       <section id="tarifs" className="scroll-mt-20 py-16 sm:py-20">
         <div className="container-page">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-semibold sm:text-4xl">Gratuit pour commencer</h2>
+            <h2 className="text-3xl font-black sm:text-5xl">Gratuit pour commencer</h2>
             <p className="mt-3 text-muted-foreground">Passe Premium quand tu veux planifier sans limite.</p>
           </div>
           <div className="mt-10">
@@ -318,7 +320,7 @@ export default function HomePage() {
       <section className="pb-16 sm:pb-20">
         <div className="container-page grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <div>
-            <h2 className="text-3xl font-semibold sm:text-4xl">Questions fréquentes</h2>
+            <h2 className="text-3xl font-black sm:text-5xl">Questions fréquentes</h2>
             <p className="mt-3 text-muted-foreground">Tout ce qu&apos;il faut savoir avant de créer ton premier menu.</p>
           </div>
           <Faq items={FAQ} />
@@ -328,10 +330,12 @@ export default function HomePage() {
       {/* ───────── CTA final ───────── */}
       <section className="pb-20">
         <div className="container-page">
-          <div className="rounded-3xl bg-secondary px-6 py-12 text-center sm:px-12">
-            <h2 className="text-3xl font-semibold text-secondary-foreground sm:text-4xl">Ta semaine de repas, réglée en 2 minutes.</h2>
-            <p className="mx-auto mt-3 max-w-xl text-secondary-foreground/80">Sans compte, sans carte bancaire.</p>
-            <Button asChild size="lg" className="mt-8">
+          <div className="rounded-[2rem] bg-primary px-6 py-12 text-center text-white shadow-hard-lg ring-2 ring-ink sm:px-12">
+            <h2 className="text-3xl font-black sm:text-5xl">
+              Ta semaine de repas, réglée en <em>2 minutes</em>.
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-white/90">Sans compte, sans carte bancaire.</p>
+            <Button asChild size="lg" variant="secondary" className="mt-8 shadow-hard">
               <Link href="/onboarding">
                 Créer mon menu gratuitement
                 <ArrowRight />

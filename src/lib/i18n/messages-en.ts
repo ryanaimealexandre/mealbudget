@@ -824,4 +824,15 @@ export const EN: Record<string, string> = {
   "Construis un menu avec ce que tu as déjà chez toi.": "Build a meal plan from what you already have at home.",
   "Fin de mois maîtrisée": "Month end mastered",
   "Génère un menu en mode fin de mois.": "Generate a plan in end-of-month mode.",
+
+  // ───────── Refonte Marché · tableau de bord ─────────
+  "Au-dessus du budget de": "Over budget by",
+  "Il te reste cette semaine": "Left to spend this week",
+  "{spent} prévus sur {budget} de budget": "{spent} planned out of a {budget} budget",
+  "Note le montant de ton ticket de caisse sur la liste de courses pour lancer ta série.": "Enter your receipt total on the shopping list to start your streak.",
+  "Prochain badge : {badge}": "Next badge: {badge}",
+
+  // ───────── Refonte Marché · série ─────────
+  "Lance ta série !": "Start your streak!",
+  "Une case par semaine sous le budget.": "One box for every week under budget.",
 };

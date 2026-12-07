@@ -74,7 +74,7 @@ export default function EnglishHomePage() {
 
       <section className="container-page py-14 sm:py-20">
         <div className="max-w-3xl space-y-6">
-          <p className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-sm ring-1 ring-border">
+          <p className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-sm ring-[1.5px] ring-ink">
             <PiggyBank className="size-4 text-brand-500" /> Meal planner for small budgets
           </p>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
@@ -109,7 +109,7 @@ export default function EnglishHomePage() {
             { icon: ListChecks, title: "2. Get your week", body: "A 7-day plan with simple recipes, calculated so the total stays within your budget." },
             { icon: ShoppingBasket, title: "3. Shop with your list", body: "A shopping list grouped by aisle, with whole packs and indicative prices you can edit." },
           ].map((s) => (
-            <div key={s.title} className="rounded-2xl bg-card p-5 ring-1 ring-border">
+            <div key={s.title} className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
               <s.icon className="size-5 text-brand-500" />
               <h2 className="mt-3 font-semibold">{s.title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
@@ -148,7 +148,7 @@ export default function EnglishHomePage() {
               <li key={slug}>
                 <Link
                   href={`/en/meal-plans/${slug}`}
-                  className="flex h-full flex-col rounded-2xl bg-card p-5 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="flex h-full flex-col rounded-2xl bg-card p-5 ring-[1.5px] ring-ink transition hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <span className="font-medium">{p.h1}</span>
                 </Link>

@@ -102,7 +102,7 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {guide.tips.map((t) => (
-            <div key={t.title} className="rounded-2xl bg-card p-5 ring-1 ring-border">
+            <div key={t.title} className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
               <h3 className="font-semibold">{t.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{t.body}</p>
             </div>
@@ -151,7 +151,7 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
         <ul className="flex flex-wrap gap-2">
           {MENU_PAGES.filter((p) => p.group === "budget" || p.group === "foyer").slice(0, 8).map((p) => (
             <li key={p.slug}>
-              <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+              <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-[1.5px] ring-ink hover:bg-muted">
                 Menu {p.navLabel}
               </Link>
             </li>
@@ -169,7 +169,7 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
         <ul className="flex flex-wrap gap-2">
           {GUIDES.filter((g) => g.slug !== guide.slug).map((g) => (
             <li key={g.slug}>
-              <Link href={`/guides/${g.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+              <Link href={`/guides/${g.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-[1.5px] ring-ink hover:bg-muted">
                 {g.navLabel}
               </Link>
             </li>

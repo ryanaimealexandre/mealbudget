@@ -5,18 +5,18 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens MealBudget
- *  - vert foncé  : couleur primaire (actions, marque)
- *  - blanc cassé : fond de page
- *  - vert clair  : accents, badges, surfaces douces
+ * Design tokens MealBudget — direction « Marché »
+ *  - abricot : fond de page, papier : cartes
+ *  - tomate : actions et marque, moutarde : récompenses, basilic : réussite
+ *  - encre : texte, contours et ombres franches (style étiquette collée)
  */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-instrument);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-fraunces);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -44,6 +44,18 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
+  --color-tomato: var(--tomato);
+  --color-mustard: var(--mustard);
+  --color-basil: var(--basil);
+  --color-pink: var(--pink);
+  --color-sky: var(--sky);
+  --color-leaf: var(--leaf);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-apricot: var(--apricot);
+  --shadow-hard-sm: 2px 2px 0 var(--ink);
+  --shadow-hard: 3px 3px 0 var(--ink);
+  --shadow-hard-lg: 5px 5px 0 var(--ink);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -67,38 +79,49 @@
 
 :root {
   color-scheme: light;
-  --cream: #faf8f3;
-  --background: #faf8f3;
-  --foreground: #10241b;
-  --card: #ffffff;
-  --card-foreground: #10241b;
-  --popover: #ffffff;
-  --popover-foreground: #10241b;
-  --primary: #173f2f;
-  --primary-foreground: #faf8f3;
-  --secondary: #e4f1dc;
-  --secondary-foreground: #173f2f;
-  --muted: #f1eee6;
-  --muted-foreground: #5c6a62;
-  --accent: #dcefd2;
-  --accent-foreground: #173f2f;
+  --apricot: #fff1dc;
+  --paper: #fffbf4;
+  --ink: #2a1a12;
+  /* Tomate vive pour les grandes surfaces décoratives ; --primary, plus profonde, garde un contraste AA avec du texte blanc. */
+  --tomato: #ee4b2b;
+  --mustard: #ffc21a;
+  --basil: #1f7a4c;
+  --pink: #ffb3c7;
+  --sky: #a8ddf5;
+  --leaf: #cde8b5;
+
+  --cream: #fff1dc;
+  --background: #fff1dc;
+  --foreground: #2a1a12;
+  --card: #fffbf4;
+  --card-foreground: #2a1a12;
+  --popover: #fffbf4;
+  --popover-foreground: #2a1a12;
+  --primary: #c7341a;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe3a3;
+  --secondary-foreground: #2a1a12;
+  --muted: #fbe3c0;
+  --muted-foreground: #6b5444;
+  --accent: #cde8b5;
+  --accent-foreground: #1d3d2b;
   --destructive: #b42318;
-  --border: #e5e0d4;
-  --input: #ddd7c9;
-  --ring: #3f7d5c;
-  --radius: 0.75rem;
+  --border: #e6cfa9;
+  --input: #2a1a12;
+  --ring: #c7341a;
+  --radius: 1rem;
 
-  --brand-50: #f2f8ee;
-  --brand-100: #e4f1dc;
-  --brand-200: #c9e4b8;
-  --brand-300: #a6d38c;
-  --brand-500: #4f8f5f;
-  --brand-700: #173f2f;
-  --brand-900: #0c2219;
+  --brand-50: #ffeccb;
+  --brand-100: #ffe3a3;
+  --brand-200: #ffd36b;
+  --brand-300: #ffc21a;
+  --brand-500: #c7341a;
+  --brand-700: #2a1a12;
+  --brand-900: #1a0f0a;
 
-  --warning: #9a5b00;
-  --warning-soft: #fdf1dc;
-  --success: #2f7a4b;
+  --warning: #8a5200;
+  --warning-soft: #ffe3a3;
+  --success: #1f7a4c;
 }
 
 @layer base {
@@ -111,19 +134,18 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
   }
   h1,
   h2,
   h3 {
-    @apply tracking-tight text-balance;
+    @apply font-heading tracking-tight text-balance;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   ::selection {
-    background: var(--brand-200);
+    background: var(--mustard);
   }
 }
 
@@ -133,6 +155,14 @@
   }
   .container-page {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  /* Étiquette « collée à la main » : contour encre + ombre franche. */
+  .sticker {
+    @apply rounded-full border-2 border-ink shadow-hard-sm;
+  }
+  /* Bouton ou carte qui « s'enfonce » au clic. */
+  .press {
+    @apply transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
   }
   .pb-safe {
     padding-bottom: max(env(safe-area-inset-bottom), 0px);

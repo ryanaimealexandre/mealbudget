@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       {/* Barre latérale (ordinateur) */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border/70 bg-card/50 px-3 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r-2 border-ink bg-paper px-3 py-5 lg:flex">
         <Logo className="px-2" />
         <nav aria-label={t("Navigation de l'application")} className="mt-8 flex flex-col gap-0.5">
           {NAV.map((n) => (
@@ -66,8 +66,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={hrefOf(n)}
               aria-current={isActive(pathname, n.href) ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                isActive(pathname, n.href) && "bg-secondary font-medium text-secondary-foreground",
+                "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                isActive(pathname, n.href) && "bg-mustard font-semibold text-ink ring-[1.5px] ring-ink",
               )}
             >
               <n.icon className="size-4" />
@@ -78,8 +78,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mt-auto space-y-3">
           <LanguageSwitch className="w-full justify-start px-3" />
           {tier !== "premium" && (
-            <div className="rounded-2xl bg-brand-700 p-4 text-primary-foreground">
-              <p className="text-sm font-semibold">{t("Passe Premium")}</p>
+            <div className="rounded-2xl bg-ink p-4 text-paper">
+              <p className="font-heading text-lg font-bold italic">{t("Passe Premium")}</p>
               <p className="mt-1 text-xs text-primary-foreground/75">{t("Générations et remplacements illimités pour 3,99 €/mois.")}</p>
               <Button asChild size="sm" variant="secondary" className="mt-3 w-full">
                 <Link href={pricingHref}>{t("Voir les offres")}</Link>
@@ -102,14 +102,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre supérieure (mobile) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 bg-background/85 px-4 backdrop-blur-lg lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-background/90 px-4 backdrop-blur-lg lg:hidden">
           <Logo href="/tableau-de-bord" />
           <div className="flex items-center gap-1">
             <LanguageSwitch className="px-2 text-xs" />
             {tier === "premium" ? (
-              <Badge className="bg-brand-700 text-primary-foreground">Premium</Badge>
+              <Badge className="bg-ink text-mustard">Premium</Badge>
             ) : (
-              <Link href={pricingHref} className="text-xs font-medium text-brand-500">
+              <Link href={pricingHref} className="sticker bg-mustard px-2.5 py-0.5 text-xs font-bold text-ink">
                 Premium
               </Link>
             )}
@@ -126,9 +126,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Navigation basse (mobile) */}
         <nav
           aria-label={t("Navigation de l'application")}
-          className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-lg lg:hidden"
+          className="pb-safe fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden"
         >
-          <ul className="mx-auto flex max-w-md items-end justify-around px-2 pt-1.5 pb-1.5">
+          <ul className="mx-auto flex max-w-md items-center justify-between rounded-[26px] bg-ink px-2 py-2 shadow-[0_10px_30px_rgba(42,26,18,0.35)]">
             {NAV.filter((n) => !n.desktopOnly).map((n) => {
               const active = isActive(pathname, n.href);
               return (
@@ -137,20 +137,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                     href={hrefOf(n)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-w-14 flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[11px] text-muted-foreground",
-                      active && "text-foreground",
+                      "flex min-w-14 flex-col items-center gap-0.5 rounded-[18px] px-2 py-1.5 text-[11px] font-semibold text-paper/80 transition-colors",
+                      active && !n.primary && "bg-mustard text-ink",
                     )}
                   >
                     <span
                       className={cn(
-                        "flex size-8 items-center justify-center rounded-full transition-colors",
-                        n.primary && "size-11 -mt-4 bg-primary text-primary-foreground shadow-md",
-                        !n.primary && active && "bg-secondary text-secondary-foreground",
+                        "flex size-7 items-center justify-center rounded-full",
+                        n.primary && "size-10 -my-1 border-2 border-paper bg-tomato text-white",
                       )}
                     >
-                      <n.icon className={n.primary ? "size-5" : "size-[18px]"} />
+                      <n.icon className="size-5" strokeWidth={2.25} />
                     </span>
-                    {t(n.short)}
+                    {!n.primary && t(n.short)}
+                    {n.primary && <span className="sr-only">{t(n.short)}</span>}
                   </Link>
                 </li>
               );
@@ -179,7 +179,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold sm:text-3xl">{t(title, params)}</h1>
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t(title, params)}</h1>
         {description && (
           <div className="text-sm text-muted-foreground sm:text-base">
             {typeof description === "string" ? t(description, params) : description}

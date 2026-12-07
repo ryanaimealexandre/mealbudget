@@ -55,7 +55,7 @@ export function ProfileView() {
 
 function Card({ title, children, description }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+    <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-6">
       <h2 className="text-lg font-semibold">{title}</h2>
       {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       <div className="mt-5">{children}</div>
@@ -365,7 +365,7 @@ function PriceOverrides() {
         </label>
         <Input id="price-search" placeholder={t("Rechercher un produit…")} value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
       </div>
-      <div className="max-h-[420px] overflow-y-auto rounded-xl ring-1 ring-border">
+      <div className="max-h-[420px] overflow-y-auto rounded-xl ring-[1.5px] ring-ink">
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
             <tr>

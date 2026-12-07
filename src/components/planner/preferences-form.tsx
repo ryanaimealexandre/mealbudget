@@ -68,10 +68,10 @@ export function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm transition-all active:scale-[0.98]",
+        "inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-medium transition-all active:scale-[0.98]",
         selected
-          ? "border-primary bg-primary text-primary-foreground shadow-sm"
-          : "border-border bg-card text-foreground hover:border-brand-300 hover:bg-brand-50",
+          ? "border-ink bg-primary text-primary-foreground shadow-hard-sm"
+          : "border-ink/25 bg-card text-foreground hover:border-ink hover:bg-secondary",
         className,
       )}
     >

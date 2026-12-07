@@ -16,11 +16,11 @@ export function ExampleMenu({ input, seed, caption }: { input: GeneratorInput; s
   const slots = input.slots;
 
   return (
-    <figure className="overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+    <figure className="overflow-hidden rounded-2xl bg-card ring-[1.5px] ring-ink">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b p-4 sm:p-5">
         <div>
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Exemple généré</p>
-          <p className="tabular mt-1 text-2xl font-semibold">
+          <p className="tabular mt-1 font-heading text-2xl font-black">
             {euro(result.summary.shoppingTotal)}{" "}
             <span className="text-sm font-normal text-muted-foreground">
               de courses · {result.meals.length} repas · budget {euro(input.budget)}

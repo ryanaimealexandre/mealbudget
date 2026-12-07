@@ -61,7 +61,7 @@ export function ReferralView() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <section className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+          <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Gift className="size-5 text-brand-500" aria-hidden="true" />
               {t("Ton lien de parrainage")}
@@ -111,7 +111,7 @@ export function ReferralView() {
             )}
           </section>
 
-          <section className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+          <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-6">
             <h2 className="text-lg font-semibold">{t("Comment ça marche")}</h2>
             <ol className="mt-4 space-y-4 text-sm">
               <Step icon={Share2} title={t("1. Partage ton lien")} text={t("Envoie-le à tes amis, colocs ou à ta famille.")} />
@@ -173,7 +173,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex items-baseline justify-between">
       <span className="text-sm">{label}</span>
-      <span className="tabular text-2xl font-semibold">{value}</span>
+      <span className="tabular font-heading text-2xl font-black">{value}</span>
     </div>
   );
 }

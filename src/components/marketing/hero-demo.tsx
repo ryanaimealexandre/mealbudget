@@ -42,10 +42,10 @@ export function HeroDemo() {
   const items = result.ok ? buildShoppingList(result.meals, input).items.length : 0;
 
   return (
-    <div className="rounded-3xl bg-card p-4 shadow-[0_20px_60px_-25px_rgba(16,36,27,0.35)] ring-1 ring-border sm:p-6">
+    <div className="relative rounded-[2rem] bg-card p-4 shadow-hard-lg ring-2 ring-ink sm:p-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold">Essaie le générateur</p>
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground">En direct</span>
+        <p className="font-heading text-lg font-bold">Essaie le générateur</p>
+        <span className="sticker rotate-3 bg-pink px-2.5 py-0.5 text-[11px] font-bold text-ink">En direct</span>
       </div>
 
       <div className="mt-4 space-y-3">
@@ -74,10 +74,10 @@ export function HeroDemo() {
 
       {result.ok ? (
         <div className="mt-5 space-y-3" aria-live="polite">
-          <div className="flex items-end justify-between rounded-2xl bg-muted/70 p-4">
+          <div className="flex items-end justify-between rounded-2xl bg-secondary p-4 ring-[1.5px] ring-ink">
             <div>
-              <p className="text-xs text-muted-foreground">Panier estimé · {result.meals.length} repas</p>
-              <p className="tabular text-3xl font-semibold">{euro(result.summary.shoppingTotal)}</p>
+              <p className="text-xs font-medium text-ink/70">Panier estimé · {result.meals.length} repas</p>
+              <p className="tabular font-heading text-4xl font-black">{euro(result.summary.shoppingTotal)}</p>
             </div>
             {result.summary.overBudget ? (
               <p className="flex items-center gap-1 text-xs font-medium text-warning">
@@ -98,7 +98,9 @@ export function HeroDemo() {
                 const r = getRecipe(m.recipeId);
                 return (
                   <li key={`${m.day}-${m.slot}`} className="flex items-center gap-2">
-                    <span aria-hidden="true">{r.emoji}</span>
+                    <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-apricot ring-1 ring-ink">
+                      {r.emoji}
+                    </span>
                     <span className="w-28 shrink-0 text-xs text-muted-foreground">
                       {DAY_NAMES[m.day].slice(0, 3)}. · {SLOT_LABELS[m.slot]}
                     </span>

@@ -69,7 +69,7 @@ function MonthEndForm() {
       />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
-          <section aria-labelledby="me-stock" className="rounded-2xl bg-card p-5 ring-1 ring-border">
+          <section aria-labelledby="me-stock" className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
             <h2 id="me-stock" className="mb-1 flex items-center gap-2 font-semibold">
               <Refrigerator className="size-4 text-brand-500" aria-hidden="true" />
               {t("Ce qu'il te reste (frigo, placard, congélateur)")}
@@ -80,7 +80,7 @@ function MonthEndForm() {
             <StockEditor value={stock} onChange={updateStock} />
           </section>
 
-          <section aria-labelledby="me-options" className="space-y-6 rounded-2xl bg-card p-5 ring-1 ring-border">
+          <section aria-labelledby="me-options" className="space-y-6 rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
             <h2 id="me-options" className="sr-only">
               {t("Options")}
             </h2>
@@ -124,7 +124,7 @@ function MonthEndForm() {
               <CalendarClock className="size-4" aria-hidden="true" />
               {t("Ton menu de fin de mois")}
             </p>
-            <p className="tabular text-4xl font-semibold">{f.euroRound(budget)}</p>
+            <p className="tabular font-heading text-4xl font-black">{f.euroRound(budget)}</p>
             <ul className="space-y-1.5 text-sm text-primary-foreground/85">
               <li>{t("{count} repas sur {days} jours", { count: slots.length * days, days })}</li>
               <li>{t(profile.people > 1 ? "{count} personnes" : "{count} personne", { count: profile.people })}</li>

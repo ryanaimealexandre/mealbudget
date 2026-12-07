@@ -24,7 +24,7 @@ export function RecipeIngredients({ recipe }: { recipe: Recipe }) {
   const plural = portions > 1 ? "s" : "";
 
   return (
-    <div className="rounded-2xl bg-card p-5 ring-1 ring-border">
+    <div className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Ingrédients</h2>
         <div className="flex items-center gap-2 rounded-full border p-1" role="group" aria-label="Nombre de portions">

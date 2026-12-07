@@ -40,7 +40,7 @@ function Shell({ title, subtitle, children, footer }: { title: string; subtitle?
         <h1 className="text-2xl font-semibold sm:text-3xl">{t(title)}</h1>
         {subtitle && <p className="text-sm text-muted-foreground">{t(subtitle)}</p>}
       </div>
-      <div className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-7">
+      <div className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-7">
         {!isSupabaseConfigured() && <NotConfigured />}
         {children}
       </div>

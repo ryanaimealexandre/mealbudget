@@ -111,7 +111,7 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
                 { icon: ChefHat, label: "Difficulté", value: DIFFICULTY_LABELS[recipe.difficulty] },
                 { icon: Flame, label: "Calories", value: `~${facts.kcalPerPortion} kcal` },
               ].map((f) => (
-                <div key={f.label} className="rounded-xl bg-card p-3 ring-1 ring-border">
+                <div key={f.label} className="rounded-xl bg-card p-3 ring-[1.5px] ring-ink">
                   <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <f.icon className="size-3.5" />
                     {f.label}
@@ -144,7 +144,7 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
             </div>
           </header>
 
-          <section aria-labelledby="etapes" className="rounded-2xl bg-card p-5 ring-1 ring-border">
+          <section aria-labelledby="etapes" className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
             <h2 id="etapes" className="text-lg font-semibold">
               Préparation
             </h2>
@@ -171,7 +171,7 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
           <Suspense fallback={<Skeleton className="h-80 rounded-2xl" />}>
             <RecipeIngredients recipe={recipe} />
           </Suspense>
-          <div className="rounded-2xl bg-card p-4 text-xs text-muted-foreground ring-1 ring-border">
+          <div className="rounded-2xl bg-card p-4 text-xs text-muted-foreground ring-[1.5px] ring-ink">
             <p>
               <span className="font-medium text-foreground">Allergènes : </span>
               {facts.allergens.length ? facts.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ") : "aucun allergène majeur identifié"}
@@ -203,7 +203,7 @@ async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) 
           <ul className="flex flex-wrap gap-2">
             {menus.map((p) => (
               <li key={p.slug}>
-                <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+                <Link href={`/menus/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-[1.5px] ring-ink hover:bg-muted">
                   Menu {p.navLabel}
                 </Link>
               </li>

@@ -111,7 +111,7 @@ export function ReplaceDialog({ meal, onClose, fetchOptions, onApply, onLimit }:
                       });
                       onClose();
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left ring-1 ring-border transition hover:bg-brand-50 hover:ring-brand-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left ring-[1.5px] ring-ink transition hover:bg-brand-50 hover:ring-brand-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <RecipeVisual recipe={recipe} size="sm" className="size-14 shrink-0 text-3xl" />
                     <div className="min-w-0 flex-1">

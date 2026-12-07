@@ -22,11 +22,11 @@ export function MenuTableEn({
   caption: string;
 }) {
   return (
-    <figure className="overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+    <figure className="overflow-hidden rounded-2xl bg-card ring-[1.5px] ring-ink">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b p-4 sm:p-5">
         <div>
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Generated plan</p>
-          <p className="tabular mt-1 text-2xl font-semibold">
+          <p className="tabular mt-1 font-heading text-2xl font-black">
             {euroEn(total)}{" "}
             <span className="text-sm font-normal text-muted-foreground">
               of shopping · {meals.length} meals · budget {euroEn(budget)}
@@ -85,7 +85,7 @@ export function MenuTableEn({
 export function ShoppingListEn({ list, total }: { list: ShoppingListData; total: number }) {
   const groups = CATEGORY_ORDER.map((c) => ({ c, items: list.items.filter((i) => i.category === c) })).filter((g) => g.items.length > 0);
   return (
-    <div className="rounded-2xl bg-card ring-1 ring-border">
+    <div className="rounded-2xl bg-card ring-[1.5px] ring-ink">
       <div className="flex items-end justify-between gap-3 border-b p-4 sm:p-5">
         <p className="text-sm text-muted-foreground">{list.items.length} items to buy, grouped by aisle</p>
         <p className="tabular text-xl font-semibold">{euroEn(total)}</p>

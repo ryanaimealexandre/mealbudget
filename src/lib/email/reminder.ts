@@ -3,13 +3,14 @@
  * aucune image externe). Une seule langue, celle choisie par l'utilisateur.
  */
 
+// Charte « Marché » : tomate (actions), encre (texte), abricot (fond).
 const C = {
-  green: "#173f2f",
-  green2: "#4f8f5f",
-  cream: "#faf8f3",
-  text: "#10241b",
-  muted: "#5c6a62",
-  border: "#e5e0d4",
+  green: "#c7341a",
+  green2: "#c7341a",
+  cream: "#fff1dc",
+  text: "#2a1a12",
+  muted: "#6b5444",
+  border: "#e6cfa9",
 };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 

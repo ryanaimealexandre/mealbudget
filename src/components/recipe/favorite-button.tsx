@@ -70,7 +70,7 @@ export function FavoriteButton({
       aria-label={label}
       title={active ? t("Retirer des favoris") : t("Ajouter aux favoris")}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-full bg-card/90 shadow-sm ring-1 ring-border backdrop-blur transition hover:scale-105",
+        "inline-flex size-9 items-center justify-center rounded-full bg-card/90 shadow-sm ring-[1.5px] ring-ink backdrop-blur transition hover:scale-105",
         active ? "text-rose-600" : "text-muted-foreground hover:text-rose-600",
         className,
       )}

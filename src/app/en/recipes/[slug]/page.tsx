@@ -121,7 +121,7 @@ async function RecipeContentEn({ params }: { params: Promise<{ slug: string }> }
                 { icon: ChefHat, label: "Difficulty", value: DIFFICULTY_LABELS_EN[recipe.difficulty] },
                 { icon: Flame, label: "Calories", value: `~${facts.kcalPerPortion} kcal` },
               ].map((f) => (
-                <div key={f.label} className="rounded-xl bg-card p-3 ring-1 ring-border">
+                <div key={f.label} className="rounded-xl bg-card p-3 ring-[1.5px] ring-ink">
                   <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <f.icon className="size-3.5" />
                     {f.label}
@@ -154,7 +154,7 @@ async function RecipeContentEn({ params }: { params: Promise<{ slug: string }> }
             </div>
           </header>
 
-          <section aria-labelledby="method" className="rounded-2xl bg-card p-5 ring-1 ring-border">
+          <section aria-labelledby="method" className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
             <h2 id="method" className="mb-4 text-lg font-semibold">
               Method
             </h2>
@@ -178,7 +178,7 @@ async function RecipeContentEn({ params }: { params: Promise<{ slug: string }> }
         </div>
 
         <aside className="space-y-4">
-          <section aria-labelledby="ingredients" className="rounded-2xl bg-card p-5 ring-1 ring-border">
+          <section aria-labelledby="ingredients" className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
             <h2 id="ingredients" className="mb-1 text-lg font-semibold">
               Ingredients
             </h2>
@@ -254,7 +254,7 @@ async function RecipeContentEn({ params }: { params: Promise<{ slug: string }> }
           <ul className="flex flex-wrap gap-2">
             {plans.map((p) => (
               <li key={p.slug}>
-                <Link href={`/en/meal-plans/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-1 ring-border hover:bg-muted">
+                <Link href={`/en/meal-plans/${p.slug}`} className="inline-block rounded-full bg-card px-4 py-2 text-sm ring-[1.5px] ring-ink hover:bg-muted">
                   {p.navLabel}
                 </Link>
               </li>

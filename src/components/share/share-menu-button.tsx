@@ -78,7 +78,7 @@ function ShareDialog({ plan, onClose }: { plan: WeeklyPlan; onClose: () => void 
             {t("Une image avec tes plats et le prix du panier, sans aucune info personnelle. Parfait pour une story.")}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-xl bg-muted ring-1 ring-border">
+        <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-xl bg-muted ring-[1.5px] ring-ink">
           {failed ? (
             <p className="p-6 text-center text-sm text-muted-foreground">{t("Impossible de créer l'image pour l'instant. Réessaie dans un instant.")}</p>
           ) : file ? (

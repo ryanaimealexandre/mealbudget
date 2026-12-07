@@ -7,7 +7,7 @@ import { PRICE_DISCLAIMER } from "@/lib/site";
 export function MenuShoppingList({ list, total }: { list: ShoppingListData; total: number }) {
   const groups = CATEGORY_ORDER.map((c) => ({ c, items: list.items.filter((i) => i.category === c) })).filter((g) => g.items.length > 0);
   return (
-    <div className="rounded-2xl bg-card ring-1 ring-border">
+    <div className="rounded-2xl bg-card ring-[1.5px] ring-ink">
       <div className="flex items-end justify-between gap-3 border-b p-4 sm:p-5">
         <p className="text-sm text-muted-foreground">
           {list.items.length} produits à acheter, regroupés par rayon

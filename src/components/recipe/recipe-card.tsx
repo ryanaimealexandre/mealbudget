@@ -24,7 +24,7 @@ export function RecipeCard({ recipe, locale: forced }: { recipe: Recipe; locale?
       <FavoriteButton recipeId={recipe.id} recipeName={name} className="absolute top-5 right-5 z-10" />
       <Link
         href={f.recipeHref(recipe)}
-        className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-3 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
+        className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-3 ring-[1.5px] ring-ink transition hover:-translate-y-0.5 hover:shadow-md"
       >
         <RecipeVisual recipe={recipe} />
         <div className="space-y-1.5 px-1 pb-1">

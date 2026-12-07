@@ -71,7 +71,7 @@ function GeneratorForm() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <form
-          className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-8"
+          className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-8"
           onSubmit={(e) => {
             e.preventDefault();
             void onSubmit();
@@ -91,7 +91,7 @@ function GeneratorForm() {
         <aside className="hidden lg:block">
           <div className="sticky top-6 space-y-4 rounded-2xl bg-brand-700 p-6 text-primary-foreground">
             <p className="text-sm text-primary-foreground/70">{t("Ton menu")}</p>
-            <p className="tabular text-4xl font-semibold">{f.euroRound(draft.budget || 0)}</p>
+            <p className="tabular font-heading text-4xl font-black">{f.euroRound(draft.budget || 0)}</p>
             <ul className="space-y-1.5 text-sm text-primary-foreground/85">
               <li>{t(draft.people > 1 ? "{count} personnes" : "{count} personne", { count: draft.people })}</li>
               <li>{draft.slots.map((s) => f.slot(s)).join(" · ") || t("Aucun repas")}</li>

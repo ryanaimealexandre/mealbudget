@@ -39,7 +39,7 @@ export default function StudentPage() {
 
       <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
         {counts.map((c) => (
-          <div key={c.id} className="rounded-2xl bg-card p-4 ring-1 ring-border">
+          <div key={c.id} className="rounded-2xl bg-card p-4 ring-[1.5px] ring-ink">
             <GraduationCap className="size-4 text-brand-500" />
             <p className="mt-2 text-sm font-medium leading-snug">
               <T>{c.label}</T>

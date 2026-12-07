@@ -95,7 +95,7 @@ export function SharedListView({
 
   if (gone) {
     return (
-      <div className="rounded-2xl bg-card p-8 text-center ring-1 ring-border">
+      <div className="rounded-2xl bg-card p-8 text-center ring-[1.5px] ring-ink">
         <h1 className="mb-2 text-xl font-semibold">{t("Ce lien de partage n'est plus actif.")}</h1>
         <p className="text-sm text-muted-foreground">{t("Demande un nouveau lien à la personne qui t'a envoyé la liste.")}</p>
       </div>
@@ -131,7 +131,7 @@ export function SharedListView({
           <h2 id={`cat-${g.category}`} className="mb-2 text-sm font-semibold text-muted-foreground">
             {f.category(g.category)}
           </h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-[1.5px] ring-ink">
             {g.items.map((item) => {
               const checked = Boolean(state.checked[item.ingredientId]);
               const packs = state.packs[item.ingredientId] ?? item.packs;

@@ -20,13 +20,13 @@ export function BudgetSummary({ summary, basketTotal }: { summary: PlanSummary; 
   const f = useFmt();
 
   return (
-    <section aria-labelledby="budget-title" className="rounded-2xl bg-card p-5 ring-1 ring-border">
+    <section aria-labelledby="budget-title" className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="budget-title" className="text-sm font-medium text-muted-foreground">
             {t("Panier estimé")}
           </h2>
-          <p className="tabular mt-1 text-3xl font-semibold">
+          <p className="tabular mt-1 font-heading text-3xl font-black">
             {f.euro(basketTotal)}
             <span className="ml-2 text-base font-normal text-muted-foreground">/ {f.euro(summary.budget)}</span>
           </p>
@@ -84,7 +84,7 @@ export function SavingsPanel({
   const t = useT();
   const f = useFmt();
   return (
-    <section aria-labelledby="savings-title" className="rounded-2xl bg-card p-5 ring-1 ring-border">
+    <section aria-labelledby="savings-title" className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
       <h2 id="savings-title" className="flex items-center gap-2 text-sm font-medium">
         <PiggyBank className="size-4 text-brand-500" />
         {t("Économies potentielles")}
@@ -93,7 +93,7 @@ export function SavingsPanel({
         <p className="mt-2 text-sm text-muted-foreground">{t("Ton menu est déjà optimisé : aucun remplacement ne baisse le panier.")}</p>
       ) : (
         <>
-          <p className="tabular mt-1 text-2xl font-semibold text-success">−{f.euro(total)}</p>
+          <p className="tabular mt-1 font-heading text-2xl font-black text-success">−{f.euro(total)}</p>
           <ul className="mt-3 space-y-2">
             {suggestions.map((s) => {
               const meal = meals[s.mealIndex];

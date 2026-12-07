@@ -90,7 +90,7 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="mt-6 flex items-start gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
+    <div className="mt-6 flex items-start gap-3 rounded-2xl bg-card p-4 ring-[1.5px] ring-ink">
       <Download className="mt-0.5 size-5 shrink-0 text-brand-500" aria-hidden="true" />
       <div className="flex-1 text-sm">
         <p className="font-medium">{t("Installe MealBudget sur ton téléphone")}</p>

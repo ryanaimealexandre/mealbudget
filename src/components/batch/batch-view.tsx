@@ -124,7 +124,7 @@ function Step({
 }) {
   if (hidden) return null;
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-border">
+    <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
       <h2 className="mb-3 flex items-center gap-2 font-semibold">
         <span className="flex size-7 items-center justify-center rounded-full bg-brand-50 text-sm text-brand-700">{n}</span>
         <Icon className="size-4 text-brand-500" aria-hidden="true" />
@@ -164,7 +164,7 @@ function DishRow({ dish }: { dish: BatchDish }) {
   const recipe = getRecipe(dish.recipeId);
   return (
     <li>
-      <Link href={href(dish)} className="flex items-center gap-3 rounded-xl p-2 ring-1 ring-border transition hover:bg-muted/50">
+      <Link href={href(dish)} className="flex items-center gap-3 rounded-xl p-2 ring-[1.5px] ring-ink transition hover:bg-muted/50">
         <RecipeVisual recipe={recipe} size="sm" className="size-11 shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{f.recipeName(recipe)}</span>
@@ -190,7 +190,7 @@ function LaterList({ dishes }: { dishes: BatchDish[] }) {
     <section>
       <h2 className="mb-1 font-semibold">{t("Le reste de la semaine")}</h2>
       <p className="mb-3 text-sm text-muted-foreground">{t("Ces plats sont meilleurs frais : prépare-les le jour même.")}</p>
-      <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-[1.5px] ring-ink">
         {dishes.map((d) => (
           <li key={d.recipeId}>
             <Link href={href(d)} className="flex items-center justify-between gap-3 p-3 text-sm hover:bg-muted/50">

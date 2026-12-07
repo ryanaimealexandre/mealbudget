@@ -46,18 +46,17 @@ export async function GET(request: Request) {
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f7f5ef", padding: 72, color: "#13261d" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fff1dc", padding: 72, color: "#2a1a12" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: "#173f2f", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ width: 26, height: 26, borderRadius: 13, background: "#a6d38c" }} />
+          <div style={{ width: 56, height: 56, borderRadius: 16, background: "#ee4b2b", border: "4px solid #2a1a12", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 26, height: 26, borderRadius: 13, background: "#ffc21a", border: "3px solid #2a1a12" }} />
           </div>
-          <div style={{ fontSize: 40, display: "flex" }}>
-            <span>Meal</span>
-            <span style={{ color: "#3d8a52" }}>Budget</span>
+          <div style={{ fontSize: 40, display: "flex", color: "#c7341a" }}>
+            <span>mealbudget</span>
           </div>
         </div>
 
-        <div style={{ marginTop: 64, display: "flex", flexDirection: "column", background: "#173f2f", borderRadius: 40, padding: "48px 56px", color: "#ffffff" }}>
+        <div style={{ marginTop: 64, display: "flex", flexDirection: "column", background: "#c7341a", border: "5px solid #2a1a12", boxShadow: "10px 10px 0 #2a1a12", borderRadius: 40, padding: "48px 56px", color: "#ffffff" }}>
           <div style={{ fontSize: 40, opacity: 0.8 }}>{title}</div>
           <div style={{ fontSize: 112, marginTop: 8, letterSpacing: -2 }}>{euro(total, en)}</div>
           <div style={{ fontSize: 32, opacity: 0.8, marginTop: 8 }}>{sub}</div>
@@ -65,16 +64,16 @@ export async function GET(request: Request) {
 
         <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 14, flexGrow: 1 }}>
           {recipes.map((r, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", background: "#ffffff", borderRadius: 24, padding: "20px 28px", fontSize: 34 }}>
-              <div style={{ width: 210, color: "#5b6b62", display: "flex" }}>{dayLabel(i)}</div>
+            <div key={i} style={{ display: "flex", alignItems: "center", background: "#fffbf4", border: "3px solid #2a1a12", borderRadius: 24, padding: "20px 28px", fontSize: 34 }}>
+              <div style={{ width: 210, color: "#6b5444", display: "flex" }}>{dayLabel(i)}</div>
               <div style={{ flex: 1, display: "flex" }}>{en ? recipeEn(r!).name : r!.name}</div>
             </div>
           ))}
         </div>
 
-        <div style={{ marginTop: 32, display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#5b6b62" }}>
+        <div style={{ marginTop: 32, display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#6b5444" }}>
           <span>{en ? "Planned with" : "Menu préparé avec"}</span>
-          <span style={{ color: "#173f2f", fontSize: 34 }}>mealbudget.eu</span>
+          <span style={{ color: "#c7341a", fontSize: 34 }}>mealbudget.eu</span>
         </div>
       </div>
     ),

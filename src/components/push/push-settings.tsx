@@ -78,7 +78,7 @@ export function PushSettings() {
   };
 
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6" aria-labelledby="push-title">
+    <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-6" aria-labelledby="push-title">
       <h2 id="push-title" className="flex items-center gap-2 text-lg font-semibold">
         <BellRing className="size-5 text-brand-500" aria-hidden="true" />
         {t("Notifications")}

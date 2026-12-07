@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Planificateur de repas économique avec liste de courses automatique.",
     start_url: "/tableau-de-bord",
     display: "standalone",
-    background_color: "#faf8f3",
-    theme_color: "#173f2f",
+    background_color: "#fff1dc",
+    theme_color: "#fff1dc",
     lang: "fr",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },

@@ -43,7 +43,7 @@ async function UnsubscribeResult({ searchParams }: { searchParams: Search }) {
   const ok = status === "ok";
   return (
     <div className="container-page flex min-h-[60vh] items-center justify-center py-16" lang={lang === "en" ? "en" : "fr"}>
-      <div className="max-w-md rounded-2xl bg-card p-8 text-center ring-1 ring-border">
+      <div className="max-w-md rounded-2xl bg-card p-8 text-center ring-[1.5px] ring-ink">
         {ok ? (
           <CheckCircle2 className="mx-auto mb-4 size-10 text-success" aria-hidden="true" />
         ) : (
@@ -55,7 +55,7 @@ async function UnsubscribeResult({ searchParams }: { searchParams: Search }) {
           <Link href="/profil" className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
             {c.profile}
           </Link>
-          <Link href={lang === "en" ? "/en" : "/"} className="rounded-xl px-4 py-2 text-sm font-medium ring-1 ring-border">
+          <Link href={lang === "en" ? "/en" : "/"} className="rounded-xl px-4 py-2 text-sm font-medium ring-[1.5px] ring-ink">
             {c.home}
           </Link>
         </div>

@@ -152,10 +152,10 @@ function ShoppingContent() {
         <div className="space-y-6">
           {groups.map((g) => (
             <section key={g.category} aria-labelledby={`cat-${g.category}`}>
-              <h2 id={`cat-${g.category}`} className="mb-2 text-sm font-semibold text-muted-foreground">
+              <h2 id={`cat-${g.category}`} className="mb-2 font-sans text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
                 {f.category(g.category)}
               </h2>
-              <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+              <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-card ring-[1.5px] ring-ink">
                 {g.items.map((item) => (
                   <ShoppingRow
                     key={item.ingredientId}
@@ -187,7 +187,7 @@ function ShoppingContent() {
           ))}
 
           {list.pantryChecks.length > 0 && (
-            <section aria-labelledby="pantry-title" className="rounded-2xl border border-dashed p-4">
+            <section aria-labelledby="pantry-title" className="rounded-3xl border-2 border-dashed border-ink/40 p-4">
               <h2 id="pantry-title" className="text-sm font-semibold">
                 {t("Déjà chez toi : à sortir des placards")}
               </h2>
@@ -196,7 +196,7 @@ function ShoppingContent() {
               </p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {list.pantryChecks.map((i) => (
-                  <li key={i.ingredientId} className="rounded-full bg-muted px-3 py-1 text-xs">
+                  <li key={i.ingredientId} className="rounded-full bg-leaf px-3 py-1 text-xs font-semibold text-ink">
                     {f.ingredientName(i.ingredientId)} · {f.qty(i.needed, getIngredient(i.ingredientId))}
                   </li>
                 ))}
@@ -228,9 +228,9 @@ function ShoppingContent() {
         </div>
 
         <aside className="order-first space-y-4 xl:sticky xl:top-6 xl:order-none xl:self-start">
-          <section className="rounded-2xl bg-brand-700 p-5 text-primary-foreground">
+          <section className="rounded-[1.75rem] bg-ink p-5 text-paper shadow-hard-lg shadow-tomato">
             <h2 className="text-sm text-primary-foreground/70">{t("Total du panier")}</h2>
-            <p className="tabular mt-1 text-3xl font-semibold">{f.euro(totals.total)}</p>
+            <p className="tabular mt-1 font-heading text-3xl font-black">{f.euro(totals.total)}</p>
             <p className={cn("mt-1 text-sm", over ? "text-[#ffd8a8]" : "text-primary-foreground/75")}>
               {over
                 ? t("Dépasse ton budget de {amount}", { amount: f.euro(totals.total - plan.input.budget) })
@@ -241,7 +241,7 @@ function ShoppingContent() {
                 <span>{t("{checked}/{count} achetés", { checked: totals.checkedCount, count: totals.count })}</span>
                 <span className="tabular">{f.euro(totals.checkedTotal)}</span>
               </div>
-              <Progress value={totals.progress * 100} className="h-2 bg-white/15 [&>[data-slot=progress-indicator]]:bg-brand-300" aria-label={t("Progression des courses")} />
+              <Progress value={totals.progress * 100} className="h-3 bg-white/15 [&>[data-slot=progress-indicator]]:rounded-full [&>[data-slot=progress-indicator]]:bg-mustard" aria-label={t("Progression des courses")} />
             </div>
           </section>
           <SpentInput plan={plan} />
@@ -282,11 +282,16 @@ function ShoppingRow({
   const checkboxId = `chk-${item.ingredientId}`;
 
   return (
-    <li className={cn("flex flex-col gap-3 p-3 sm:flex-row sm:items-center", checked && "bg-muted/50")}>
+    <li className={cn("flex flex-col gap-3 p-3 transition-colors sm:flex-row sm:items-center", checked && "bg-leaf/40")}>
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <Checkbox id={checkboxId} checked={checked} onCheckedChange={onToggle} className="mt-0.5 size-5 rounded-md" />
+        <Checkbox
+          id={checkboxId}
+          checked={checked}
+          onCheckedChange={onToggle}
+          className="mt-0.5 size-6 rounded-lg border-2 border-ink"
+        />
         <label htmlFor={checkboxId} className="min-w-0 flex-1 cursor-pointer">
-          <span className={cn("block font-medium", checked && "text-muted-foreground line-through")}>{name}</span>
+          <span className={cn("block font-semibold", checked && "text-muted-foreground line-through")}>{name}</span>
           <span className="block text-xs text-muted-foreground">
             {t("Il te faut {qty}", { qty: f.qty(item.needed, ing) })} · {f.packLabel(item.ingredientId)}
           </span>
@@ -302,7 +307,7 @@ function ShoppingRow({
       </div>
 
       <div className="flex items-center justify-between gap-3 pl-8 sm:pl-0">
-        <div className="flex items-center rounded-full border bg-card" role="group" aria-label={t("Quantité de {name}", { name })}>
+        <div className="flex items-center rounded-full border-[1.5px] border-ink bg-card" role="group" aria-label={t("Quantité de {name}", { name })}>
           <button
             type="button"
             className="flex size-8 items-center justify-center rounded-full hover:bg-muted disabled:opacity-40"

@@ -13,7 +13,7 @@ import { useAppStore, useHydrated } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 
 /** Couleur des barres « payé » (validée : contraste ≥ 3:1 sur fond blanc, chroma suffisante). */
-const BAR = "#3d8a52";
+const BAR = "#1f7a4c";
 const CHART_H = 180;
 
 export function SpendingView() {
@@ -77,7 +77,7 @@ function SpendingContent({ stats }: { stats: ReturnType<typeof spendingHistory> 
         </p>
       )}
 
-      <section className="rounded-2xl bg-card p-5 ring-1 ring-border" aria-labelledby="spending-chart">
+      <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink" aria-labelledby="spending-chart">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="spending-chart" className="font-semibold">
             {t("Payé chaque semaine")}
@@ -100,7 +100,7 @@ function SpendingContent({ stats }: { stats: ReturnType<typeof spendingHistory> 
         <h2 id="spending-table" className="mb-2 font-semibold">
           {t("Détail par semaine")}
         </h2>
-        <div className="overflow-x-auto rounded-2xl bg-card ring-1 ring-border">
+        <div className="overflow-x-auto rounded-2xl bg-card ring-[1.5px] ring-ink">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground">
               <tr className="border-b">
@@ -134,12 +134,12 @@ function SpendingContent({ stats }: { stats: ReturnType<typeof spendingHistory> 
 
 function Stat({ icon: Icon, label, value, hint }: { icon: typeof Wallet; label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl bg-card p-4 ring-1 ring-border">
+    <div className="rounded-2xl bg-card p-4 ring-[1.5px] ring-ink">
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Icon className="size-3.5" aria-hidden="true" />
         {label}
       </p>
-      <p className="tabular mt-1 text-2xl font-semibold">{value}</p>
+      <p className="tabular mt-1 font-heading text-2xl font-black">{value}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -192,7 +192,7 @@ function Chart({ weeks, weekLabel }: { weeks: SpendingWeek[]; weekLabel: (iso: s
       </div>
       {hover !== null && weeks[hover] && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg bg-popover px-3 py-2 text-xs shadow-md ring-1 ring-border"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg bg-popover px-3 py-2 text-xs shadow-md ring-[1.5px] ring-ink"
           style={{ left: `${((hover + 0.5) / weeks.length) * 100}%` }}
           role="status"
         >

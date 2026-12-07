@@ -57,7 +57,7 @@ function FridgeContent() {
         description="Indique ce qu'il te reste : on te montre ce que tu peux cuisiner avec, sans courses ou presque."
       />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <section aria-labelledby="fridge-stock" className="h-fit rounded-2xl bg-card p-5 ring-1 ring-border lg:sticky lg:top-6">
+        <section aria-labelledby="fridge-stock" className="h-fit rounded-2xl bg-card p-5 ring-[1.5px] ring-ink lg:sticky lg:top-6">
           <h2 id="fridge-stock" className="mb-1 flex items-center gap-2 font-semibold">
             <Refrigerator className="size-4 text-brand-500" aria-hidden="true" />
             {t("Ce que j'ai chez moi")}
@@ -127,7 +127,7 @@ function FridgeCard({ match, people }: { match: FridgeMatch; people: number }) {
   return (
     <Link
       href={href}
-      className="group flex h-full gap-3 rounded-2xl bg-card p-3 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex h-full gap-3 rounded-2xl bg-card p-3 ring-[1.5px] ring-ink transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <RecipeVisual recipe={recipe} size="sm" className="size-14 shrink-0" />
       <div className="min-w-0 flex-1 space-y-1.5">

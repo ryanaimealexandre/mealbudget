@@ -62,7 +62,7 @@ export function DislikeButton({
       aria-label={active ? t("Ne plus refuser {name}", { name: recipeName }) : t("Je n'aime pas {name}", { name: recipeName })}
       title={active ? t("Ne plus refuser ce plat") : t("Je n'aime pas : ne plus me le proposer")}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-full bg-card/90 shadow-sm ring-1 ring-border backdrop-blur transition hover:scale-105",
+        "inline-flex size-9 items-center justify-center rounded-full bg-card/90 shadow-sm ring-[1.5px] ring-ink backdrop-blur transition hover:scale-105",
         active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         className,
       )}

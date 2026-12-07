@@ -63,32 +63,32 @@ export function ChallengesView() {
       <PageHeader title="Défis" description="Relève des défis budget et débloque des badges, semaine après semaine." />
 
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl bg-brand-700 p-5 text-primary-foreground">
-          <p className="flex items-center gap-1.5 text-xs text-primary-foreground/75">
+        <div className="rounded-3xl bg-mustard p-5 text-ink ring-2 ring-ink">
+          <p className="flex items-center gap-1.5 text-xs text-ink/75">
             <Flame className="size-3.5" aria-hidden="true" />
             {t("Série en cours")}
           </p>
-          <p className="tabular mt-1 text-3xl font-semibold">
+          <p className="tabular mt-1 font-heading text-3xl font-black">
             {t(stats.streak > 1 ? "{count} semaines" : "{count} semaine", { count: stats.streak })}
           </p>
-          <p className="text-xs text-primary-foreground/75">{t("sous le budget, d'affilée")}</p>
+          <p className="text-xs text-ink/75">{t("sous le budget, d'affilée")}</p>
         </div>
-        <div className="rounded-2xl bg-card p-5 ring-1 ring-border">
+        <div className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Trophy className="size-3.5" aria-hidden="true" />
             {t("Badges obtenus")}
           </p>
-          <p className="tabular mt-1 text-3xl font-semibold">
+          <p className="tabular mt-1 font-heading text-3xl font-black">
             {stats.earnedCount}/{stats.badges.length}
           </p>
           <p className="text-xs text-muted-foreground">{t("Meilleure série : {count}", { count: stats.bestStreak })}</p>
         </div>
-        <div className="rounded-2xl bg-card p-5 ring-1 ring-border">
+        <div className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <PiggyBank className="size-3.5" aria-hidden="true" />
             {stats.savedVsBudget >= 0 ? t("Économisé par rapport au budget") : t("Dépassement du budget")}
           </p>
-          <p className="tabular mt-1 text-3xl font-semibold">{f.euro(Math.abs(stats.savedVsBudget))}</p>
+          <p className="tabular mt-1 font-heading text-3xl font-black">{f.euro(Math.abs(stats.savedVsBudget))}</p>
           <p className="text-xs text-muted-foreground">{t("sur les semaines où tu as noté ton ticket")}</p>
         </div>
       </div>
@@ -137,7 +137,7 @@ function BadgeIcon({ id, earned }: { id: BadgeId; earned: boolean }) {
     <span
       className={cn(
         "flex size-12 shrink-0 items-center justify-center rounded-2xl",
-        earned ? "bg-amber-100 text-amber-700" : "bg-muted text-muted-foreground",
+        earned ? "bg-mustard text-ink ring-2 ring-ink" : "bg-muted text-muted-foreground",
       )}
     >
       <Icon className="size-6" aria-hidden="true" />
@@ -152,13 +152,13 @@ function BadgeCard({ badge }: { badge: Badge }) {
   const { value, goal } = badge.progress;
   const fmt = (n: number) => (info.euros ? f.euroRound(n) : String(n));
   return (
-    <div className={cn("flex h-full gap-3 rounded-2xl p-4 ring-1", badge.earned ? "bg-card ring-amber-200" : "bg-card/60 ring-border")}>
+    <div className={cn("flex h-full gap-3 rounded-2xl p-4 ring-1", badge.earned ? "bg-card ring-ink shadow-hard" : "bg-card/60 ring-border")}>
       <BadgeIcon id={badge.id} earned={badge.earned} />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t(info.title)}</p>
         <p className="text-sm text-muted-foreground">{t(info.how)}</p>
         {badge.earned ? (
-          <p className="mt-2 text-xs font-medium text-amber-700">{t("Obtenu")}</p>
+          <p className="mt-2 text-xs font-bold text-basil">{t("Obtenu")}</p>
         ) : goal > 1 ? (
           <div className="mt-2">
             <div

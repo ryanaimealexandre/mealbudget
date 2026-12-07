@@ -47,7 +47,7 @@ export function SpentInput({ plan }: { plan: WeeklyPlan }) {
   const diff = spent === null ? 0 : plan.input.budget - spent;
 
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-border">
+    <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink">
       <h2 className="flex items-center gap-2 font-semibold">
         <Receipt className="size-4 text-brand-500" aria-hidden="true" />
         {t("Ton ticket de caisse")}
@@ -74,7 +74,7 @@ export function SpentInput({ plan }: { plan: WeeklyPlan }) {
       ) : (
         <div className="mt-3 space-y-1">
           <p className="flex items-center justify-between">
-            <span className="tabular text-2xl font-semibold">{f.euro(spent ?? 0)}</span>
+            <span className="tabular font-heading text-2xl font-black">{f.euro(spent ?? 0)}</span>
             <Button variant="ghost" size="icon-sm" onClick={() => setEditing(true)} aria-label={t("Modifier le montant")}>
               <Pencil />
             </Button>

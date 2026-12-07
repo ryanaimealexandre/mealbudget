@@ -87,7 +87,7 @@ export function PricingCards({ paymentsEnabled, locale: forced }: { paymentsEnab
             )}
             <h3 className="text-lg font-semibold">{t(offer.name)}</h3>
             <p className={cn("text-sm", highlight ? "text-primary-foreground/70" : "text-muted-foreground")}>{t(offer.tagline)}</p>
-            <p className="tabular mt-5 text-4xl font-semibold">
+            <p className="tabular mt-5 font-heading text-4xl font-black">
               {offer.price === 0 ? (en ? "€0" : "0 €") : f.euro(offer.price)}
               <span className={cn("text-base font-normal", highlight ? "text-primary-foreground/70" : "text-muted-foreground")}>
                 {offer.period && t(offer.period)}
@@ -127,7 +127,7 @@ export function PricingCards({ paymentsEnabled, locale: forced }: { paymentsEnab
         ))}
       </div>
       {paymentsEnabled && tier !== "premium" && (
-        <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-2xl bg-card p-4 text-sm ring-1 ring-border">
+        <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-2xl bg-card p-4 text-sm ring-[1.5px] ring-ink">
           <Checkbox id="waiver" checked={waiver} onCheckedChange={(v) => setWaiver(v === true)} className="mt-0.5" />
           <label htmlFor="waiver" className="leading-snug text-muted-foreground">
             {t(

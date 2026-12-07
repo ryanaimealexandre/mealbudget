@@ -57,7 +57,7 @@ export function ReminderSettings() {
   const { user, state, saving, update } = useReminder();
   if (!user || !state) return null;
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+    <section className="rounded-2xl bg-card p-5 ring-[1.5px] ring-ink sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-semibold">
