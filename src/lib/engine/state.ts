@@ -21,6 +21,13 @@ export type Slot = { day: number; slot: MealSlot; leftoverDay?: number };
 export const WEIGHTS = {
   /** Chaque euro au-delà du budget coûte 1 € + cette pénalité. */
   overBudget: 2,
+  /** Pénalité supplémentaire par euro au-delà du budget réel (la cible est à 97 %). */
+  overRealBudget: 10,
+  /**
+   * Poids d'un euro économisé SOUS le budget. Inférieur à 1 : le moteur reste économe,
+   * mais n'échange plus toute la variété du menu contre quelques centimes.
+   */
+  savings: 0.4,
   /** Part de la valeur des produits périssables non consommés comptée comme gaspillage. */
   waste: 0.35,
   /** Pénalité de répétition d'un plat principal (par répétition). */
@@ -51,6 +58,12 @@ export const WEIGHTS = {
    * pénalité de répétition : un favori revient plus souvent, sans tourner en boucle.
    */
   liked: 0.35,
+  /**
+   * Amplitude maximale du bonus de nouveauté tiré au hasard pour chaque recette à chaque
+   * génération. Faible devant la pénalité de dépassement : la variété ne fait jamais
+   * sortir du budget, elle départage des menus de coût proche.
+   */
+  novelty: 0.8,
 } as const;
 
 /** Le créneau attend-il un plat froid ? `null` = aucune préférence. */
@@ -235,6 +248,7 @@ export class PlanState {
 
     this.temperaturePenalty += sign * this.temperatureMismatch(slotIndex, c);
     if (c.liked) this.preference -= sign * WEIGHTS.liked * w;
+    this.preference -= sign * c.novelty * w;
 
     const s = this.slots[slotIndex];
     for (const d of s.leftoverDay !== undefined ? [s.day, s.leftoverDay] : [s.day]) {
@@ -247,12 +261,30 @@ export class PlanState {
   // ───────── Objectif & contraintes ─────────
 
   objective(): number {
+    return this.costTerms() + this.qualityTerms();
+  }
+
+  /** Part « prix » de l'objectif : coût du panier et pénalités de dépassement. */
+  costTerms(): number {
     // Marge de sécurité : on vise 3 % sous le budget pour absorber l'imprécision des prix indicatifs.
     const target = this.ctx.input.budget * 0.97;
     const over = Math.max(0, this.shoppingCost - target);
+    // Au-delà du budget réel (et pas seulement de la cible), la pénalité devient très forte :
+    // les bonus de variété ne doivent jamais faire dépasser le budget de l'utilisateur.
+    const overReal = Math.max(0, this.shoppingCost - this.ctx.input.budget);
+    // Mode variété : plafond de dépense fixé à partir du menu le plus économique.
+    const overCap = Math.max(0, this.shoppingCost - this.ctx.costCap);
     return (
-      this.shoppingCost +
-      over * WEIGHTS.overBudget +
+      Math.min(this.shoppingCost, target) * this.ctx.savingsWeight +
+      over * (1 + WEIGHTS.overBudget) +
+      overReal * WEIGHTS.overRealBudget +
+      overCap * (1 + WEIGHTS.overBudget)
+    );
+  }
+
+  /** Tout le reste : gaspillage, répétitions, calories, chaud/froid, stock, préférences. */
+  qualityTerms(): number {
+    return (
       this.wasteValue * WEIGHTS.waste +
       this.variety +
       this.kcalPenalty +

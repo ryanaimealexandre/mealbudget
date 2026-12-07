@@ -31,6 +31,11 @@ export type Candidate = {
   eligible: boolean;
   /** Recette aimée par l'utilisateur : légèrement favorisée. */
   liked: boolean;
+  /**
+   * Petit bonus aléatoire tiré à chaque génération (en euros équivalents) : deux menus
+   * générés à la suite ne retombent pas toujours sur les mêmes plats les moins chers.
+   */
+  novelty: number;
 };
 
 export type EngineContext = {
@@ -46,6 +51,10 @@ export type EngineContext = {
   candidates: Candidate[];
   candidateByRecipe: Map<string, number>;
   pools: Record<RecipeKind, number[]>;
+  /** Poids d'un euro économisé sous la cible de budget (1 = menu le plus économique). */
+  savingsWeight: number;
+  /** Plafond de dépense du mode variété (Infinity hors de ce mode). */
+  costCap: number;
 };
 
 export const SLOT_KIND: Record<MealSlot, RecipeKind> = {
@@ -69,6 +78,11 @@ export const STARCH_BASES = [
   "lentilles-vertes",
   "pois-chiches",
   "haricots-rouges",
+  "frites",
+  "gnocchi",
+  "lasagnes",
+  "pate-brisee",
+  "pain-burger",
 ];
 
 type Constraints = Pick<GeneratorInput, "diet" | "allergens" | "excludedIngredients" | "members">;
@@ -135,7 +149,7 @@ function makeCandidate(ctx: EngineContext, recipe: Recipe, eligible: boolean): n
     }
   });
   const liked = Boolean(ctx.input.likedRecipes?.includes(recipe.id));
-  ctx.candidates.push({ idx, recipe, kind: recipe.kind, ings, kcalPerPortion: kcal, base, eligible, liked });
+  ctx.candidates.push({ idx, recipe, kind: recipe.kind, ings, kcalPerPortion: kcal, base, eligible, liked, novelty: 0 });
   ctx.candidateByRecipe.set(recipe.id, idx);
   if (eligible) ctx.pools[recipe.kind].push(idx);
   return idx;
@@ -155,6 +169,8 @@ export function buildContext(input: GeneratorInput, overrides: PriceOverrides = 
     candidates: [],
     candidateByRecipe: new Map(),
     pools: { "petit-dejeuner": [], plat: [] },
+    savingsWeight: 1,
+    costCap: Number.POSITIVE_INFINITY,
   };
   for (const recipe of RECIPES) {
     if (recipeMatchesInput(recipe, input)) makeCandidate(ctx, recipe, true);

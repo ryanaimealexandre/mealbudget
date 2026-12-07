@@ -3,7 +3,24 @@ import { buildContext, SLOT_KIND, SLOT_ORDER, type EngineContext } from "./conte
 import { computePlanCosts } from "./costing";
 import { leftoversEnabled } from "./leftovers";
 import { createRng, shuffle, type Rng } from "./rng";
-import { PlanState, type Slot } from "./state";
+import { PlanState, WEIGHTS, type Slot } from "./state";
+
+/**
+ * Mode variété : part de la marge de budget (cible − coût du menu le plus économique)
+ * que le moteur peut utiliser pour varier les plats, avec un minimum en euros.
+ */
+const VARIETY_HEADROOM_SHARE = 0.35;
+const VARIETY_MIN_ALLOWANCE = 1.5;
+/** Dégradation maximale tolérée sur la qualité hors prix (gaspillage, calories, répétitions…). */
+const VARIETY_QUALITY_TOLERANCE = 1.5;
+
+/** Active (graine + plafond de dépense) ou coupe (null) le mode variété. */
+function setVarietyMode(ctx: EngineContext, mode: { seed: number; cap: number } | null) {
+  const rng = mode ? createRng(mode.seed * 7919 + 13) : null;
+  for (const c of ctx.candidates) c.novelty = rng ? rng() * WEIGHTS.novelty : 0;
+  ctx.savingsWeight = mode ? WEIGHTS.savings : 1;
+  ctx.costCap = mode ? mode.cap : Number.POSITIVE_INFINITY;
+}
 
 export type GenerateOptions = {
   seed?: number;
@@ -12,6 +29,12 @@ export type GenerateOptions = {
   restarts?: number;
   /** Itérations de la recherche locale itérée. */
   iterations?: number;
+  /**
+   * Cherche aussi une variante plus variée du menu (environ 2 fois plus de calcul).
+   * Activé pour les menus générés par les utilisateurs ; désactivé par défaut pour les
+   * exemples publiés, qui doivent montrer le panier le plus économique.
+   */
+  variety?: boolean;
 };
 
 export type GenerateResult =
@@ -188,45 +211,72 @@ export function generatePlan(input: GeneratorInput, options: GenerateOptions = {
   if (missing) return { ok: false, error: missing };
 
   const slots = buildSlots(input);
-  const rng = createRng(seed);
   const restarts = options.restarts ?? 10;
   const iterations = options.iterations ?? 70;
 
-  const localSearch = (state: PlanState) => {
-    for (let round = 0; round < 4; round++) {
-      improve(state, rng);
-      if (!swapRecipes(state)) break;
+  /** Gloutons randomisés + recherche locale itérée ; renvoie le meilleur plan trouvé. */
+  const search = (rng: Rng): PlannedMeal[] | null => {
+    const localSearch = (state: PlanState) => {
+      for (let round = 0; round < 4; round++) {
+        improve(state, rng);
+        if (!swapRecipes(state)) break;
+      }
+    };
+    // 1) Plusieurs constructions gloutonnes randomisées + recherche locale.
+    let best: { meals: PlannedMeal[]; value: number } | null = null;
+    for (let r = 0; r < restarts; r++) {
+      const state = new PlanState(ctx, slots, input.people);
+      try {
+        greedy(state, rng);
+      } catch {
+        continue;
+      }
+      localSearch(state);
+      const value = state.objective();
+      if (!best || value < best.value) best = { meals: state.toMeals(), value };
     }
+    if (!best) return null;
+    // 2) Recherche locale itérée : on perturbe quelques repas du meilleur plan
+    //    puis on ré-optimise ; on garde le résultat s'il est meilleur.
+    for (let it = 0; it < iterations; it++) {
+      const state = PlanState.fromMeals(ctx, best.meals, input.people);
+      perturb(state, rng, 2 + Math.floor(rng() * 4));
+      localSearch(state);
+      const value = state.objective();
+      if (value < best.value - 1e-6) best = { meals: state.toMeals(), value };
+    }
+    return best.meals;
   };
 
-  // 1) Plusieurs constructions gloutonnes randomisées + recherche locale.
-  let best: { meals: PlannedMeal[]; value: number } | null = null;
-  for (let r = 0; r < restarts; r++) {
-    const state = new PlanState(ctx, slots, input.people);
-    try {
-      greedy(state, rng);
-    } catch {
-      continue;
-    }
-    localSearch(state);
-    const value = state.objective();
-    if (!best || value < best.value) best = { meals: state.toMeals(), value };
-  }
-  if (!best) {
+  // Passe A : le menu le plus économique (stock, gaspillage, calories et budget compris).
+  setVarietyMode(ctx, null);
+  let chosen = search(createRng(seed));
+  if (!chosen) {
     return { ok: false, error: "Pas assez de recettes différentes pour remplir la semaine avec ces critères. Assouplis un critère." };
   }
 
-  // 2) Recherche locale itérée : on perturbe quelques repas du meilleur plan
-  //    puis on ré-optimise ; on garde le résultat s'il est meilleur.
-  for (let it = 0; it < iterations; it++) {
-    const state = PlanState.fromMeals(ctx, best.meals, input.people);
-    perturb(state, rng, 2 + Math.floor(rng() * 4));
-    localSearch(state);
-    const value = state.objective();
-    if (value < best.value - 1e-6) best = { meals: state.toMeals(), value };
+  // Passe B : une variante plus variée. Chaque recette reçoit un petit bonus aléatoire et le
+  // moteur peut utiliser une partie de la marge de budget restante. La variante n'est retenue
+  // que si elle reste sous ce plafond, utilise autant le stock et ne dégrade pas le reste
+  // (gaspillage, calories, répétitions, préférences) selon l'objectif d'origine.
+  if (options.variety) {
+    const a = PlanState.fromMeals(ctx, chosen, input.people);
+    const target = input.budget * 0.97;
+    if (a.shoppingCost < target) {
+      const cap = Math.min(target, a.shoppingCost + Math.max(VARIETY_MIN_ALLOWANCE, (target - a.shoppingCost) * VARIETY_HEADROOM_SHARE));
+      setVarietyMode(ctx, { seed, cap });
+      const varied = search(createRng(seed + 1));
+      setVarietyMode(ctx, null);
+      if (varied) {
+        const b = PlanState.fromMeals(ctx, varied, input.people);
+        const keepsStock = b.stockUnused <= a.stockUnused + 0.01;
+        const keepsQuality = b.qualityTerms() <= a.qualityTerms() + VARIETY_QUALITY_TOLERANCE;
+        if (b.shoppingCost <= cap + 1e-6 && keepsStock && keepsQuality) chosen = varied;
+      }
+    }
   }
 
-  const final = PlanState.fromMeals(ctx, best.meals, input.people);
+  const final = PlanState.fromMeals(ctx, chosen, input.people);
   repairBudget(final);
   const meals = final.toMeals();
 

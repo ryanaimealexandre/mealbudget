@@ -77,6 +77,18 @@ export const INGREDIENTS_EN: Record<string, IngredientEn> = {
   sel: { name: "Fine salt", pack: "1 kg pack" },
   poivre: { name: "Ground pepper", pack: "50 g jar" },
   sucre: { name: "Caster sugar", pack: "1 kg pack" },
+  "cordon-bleu": { name: "Turkey cordon bleu", pack: "Pack of 4 (400 g)", piece: { one: "cordon bleu", many: "cordons bleus" } },
+  saucisses: { name: "Frankfurter sausages", pack: "Pack of 10 (350 g)", piece: { one: "sausage", many: "sausages" } },
+  merguez: { name: "Merguez sausages (beef & lamb)", pack: "Tray of 6 (~330 g)", piece: { one: "merguez", many: "merguez" } },
+  chorizo: { name: "Mild chorizo", pack: "100 g pack" },
+  "steak-hache": { name: "Frozen beef burgers (15% fat)", pack: "Box of 10 × 100 g", piece: { one: "burger", many: "burgers" } },
+  nuggets: { name: "Frozen chicken nuggets", pack: "500 g box" },
+  "poisson-pane": { name: "Frozen breaded fish fingers", pack: "Box of 10 (400 g)", piece: { one: "fish finger", many: "fish fingers" } },
+  frites: { name: "Frozen chips", pack: "1 kg bag" },
+  gnocchi: { name: "Potato gnocchi", pack: "500 g pack" },
+  lasagnes: { name: "Lasagne sheets", pack: "500 g pack" },
+  "pate-brisee": { name: "Ready-rolled shortcrust pastry", pack: "230 g roll", piece: { one: "roll", many: "rolls" } },
+  "pain-burger": { name: "Burger buns", pack: "Pack of 4", piece: { one: "bun", many: "buns" } },
 };
 
 export const RECIPES_EN: Record<string, RecipeEn> = {
@@ -764,6 +776,229 @@ export const RECIPES_EN: Record<string, RecipeEn> = {
       "Mash the drained sardines with a fork with the lemon juice.",
       "Spread on the bread.",
       "Serve with the tomato and cucumber as a salad.",
+    ],
+  },
+  crepes: {
+    slug: "homemade-crepes",
+    name: "Homemade crêpes",
+    description: "The batter takes 5 minutes and keeps for 2 days in the fridge.",
+    steps: [
+      "Whisk the flour, egg, sugar and half the milk, then add the rest of the milk a little at a time.",
+      "Heat a lightly buttered frying pan and pour in a small ladle of batter, tilting the pan.",
+      "Cook for 1 minute on each side and spread with jam.",
+    ],
+    tips: "Double the quantities: the batter keeps for 2 days in a sealed bottle in the fridge.",
+  },
+  "cordon-bleu-pates": {
+    slug: "cordon-bleu-with-macaroni",
+    name: "Cordon bleu & macaroni",
+    description: "The school-canteen classic, ready in 15 minutes.",
+    steps: [
+      "Cook the pasta for 9 to 10 minutes in boiling salted water.",
+      "Meanwhile, brown the cordon bleu in the oil for 4 to 5 minutes on each side.",
+      "Drain the pasta, stir in the butter and serve with the cordon bleu.",
+    ],
+  },
+  "cordon-bleu-puree": {
+    slug: "cordon-bleu-with-mash",
+    name: "Cordon bleu & homemade mash",
+    description: "Crispy outside, with buttery mash on the side.",
+    steps: [
+      "Peel the potatoes, cut them into chunks and boil them in salted water for 20 minutes.",
+      "Drain and mash them with the warm milk and the butter.",
+      "Brown the cordon bleu in the oil for 4 to 5 minutes on each side and serve with the mash.",
+    ],
+  },
+  "cordon-bleu-haricots": {
+    slug: "cordon-bleu-with-green-beans",
+    name: "Cordon bleu & green beans",
+    description: "The lighter version, with vegetables instead of pasta.",
+    steps: [
+      "Boil the green beans in salted water for 10 minutes (or microwave for 6 minutes with a splash of water).",
+      "Brown the cordon bleu in the oil for 4 to 5 minutes on each side.",
+      "Toss the beans in the butter and chopped garlic for 2 minutes, then serve.",
+    ],
+  },
+  "nuggets-frites": {
+    slug: "nuggets-and-chips",
+    name: "Nuggets & chips",
+    description: "A treat without a deep fryer: in the oven, air fryer or frying pan.",
+    steps: [
+      "Preheat the oven to 220 °C and spread the chips on a baking tray (or fry them in the oil for 15 minutes, stirring often).",
+      "After 10 minutes, add the nuggets and cook for another 12 to 15 minutes, turning halfway (15 minutes at 200 °C in an air fryer; 8 minutes in a frying pan).",
+      "Serve with the cucumber, sliced.",
+    ],
+  },
+  "steak-frites": {
+    slug: "burger-patty-and-chips",
+    name: "Beef patty & chips",
+    description: "Bistro food at home, without a deep fryer.",
+    steps: [
+      "Bake the chips for 20 to 25 minutes at 220 °C (15 minutes at 200 °C in an air fryer, or 15 minutes in a frying pan with the oil, stirring).",
+      "Cook the beef patty for 8 to 10 minutes in the oven or air fryer, or 3 minutes on each side in a pan if you have a hob.",
+      "Serve with the tomato as a salad.",
+    ],
+  },
+  "steak-pates-tomate": {
+    slug: "beef-patty-pasta-tomato-sauce",
+    name: "Beef patty, pasta & tomato sauce",
+    description: "Simple, filling and ready in 20 minutes.",
+    steps: [
+      "Cook the pasta in boiling salted water.",
+      "Soften the sliced onion for 3 minutes, add the chopped tomatoes and herbs, and simmer for 8 minutes.",
+      "Cook the patty for 3 minutes on each side in another pan and serve with the pasta and sauce.",
+    ],
+  },
+  "burger-frites": {
+    slug: "homemade-burger-and-chips",
+    name: "Homemade burger & chips",
+    description: "Simpler and cheaper than a fast-food meal.",
+    steps: [
+      "Bake the chips for 20 to 25 minutes at 220 °C (15 minutes in an air fryer, or 15 minutes in a frying pan with the oil).",
+      "Cook the patty for 8 to 10 minutes in the oven or air fryer (3 minutes on each side in a pan), adding the cheese on top for the last minute.",
+      "Toast the bun for 2 minutes, then build the burger with mustard, sliced tomato and onion.",
+    ],
+  },
+  "saucisses-lentilles": {
+    slug: "sausages-and-lentils",
+    name: "Sausages & lentils",
+    description: "An everyday stew that tastes even better the next day.",
+    steps: [
+      "Soften the onion and sliced carrots for 3 minutes in a saucepan.",
+      "Add the lentils, the crumbled stock cube and 3 times their volume of water, then simmer for 25 minutes.",
+      "Add the sausages, cut into chunks, for the last 5 minutes to heat them through.",
+    ],
+  },
+  "saucisses-puree": {
+    slug: "sausages-and-mash",
+    name: "Sausages & mash",
+    description: "The comforting combo everyone likes.",
+    steps: [
+      "Peel the potatoes, cut them into chunks and boil them in salted water for 20 minutes.",
+      "Heat the sausages for 5 minutes in barely simmering water (do not boil) or brown them in a pan.",
+      "Mash the potatoes with the warm milk and the butter, then serve with the sausages.",
+    ],
+  },
+  carbonara: {
+    slug: "pasta-carbonara",
+    name: "Pasta carbonara",
+    description: "No cream: the egg makes the sauce, in 15 minutes.",
+    steps: [
+      "Cook the pasta in boiling salted water and keep a small ladle of the cooking water.",
+      "Brown the bacon lardons in a dry pan for 5 minutes. Beat the egg with the cheese and pepper.",
+      "Off the heat, toss the drained pasta with the lardons, beaten egg and a little cooking water until creamy.",
+    ],
+  },
+  "pates-chorizo": {
+    slug: "chorizo-and-pepper-pasta",
+    name: "Chorizo & pepper pasta",
+    description: "A little chorizo flavours the whole dish.",
+    steps: [
+      "Cook the pasta in boiling salted water.",
+      "Fry the diced chorizo, onion and pepper strips for 5 minutes.",
+      "Add the chopped tomatoes, simmer for 5 minutes and toss with the drained pasta.",
+    ],
+  },
+  "gnocchi-tomate-mozza": {
+    slug: "baked-gnocchi-tomato-mozzarella",
+    name: "Baked gnocchi with tomato & mozzarella",
+    description: "Melting and golden, with no need to boil the gnocchi first.",
+    steps: [
+      "Preheat the oven to 200 °C.",
+      "Mix the uncooked gnocchi with the chopped tomatoes, herbs and salt in a dish.",
+      "Top with torn mozzarella and bake for 20 minutes (15 minutes in an air fryer).",
+    ],
+  },
+  "gnocchi-lardons": {
+    slug: "pan-fried-gnocchi-bacon-cream",
+    name: "Pan-fried gnocchi with bacon & cream",
+    description: "Crispy from the pan, ready in 15 minutes.",
+    steps: [
+      "Fry the gnocchi straight from the pack for 6 to 8 minutes, stirring often, until golden.",
+      "Add the lardons and sliced onion and cook for another 4 minutes.",
+      "Pour in the cream, add pepper, let it thicken for 1 minute and serve.",
+    ],
+  },
+  "poisson-pane-riz": {
+    slug: "fish-fingers-rice-and-peas",
+    name: "Fish fingers, rice & peas",
+    description: "The fish even fussy eaters will eat.",
+    steps: [
+      "Boil the rice in salted water for 12 minutes, adding the peas for the last 5 minutes.",
+      "Fry the fish fingers in the oil for 4 minutes on each side (or bake for 15 minutes at 220 °C).",
+      "Drain the rice and peas, stir in the butter and serve with a lemon wedge.",
+    ],
+  },
+  "quiche-lorraine": {
+    slug: "quiche-lorraine",
+    name: "Quiche lorraine",
+    description: "The real thing, with pastry: one quiche makes 4 portions.",
+    steps: [
+      "Preheat the oven to 200 °C and unroll the pastry into a tin, keeping its paper.",
+      "Scatter over the lardons and cheese, then pour in the eggs beaten with the milk and cream.",
+      "Bake for 30 to 35 minutes until golden (25 minutes at 170 °C in an air fryer).",
+    ],
+  },
+  "tarte-tomate": {
+    slug: "tomato-mustard-tart",
+    name: "Tomato & mustard tart",
+    description: "A vegetarian summer tart with 4 ingredients.",
+    steps: [
+      "Preheat the oven to 200 °C and unroll the pastry into a tin.",
+      "Spread the mustard over the base, sprinkle with cheese and cover with sliced tomatoes.",
+      "Add the herbs and bake for 30 minutes (25 minutes in an air fryer).",
+    ],
+  },
+  lasagnes: {
+    slug: "lasagne-bolognese",
+    name: "Lasagne bolognese",
+    description: "The big family dish, made on Sunday for the week ahead.",
+    steps: [
+      "Fry the onion and mince for 6 minutes, add the chopped tomatoes and simmer for 15 minutes.",
+      "For the white sauce, melt the butter, stir in the flour, then whisk in the milk until it thickens.",
+      "In a dish, layer lasagne sheets, bolognese and white sauce, finishing with white sauce and cheese.",
+      "Bake for 35 minutes at 180 °C.",
+    ],
+    tips: "Portions freeze very well: make a big dish and keep some for busy evenings.",
+  },
+  "couscous-merguez": {
+    slug: "quick-merguez-couscous",
+    name: "Quick merguez couscous",
+    description: "All the flavour of couscous in 25 minutes.",
+    steps: [
+      "Fry the merguez for 10 minutes, turning them.",
+      "In a saucepan, cook the frozen vegetables and chickpeas for 10 minutes with the stock cube, cumin and a glass of water.",
+      "Pour the same volume of boiling water over the couscous, cover for 5 minutes, fluff it up and serve with the vegetables and merguez.",
+    ],
+  },
+  "poulet-creme-champignons": {
+    slug: "creamy-chicken-mushrooms-rice",
+    name: "Creamy chicken, mushrooms & rice",
+    description: "A Sunday dish, weeknight-style.",
+    steps: [
+      "Boil the rice in salted water for 12 minutes.",
+      "Brown the diced chicken in the oil for 5 minutes, add the sliced onion and mushrooms and cook for 5 more minutes.",
+      "Pour in the cream, simmer for 3 minutes and serve with the rice.",
+    ],
+  },
+  "coquillettes-jambon": {
+    slug: "macaroni-ham-and-cheese",
+    name: "Macaroni with ham & cheese",
+    description: "Quick comfort food: 4 ingredients, 12 minutes.",
+    steps: [
+      "Cook the pasta in boiling salted water for 9 to 10 minutes.",
+      "Dice the ham.",
+      "Drain the pasta and immediately stir in the butter, ham and cheese so it melts.",
+    ],
+  },
+  "puree-jambon": {
+    slug: "homemade-mash-and-ham",
+    name: "Homemade mash & ham",
+    description: "Gentle comfort food, even in the microwave.",
+    steps: [
+      "Peel and chop the potatoes, then boil them in salted water for 20 minutes (or microwave, covered, with a splash of water for 10 minutes).",
+      "Mash with the warm milk and the butter, and stir in the cheese if you have some.",
+      "Serve with the ham.",
     ],
   },
 };

@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const result = generatePlan(input, { seed, overrides });
+  const result = generatePlan(input, { seed, overrides, variety: true });
   if (!result.ok) return jsonError(422, result.error, "no_solution");
 
   const weekStart = currentWeekStart();

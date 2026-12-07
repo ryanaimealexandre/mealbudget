@@ -22,7 +22,9 @@ describe("recettes aimées / refusées", () => {
 
   it("place plus souvent les recettes aimées", () => {
     const plats = RECIPES.filter((r) => r.kind === "plat" && recipeMatchesInput(r, input())).map((r) => r.id);
-    const liked = plats.slice(0, 8);
+    // Des plats que le menu le plus économique ne place pas déjà au maximum de répétitions
+    // (sinon le bonus « aimé » ne peut rien ajouter).
+    const liked = plats.slice(-8);
     let withLikes = 0;
     let without = 0;
     for (const seed of [1, 2, 3]) {
