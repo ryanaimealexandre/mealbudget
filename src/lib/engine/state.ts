@@ -249,6 +249,7 @@ export class PlanState {
     this.temperaturePenalty += sign * this.temperatureMismatch(slotIndex, c);
     if (c.liked) this.preference -= sign * WEIGHTS.liked * w;
     this.preference -= sign * c.novelty * w;
+    this.preference -= sign * c.season * w;
 
     const s = this.slots[slotIndex];
     for (const d of s.leftoverDay !== undefined ? [s.day, s.leftoverDay] : [s.day]) {

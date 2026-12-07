@@ -2,6 +2,7 @@
 
 import { Clock, CookingPot, Flame, RefreshCw, Repeat2 } from "lucide-react";
 import Link from "next/link";
+import { SeasonBadge } from "@/components/recipe/season-badge";
 import { DislikeButton } from "@/components/recipe/dislike-button";
 import { FavoriteButton } from "@/components/recipe/favorite-button";
 import { RecipeVisual } from "@/components/recipe/recipe-visual";
@@ -30,7 +31,7 @@ export function MealCard({
   const locale = useLocale();
   // Le dîner « en double » se cuisine pour 2 repas : la recette s'ouvre avec le double de portions.
   const portions = leftover === "cook" ? meal.servings * 2 : meal.servings;
-  const href = locale === "en" ? f.recipeHref(recipe) : `/recettes/${recipe.slug}${portions > 1 ? `?portions=${portions}` : ""}`;
+  const href = locale === "en" ? f.recipeHref(recipe) : f.recipeHref(recipe, portions);
   return (
     <article className="press group flex flex-col gap-3 rounded-3xl bg-card p-3 ring-[1.5px] ring-ink hover:shadow-hard">
       <div className="flex items-start gap-3">
@@ -42,6 +43,7 @@ export function MealCard({
               {f.recipeName(recipe)}
             </Link>
           </h3>
+          <SeasonBadge recipe={recipe} className="mt-1" />
           {leftover === "eat" && (
             <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-basil px-2 py-0.5 text-[11px] font-bold text-white">
               <Repeat2 className="size-3" aria-hidden="true" />

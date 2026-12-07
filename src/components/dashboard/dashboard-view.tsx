@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { MealReviewCard } from "@/components/reviews/meal-review-card";
 import { BADGE_INFO } from "@/components/challenges/challenges-view";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/layout/app-shell";
@@ -65,6 +66,7 @@ function Dashboard() {
           </Button>
         }
       />
+      <MealReviewCard />
       {plan ? (
         <CurrentWeek plan={plan} />
       ) : (
@@ -275,7 +277,7 @@ function CurrentWeek({ plan }: { plan: WeeklyPlan }) {
               return (
                 <li key={m.slot}>
                   <Link
-                    href={locale === "en" ? f.recipeHref(r) : `/recettes/${r.slug}${m.servings > 1 ? `?portions=${m.servings}` : ""}`}
+                    href={locale === "en" ? f.recipeHref(r) : f.recipeHref(r, m.servings)}
                     className="flex items-center gap-3 rounded-2xl p-2 hover:bg-secondary"
                   >
                     <RecipeVisual recipe={r} size="sm" />

@@ -48,7 +48,11 @@ export function fmtFor(locale: Locale) {
     recipeSteps: (r: Recipe) => (en ? recipeEn(r).steps : r.steps),
     recipeTips: (r: Recipe) => (en ? recipeEn(r).tips : r.tips),
     /** Page recette publique dans la langue de l'utilisateur. */
-    recipeHref: (r: Recipe) => (en ? `/en/recipes/${recipeEn(r).slug}` : `/recettes/${r.slug}`),
+    recipeHref: (r: Recipe, portions?: number) => {
+      const base = r.custom ? `/mes-recettes/voir?id=${r.id}` : en ? `/en/recipes/${recipeEn(r).slug}` : `/recettes/${r.slug}`;
+      if (!portions || portions <= 1) return base;
+      return `${base}${base.includes("?") ? "&" : "?"}portions=${portions}`;
+    },
     ingredientName: (id: string) => (en ? (INGREDIENTS_EN[id]?.name ?? getIngredient(id).name) : getIngredient(id).name),
     packLabel: (id: string) => (en ? (INGREDIENTS_EN[id]?.pack ?? getIngredient(id).pack.label) : getIngredient(id).pack.label),
     slot: (s: MealSlot) => (en ? SLOT_LABELS_EN[s] : SLOT_LABELS[s]),

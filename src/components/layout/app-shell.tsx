@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarClock, CalendarDays, CookingPot, Gift, GraduationCap, LayoutDashboard, Refrigerator, ShoppingBasket, Sparkles, Trophy, UserRound, Wallet } from "lucide-react";
+import { BookOpen, CalendarClock, ChefHat, CalendarDays, CookingPot, Gift, GraduationCap, HandCoins, LayoutDashboard, Refrigerator, ShoppingBasket, Sparkles, Trophy, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -30,8 +30,10 @@ const NAV: {
   { href: "/fin-de-mois", label: "Mode fin de mois", short: "Fin de mois", icon: CalendarClock, desktopOnly: true },
   { href: "/batch-cooking", label: "Batch cooking", short: "Batch", icon: CookingPot, desktopOnly: true },
   { href: "/depenses", label: "Mes dépenses", short: "Dépenses", icon: Wallet, desktopOnly: true },
+  { href: "/partage-des-frais", label: "Partage des frais", short: "Partage", icon: HandCoins, desktopOnly: true },
   { href: "/defis", label: "Défis", short: "Défis", icon: Trophy, desktopOnly: true },
   { href: "/recettes", hrefEn: "/en/recipes", label: "Recettes", short: "Recettes", icon: BookOpen, desktopOnly: true },
+  { href: "/mes-recettes", label: "Mes recettes", short: "Mes recettes", icon: ChefHat, desktopOnly: true },
   { href: "/etudiant", label: "Mode étudiant", short: "Étudiant", icon: GraduationCap, desktopOnly: true },
   { href: "/parrainage", label: "Parrainage", short: "Parrainage", icon: Gift, desktopOnly: true },
   { href: "/profil", label: "Profil & réglages", short: "Profil", icon: UserRound },

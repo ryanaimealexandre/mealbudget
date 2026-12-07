@@ -41,7 +41,7 @@ export const EMPTY_SHOPPING_STATE: ShoppingUserState = { checked: {}, packs: {},
 
 export function buildShoppingList(
   meals: PlannedMeal[],
-  input: Pick<GeneratorInput, "pantry" | "stock" | "budget">,
+  input: Pick<GeneratorInput, "pantry" | "stock" | "budget"> & Partial<Pick<GeneratorInput, "customRecipes">>,
   overrides?: PriceOverrides,
 ): ShoppingListData {
   const { needs } = computePlanCosts(meals, input, overrides);

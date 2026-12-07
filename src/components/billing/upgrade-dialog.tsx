@@ -16,6 +16,10 @@ const COPY = {
     title: "Remplacements gratuits épuisés",
     body: "L'offre gratuite comprend 3 remplacements de repas par semaine pour essayer. Passe Premium pour des remplacements illimités.",
   },
+  customRecipes: {
+    title: "Tu as atteint 3 recettes perso",
+    body: "L'offre gratuite permet 3 recettes perso. Passe Premium pour en créer jusqu'à 30, toutes utilisables dans tes menus.",
+  },
 } as const;
 
 export function UpgradeDialog({

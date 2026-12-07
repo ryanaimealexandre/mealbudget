@@ -9,6 +9,7 @@ import { fmtFor } from "@/lib/i18n/use-fmt";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { FavoriteButton } from "./favorite-button";
 import { RecipeVisual } from "./recipe-visual";
+import { SeasonBadge } from "./season-badge";
 
 /**
  * Carte de recette (catalogue, mode étudiant, pages SEO).
@@ -42,6 +43,7 @@ export function RecipeCard({ recipe, locale: forced }: { recipe: Recipe; locale?
               <Flame className="size-3.5" />~{facts.kcalPerPortion} kcal
             </span>
             <span>{f.difficulty(recipe.difficulty)}</span>
+            <SeasonBadge recipe={recipe} />
           </div>
         </div>
       </Link>

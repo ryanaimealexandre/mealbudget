@@ -7,8 +7,10 @@ import {
   packPrice,
   RECIPES,
   recipeFitsEquipment,
+  registerCustomRecipes,
 } from "../catalog";
 import type { GeneratorInput, MealSlot, PriceOverrides, Recipe, RecipeKind } from "../domain/types";
+import { recipeSeason } from "../catalog/seasons";
 import { ownedQuantity } from "./costing";
 
 /**
@@ -36,6 +38,8 @@ export type Candidate = {
    * générés à la suite ne retombent pas toujours sur les mêmes plats les moins chers.
    */
   novelty: number;
+  /** Bonus de saison (euros équivalents, par repas) : positif = fruits/légumes de saison, négatif = hors saison. */
+  season: number;
 };
 
 export type EngineContext = {
@@ -56,6 +60,13 @@ export type EngineContext = {
   /** Plafond de dépense du mode variété (Infinity hors de ce mode). */
   costCap: number;
 };
+
+/**
+ * Fruits et légumes de saison (quand le mois est connu), en euros équivalents par repas :
+ * petit bonus par produit de saison (2 au plus), malus plus net par produit hors saison
+ * (tomates en décembre…). Faible devant le budget : la saison départage des menus proches.
+ */
+export const SEASON_WEIGHTS = { inSeason: 0.2, outOfSeason: 0.45 } as const;
 
 export const SLOT_KIND: Record<MealSlot, RecipeKind> = {
   "petit-dejeuner": "petit-dejeuner",
@@ -148,8 +159,14 @@ function makeCandidate(ctx: EngineContext, recipe: Recipe, eligible: boolean): n
       baseQty = ri.qty;
     }
   });
-  const liked = Boolean(ctx.input.likedRecipes?.includes(recipe.id));
-  ctx.candidates.push({ idx, recipe, kind: recipe.kind, ings, kcalPerPortion: kcal, base, eligible, liked, novelty: 0 });
+  // Une recette perso compte comme aimée : l'utilisateur l'a ajoutée pour la manger.
+  const liked = Boolean(recipe.custom || ctx.input.likedRecipes?.includes(recipe.id));
+  let season = 0;
+  if (ctx.input.month) {
+    const { inSeason, outOfSeason } = recipeSeason(recipe, ctx.input.month);
+    season = Math.min(2, inSeason.length) * SEASON_WEIGHTS.inSeason - outOfSeason.length * SEASON_WEIGHTS.outOfSeason;
+  }
+  ctx.candidates.push({ idx, recipe, kind: recipe.kind, ings, kcalPerPortion: kcal, base, eligible, liked, novelty: 0, season });
   ctx.candidateByRecipe.set(recipe.id, idx);
   if (eligible) ctx.pools[recipe.kind].push(idx);
   return idx;
@@ -172,7 +189,10 @@ export function buildContext(input: GeneratorInput, overrides: PriceOverrides = 
     savingsWeight: 1,
     costCap: Number.POSITIVE_INFINITY,
   };
-  for (const recipe of RECIPES) {
+  // Recettes perso : enregistrées pour que le reste du moteur les retrouve, puis candidates
+  // comme les autres (mêmes contraintes de régime, d'allergies, d'équipement et de temps).
+  registerCustomRecipes(input.customRecipes);
+  for (const recipe of [...RECIPES, ...(input.customRecipes ?? [])]) {
     if (recipeMatchesInput(recipe, input)) makeCandidate(ctx, recipe, true);
   }
   return ctx;

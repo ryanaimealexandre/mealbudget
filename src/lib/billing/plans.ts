@@ -5,9 +5,12 @@
 
 export type PlanTier = "free" | "premium";
 
-export const LIMITS: Record<PlanTier, { generationsPerWeek: number; replacementsPerWeek: number; historyWeeks: number }> = {
-  free: { generationsPerWeek: 1, replacementsPerWeek: 3, historyWeeks: 4 },
-  premium: { generationsPerWeek: Infinity, replacementsPerWeek: Infinity, historyWeeks: Infinity },
+export const LIMITS: Record<
+  PlanTier,
+  { generationsPerWeek: number; replacementsPerWeek: number; historyWeeks: number; customRecipes: number }
+> = {
+  free: { generationsPerWeek: 1, replacementsPerWeek: 3, historyWeeks: 4, customRecipes: 3 },
+  premium: { generationsPerWeek: Infinity, replacementsPerWeek: Infinity, historyWeeks: Infinity, customRecipes: 30 },
 };
 
 export const OFFERS = {

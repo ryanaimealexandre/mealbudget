@@ -5,7 +5,9 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { isoWeekKey } from "../dates";
 import { DEFAULT_INPUT } from "../domain/schemas";
-import type { GeneratorInput, PlannedMeal, PriceOverrides, WeeklyPlan } from "../domain/types";
+import { registerCustomRecipes } from "../catalog/custom";
+import type { GeneratorInput, PlannedMeal, PriceOverrides, Recipe, WeeklyPlan } from "../domain/types";
+import { EMPTY_EXPENSE_SHARING, type ExpenseSharing } from "../expenses";
 import { computePlanCosts } from "../engine/costing";
 import { EMPTY_SHOPPING_STATE, type ShoppingUserState } from "../engine/shopping";
 
@@ -33,6 +35,12 @@ export type AppState = {
   savedProfiles: SavedProfile[];
   /** Recettes favorites (identifiants du catalogue). */
   favorites: string[];
+  /** Mes recettes : recettes créées par l'utilisateur (privées). */
+  customRecipes: Recipe[];
+  /** Avis après le repas, par repas planifié (« planId:jour:créneau »). */
+  mealReviews: Record<string, MealReview>;
+  /** Partage des frais (coloc, couple, famille). */
+  expenseSharing: ExpenseSharing;
 
   setProfile: (profile: GeneratorInput) => void;
   completeOnboarding: () => void;
@@ -58,8 +66,18 @@ export type AppState = {
   deleteSavedProfile: (id: string) => void;
   toggleFavorite: (recipeId: string) => void;
   setFavorites: (recipeIds: string[]) => void;
+  saveCustomRecipe: (recipe: Recipe) => void;
+  deleteCustomRecipe: (id: string) => void;
+  setCustomRecipes: (recipes: Recipe[]) => void;
+  reviewMeal: (key: string, review: MealReview) => void;
+  setExpenseSharing: (state: ExpenseSharing) => void;
   resetAll: () => void;
 };
+
+export type MealReview = "up" | "down" | "skip";
+
+/** Nombre maximal de recettes perso conservées (la limite de l'offre s'applique au générateur). */
+export const MAX_CUSTOM_RECIPES = 30;
 
 export type SavedProfile = { id: string; name: string; input: GeneratorInput };
 
@@ -73,6 +91,9 @@ const initial = {
   usage: { generations: {}, replacements: {} } as Usage,
   savedProfiles: [] as SavedProfile[],
   favorites: [] as string[],
+  customRecipes: [] as Recipe[],
+  mealReviews: {} as Record<string, MealReview>,
+  expenseSharing: EMPTY_EXPENSE_SHARING,
 };
 
 function updateShopping(
@@ -209,6 +230,30 @@ export const useAppStore = create<AppState>()(
         })),
       setFavorites: (recipeIds) => set({ favorites: [...new Set(recipeIds)].slice(0, 200) }),
 
+      saveCustomRecipe: (recipe) =>
+        set((s) => {
+          const exists = s.customRecipes.some((r) => r.id === recipe.id);
+          const customRecipes = exists
+            ? s.customRecipes.map((r) => (r.id === recipe.id ? recipe : r))
+            : [recipe, ...s.customRecipes].slice(0, MAX_CUSTOM_RECIPES);
+          return { customRecipes };
+        }),
+      deleteCustomRecipe: (id) =>
+        set((s) => ({
+          customRecipes: s.customRecipes.filter((r) => r.id !== id),
+          favorites: s.favorites.filter((f) => f !== id),
+        })),
+      setCustomRecipes: (recipes) => set({ customRecipes: recipes.slice(0, MAX_CUSTOM_RECIPES) }),
+
+      reviewMeal: (key, review) =>
+        set((s) => {
+          // Les avis les plus anciens sont oubliés au-delà de 500.
+          const entries = Object.entries({ ...s.mealReviews, [key]: review });
+          return { mealReviews: Object.fromEntries(entries.slice(-500)) };
+        }),
+
+      setExpenseSharing: (state) => set({ expenseSharing: state }),
+
       resetAll: () => set({ ...initial }),
     }),
     {
@@ -225,6 +270,9 @@ export const useAppStore = create<AppState>()(
         usage: s.usage,
         savedProfiles: s.savedProfiles,
         favorites: s.favorites,
+        customRecipes: s.customRecipes,
+        mealReviews: s.mealReviews,
+        expenseSharing: s.expenseSharing,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;
@@ -233,6 +281,21 @@ export const useAppStore = create<AppState>()(
     },
   ),
 );
+
+/**
+ * Les recettes perso (et celles jointes aux anciens menus) sont enregistrées dans le
+ * registre du catalogue dès que l'état change, avant le rendu : getRecipe les retrouve.
+ */
+function registerStoreRecipes(s: Pick<AppState, "customRecipes" | "plans">) {
+  for (const p of s.plans) registerCustomRecipes(p.input.customRecipes);
+  registerCustomRecipes(s.customRecipes);
+}
+if (typeof window !== "undefined") {
+  registerStoreRecipes(useAppStore.getState());
+  useAppStore.subscribe((s, prev) => {
+    if (s.customRecipes !== prev.customRecipes || s.plans !== prev.plans) registerStoreRecipes(s);
+  });
+}
 
 /** `true` une fois l'état local rechargé depuis le navigateur (évite les écarts d'hydratation). */
 export function useHydrated(): boolean {

@@ -106,6 +106,8 @@ export type Recipe = {
   /** Plat principal qui se mange froid (salade, sandwich, wrap…), facile à emporter sans micro-ondes. */
   cold?: boolean;
   tips?: string;
+  /** Recette créée par l'utilisateur (« Mes recettes ») : identifiant « perso-xxxxxxxxxx ». */
+  custom?: boolean;
 };
 
 /**
@@ -156,6 +158,13 @@ export type GeneratorInput = {
   days?: number;
   /** Composition du foyer (mode famille) : fixe les portions et cumule les allergies. */
   members?: HouseholdMember[];
+  /**
+   * Recettes personnelles de l'utilisateur, utilisables par le générateur. Leur définition
+   * complète voyage avec le menu : un menu reste lisible même si la recette est supprimée.
+   */
+  customRecipes?: Recipe[];
+  /** Mois en cours (1-12) : favorise les fruits et légumes de saison. Absent = sans saison. */
+  month?: number;
 };
 
 export type StockItem = { id: string; qty: number };

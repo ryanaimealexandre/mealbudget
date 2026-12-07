@@ -1,4 +1,4 @@
-import { getIngredient, getRecipe, ingredientKcal, unitPrice, packPrice } from "../catalog";
+import { getIngredient, getRecipe, ingredientKcal, registerCustomRecipes, unitPrice, packPrice } from "../catalog";
 import type { GeneratorInput, PlannedMeal, PlanSummary, PriceOverrides } from "../domain/types";
 
 export type MealCost = {
@@ -72,9 +72,10 @@ export function quantityToBuy(need: number, owned: number): number {
 
 export function computePlanCosts(
   meals: PlannedMeal[],
-  input: Pick<GeneratorInput, "pantry" | "budget"> & Partial<Pick<GeneratorInput, "stock">>,
+  input: Pick<GeneratorInput, "pantry" | "budget"> & Partial<Pick<GeneratorInput, "stock" | "customRecipes">>,
   overrides?: PriceOverrides,
 ): PlanCosts {
+  registerCustomRecipes(input.customRecipes);
   const needs = new Map<string, number>();
   for (const m of meals) {
     for (const ri of getRecipe(m.recipeId).ingredients) {

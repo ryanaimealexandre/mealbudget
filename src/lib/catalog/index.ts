@@ -7,10 +7,12 @@ import type {
   PriceOverrides,
   Recipe,
 } from "../domain/types";
+import { findCustomRecipe } from "./custom";
 import { INGREDIENTS } from "./ingredients";
 import { RECIPES } from "./recipes";
 
 export { INGREDIENTS, RECIPES };
+export { isCustomRecipeId, newCustomRecipeId, registerCustomRecipes } from "./custom";
 
 const ingredientById = new Map(INGREDIENTS.map((i) => [i.id, i]));
 const recipeById = new Map(RECIPES.map((r) => [r.id, r]));
@@ -27,13 +29,13 @@ export function findIngredient(id: string): Ingredient | undefined {
 }
 
 export function getRecipe(id: string): Recipe {
-  const r = recipeById.get(id);
+  const r = recipeById.get(id) ?? findCustomRecipe(id);
   if (!r) throw new Error(`Recette inconnue : ${id}`);
   return r;
 }
 
 export function findRecipe(id: string): Recipe | undefined {
-  return recipeById.get(id);
+  return recipeById.get(id) ?? findCustomRecipe(id);
 }
 
 export function findRecipeBySlug(slug: string): Recipe | undefined {

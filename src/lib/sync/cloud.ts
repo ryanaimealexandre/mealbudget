@@ -1,6 +1,7 @@
 "use client";
 
-import type { GeneratorInput, PriceOverrides, WeeklyPlan } from "../domain/types";
+import type { GeneratorInput, PriceOverrides, Recipe, WeeklyPlan } from "../domain/types";
+import type { ExpenseSharing } from "../expenses";
 import type { ShoppingUserState } from "../engine/shopping";
 import { useAppStore } from "../store/app-store";
 import { isSupabaseConfigured } from "../supabase/config";
@@ -47,6 +48,62 @@ export async function pullRemoteData(): Promise<void> {
     }
   }
   await pullFavorites();
+  await pullCustomRecipes();
+  await pullExpenseSharing();
+}
+
+/**
+ * Recettes perso : union par identifiant (la version locale l'emporte), puis renvoi
+ * au serveur si l'appareil en avait que le compte ne connaissait pas.
+ */
+async function pullCustomRecipes(): Promise<void> {
+  const res = await call("/api/custom-recipes");
+  if (!res) return;
+  const { recipes: remote } = (await res.json()) as { recipes: Recipe[] };
+  const store = useAppStore.getState();
+  const localIds = new Set(store.customRecipes.map((r) => r.id));
+  const merged = [...store.customRecipes, ...remote.filter((r) => !localIds.has(r.id))];
+  store.setCustomRecipes(merged);
+  const remoteIds = new Set(remote.map((r) => r.id));
+  if (store.customRecipes.some((r) => !remoteIds.has(r.id))) await pushCustomRecipes();
+}
+
+async function pushCustomRecipes(): Promise<void> {
+  await call("/api/custom-recipes", {
+    method: "PUT",
+    body: JSON.stringify({ recipes: useAppStore.getState().customRecipes }),
+  });
+}
+
+/** Partage des frais : le compte fait foi s'il contient déjà quelque chose, sinon on y envoie l'état local. */
+async function pullExpenseSharing(): Promise<void> {
+  const res = await call("/api/expense-sharing");
+  if (!res) return;
+  const { state } = (await res.json()) as { state: ExpenseSharing };
+  const store = useAppStore.getState();
+  if (state.members.length > 0) store.setExpenseSharing(state);
+  else if (store.expenseSharing.members.length > 0) await pushExpenseSharing();
+}
+
+async function pushExpenseSharing(): Promise<void> {
+  await call("/api/expense-sharing", { method: "PUT", body: JSON.stringify(useAppStore.getState().expenseSharing) });
+}
+
+const timers = new Map<string, ReturnType<typeof setTimeout>>();
+function debounce(key: string, fn: () => void, ms = 800) {
+  if (!isSupabaseConfigured()) return;
+  clearTimeout(timers.get(key));
+  timers.set(key, setTimeout(fn, ms));
+}
+
+/** Envoie les recettes perso après une modification (regroupé). */
+export function pushCustomRecipesDebounced(): void {
+  debounce("custom-recipes", () => void pushCustomRecipes());
+}
+
+/** Envoie le partage des frais après une modification (regroupé). */
+export function pushExpenseSharingDebounced(): void {
+  debounce("expense-sharing", () => void pushExpenseSharing());
 }
 
 /**

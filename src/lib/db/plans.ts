@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { startOfWeek } from "../dates";
 import type { GeneratorInput, PlannedMeal, PlanSummary, PriceOverrides, WeeklyPlan } from "../domain/types";
-import { priceOverridesSchema } from "../domain/schemas";
+import { mealsUseKnownRecipes, priceOverridesSchema } from "../domain/schemas";
 import { buildShoppingList, type ShoppingUserState } from "../engine/shopping";
 
 /**
@@ -151,6 +151,8 @@ export async function updatePlanMeals(
 ): Promise<boolean> {
   const { data } = await supabase.from("weekly_plans").select("id, input").eq("id", planId).maybeSingle();
   if (!data) return false;
+  // Une recette perso doit être jointe au menu enregistré (input.customRecipes).
+  if (!mealsUseKnownRecipes(meals, data.input as GeneratorInput)) return false;
   await supabase
     .from("weekly_plans")
     .update({ shopping_total: summary.shoppingTotal, meals_total: summary.mealsTotal })

@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { useAccount } from "../account/account-provider";
 import { LIMITS } from "../billing/plans";
 import type { GeneratorInput, PlannedMeal, PlanSummary, WeeklyPlan } from "../domain/types";
-import { useAppStore, weeklyUsage } from "../store/app-store";
+import { MAX_CUSTOM_RECIPES, useAppStore, weeklyUsage } from "../store/app-store";
 
 type GenerateResponse = {
   meals: PlannedMeal[];
@@ -15,13 +15,18 @@ type GenerateResponse = {
   remoteId: string | null;
 };
 
-/** Ajoute les goûts de l'utilisateur (favoris, plats refusés) aux critères du menu. */
+/**
+ * Ajoute au menu les goûts de l'utilisateur (favoris, plats refusés), ses recettes perso
+ * (le serveur applique la limite de l'offre) et le mois en cours (produits de saison).
+ */
 export function withTastes(input: GeneratorInput): GeneratorInput {
-  const { favorites, profile } = useAppStore.getState();
+  const { favorites, profile, customRecipes } = useAppStore.getState();
   return {
     ...input,
     likedRecipes: favorites.slice(0, 300),
     dislikedRecipes: (profile.dislikedRecipes ?? input.dislikedRecipes ?? []).slice(0, 300),
+    customRecipes: customRecipes.slice(0, MAX_CUSTOM_RECIPES),
+    month: new Date().getMonth() + 1,
   };
 }
 
@@ -58,11 +63,12 @@ export function useGeneratePlan() {
       }
 
       setLoading(true);
+      const tasted = withTastes(input);
       try {
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ input: withTastes(input), overrides: store.priceOverrides }),
+          body: JSON.stringify({ input: tasted, overrides: store.priceOverrides }),
         });
         const data = (await res.json().catch(() => ({}))) as Partial<GenerateResponse> & { error?: string; code?: string };
         if (res.status === 402) {
@@ -77,7 +83,7 @@ export function useGeneratePlan() {
           id: newId(),
           createdAt: new Date().toISOString(),
           weekStart: data.weekStart ?? "",
-          input: withTastes(input),
+          input: tasted,
           meals: data.meals,
           seed: data.seed ?? 0,
           summary: data.summary,

@@ -22,12 +22,14 @@ export async function POST(request: Request) {
   }
   const body = await parseBody(request, generateRequestSchema);
   if (!body.ok) return body.response;
-  const { input, overrides } = body.data;
+  const { overrides } = body.data;
   const seed = body.data.seed ?? randomSeed();
 
   const session = await getCurrentUser();
+  const tier = session ? await getTier(session.supabase, session.user.id) : "free";
+  // Recettes perso : 3 avec l'offre gratuite, 30 avec Premium.
+  const input = { ...body.data.input, customRecipes: body.data.input.customRecipes?.slice(0, LIMITS[tier].customRecipes) };
   if (session) {
-    const tier = await getTier(session.supabase, session.user.id);
     const used = await countUsageThisWeek(session.supabase, session.user.id, "generation");
     if (used >= LIMITS[tier].generationsPerWeek) {
       return jsonError(

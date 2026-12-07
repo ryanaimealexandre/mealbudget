@@ -123,7 +123,7 @@ function FridgeCard({ match, people }: { match: FridgeMatch; people: number }) {
   const t = useT();
   const f = useFmt();
   const { recipe, used, missing, missingCost, usesPerishable } = match;
-  const href = `${f.recipeHref(recipe)}?portions=${people}`;
+  const href = f.recipeHref(recipe, people);
   return (
     <Link
       href={href}

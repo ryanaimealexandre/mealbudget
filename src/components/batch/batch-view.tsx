@@ -153,7 +153,7 @@ function useDishHref() {
   const locale = useLocale();
   return (d: BatchDish) => {
     const recipe = getRecipe(d.recipeId);
-    return locale === "en" ? f.recipeHref(recipe) : `/recettes/${recipe.slug}${d.portions > 1 ? `?portions=${d.portions}` : ""}`;
+    return locale === "en" ? f.recipeHref(recipe) : f.recipeHref(recipe, d.portions);
   };
 }
 

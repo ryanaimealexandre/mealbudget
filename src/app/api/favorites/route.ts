@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError, parseBody } from "@/lib/api";
+import { isCustomRecipeId } from "@/lib/catalog/custom";
 import { RECIPES } from "@/lib/catalog/recipes";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 const recipeIds = new Set(RECIPES.map((r) => r.id));
+/** Recette du catalogue ou recette perso (« Mes recettes »). */
+const knownId = (id: string) => recipeIds.has(id) || isCustomRecipeId(id);
 
 /** GET /api/favorites : recettes favorites du compte. */
 export async function GET() {
@@ -15,12 +18,12 @@ export async function GET() {
     .select("favorite_recipes")
     .eq("user_id", session.user.id)
     .maybeSingle();
-  const favorites = ((data?.favorite_recipes as string[] | null) ?? []).filter((id) => recipeIds.has(id));
+  const favorites = ((data?.favorite_recipes as string[] | null) ?? []).filter(knownId);
   return NextResponse.json({ favorites });
 }
 
 const schema = z.object({
-  favorites: z.array(z.string().refine((id) => recipeIds.has(id), "Recette inconnue")).max(200),
+  favorites: z.array(z.string().refine(knownId, "Recette inconnue")).max(200),
 });
 
 /** PUT /api/favorites : remplace la liste des recettes favorites. */
